@@ -173,7 +173,7 @@ function render(){
   $('#editbtn').classList.toggle('on',!!S.edit);
   $('#homebtn').classList.toggle('on',V.who=='home');
   $('#who').innerHTML=`${V.who=='home'?'':avatar(V.who)}<span>${esc(possessive(V.who))}</span>${ico('<path d="M6 9l6 6 6-6"/>',2.2)}`;
-  document.title=V.who=='home'?'Clipboard Garden':possessive(V.who).replace(/^./,c=>c.toUpperCase());
+  document.title=V.who=='home'?'Clipboard':possessive(V.who).replace(/^./,c=>c.toUpperCase());
   const scope=scopeItems();
   $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'filter':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>`;
   const list=scope.filter(it=>S.filter=='all'||it.kind==S.filter);

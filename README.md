@@ -1,4 +1,4 @@
-# Clipboard garden
+# Clipboard
 
 A shared board of the media your friends are into: songs, videos, films, essays, paintings. Each person has their own clipboard, and home shows everyone's newest pieces. Friends leave comments as pins on your pieces, and you leave yourself sticky notes.
 
@@ -32,7 +32,8 @@ Every push to `main` goes live on the site in a few seconds through Vercel. Push
 | `js/render.js` | Builds each tile, its pins and bubbles. `render()` redraws the board. |
 | `js/stickies.js` | Sticky notes: placement, dragging, toolbar |
 | `js/drawer.js` | Comment panel: comments, moments, highlights |
-| `js/add.js` | Pasting and dropping links, fetching titles and covers |
+| `js/add.js` | Pasting and dropping links, importing their real titles, covers and credits |
+| `api/meta.js` | Serverless function that reads a link's page tags (title, image, director, artist, author, date, Substack likes). Used when adding items. |
 | `js/theme.js` | Theme panel |
 | `js/events.js` | Clicks, keys, routing (`#/home`, `#/maya`), startup |
 
@@ -56,9 +57,21 @@ The scripts are plain `<script>` files that share one global scope, so **load or
 
 **Note:** the site saves edits in each visitor's browser (`localStorage`). After changing the sample content, clear site data or open a private window to see your changes.
 
+## Where added details come from
+
+When someone adds a link, every detail on its card is imported, never filled in by hand:
+
+- **YouTube, Vimeo, SoundCloud:** title and channel from noembed. YouTube thumbnails come from YouTube.
+- **Spotify:** title and cover from Spotify's oEmbed, artist from the page tags (via `api/meta.js`). The player is Spotify's own embed.
+- **Letterboxd, Substack, Apple Music, other links:** title, description, image, director (Letterboxd), author, date, publication and like count (Substack) from the page tags (via `api/meta.js`).
+
+If a lookup fails, the card shows what it has, plus the link, and leaves the rest blank. Run locally from a file, `api/meta.js` isn't available, so the app falls back to microlink (50 free lookups a day).
+
+The sample clipboards in `js/seed.js` were checked against their sources when written, but their comments, like counts and friends are made up.
+
 ## Tests
 
-`tests/` holds a browser test suite (81 checks: comments, likes, stickies, filters, themes, the switcher). On a Mac with Chrome:
+`tests/` holds a browser test suite (87 checks: comments, likes, stickies, filters, themes, the switcher). On a Mac with Chrome:
 
 ```sh
 sh tests/run.sh

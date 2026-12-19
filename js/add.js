@@ -2,7 +2,7 @@
 
 /* ---------- metadata ---------- */
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
-const microlink=u=>getJSON('https://api.microlink.io/?url='+encodeURIComponent(u)).then(j=>j.status=='success'?j.data:null).catch(()=>null);
+const microlink=(u,extra='')=>getJSON('https://api.microlink.io/?url='+encodeURIComponent(u)+extra).then(j=>j.status=='success'?j.data:null).catch(()=>null);
 function tintOf(url){
   return new Promise(res=>{
     const im=new Image();im.crossOrigin='anonymous';
@@ -20,6 +20,16 @@ function tintOf(url){
 function artistFrom(desc){
   return String(desc||'').split(/\s+·\s+/).map(s=>s.trim()).find(s=>s&&!/listen|spotify|^(song|album|single|ep|playlist|podcast)$|^\d{4}$|\d+ songs?|episode/i.test(s))||'';
 }
+// Real page details. Our own /api/meta reads the page's tags on the server; when the
+// site runs from a file or that fails, fall back to microlink (50 free lookups a day).
+async function pageMeta(u){
+  if(/^https?:$/.test(location.protocol)){
+    try{const j=await getJSON('/api/meta?url='+encodeURIComponent(u));if(j&&j.title)return j}catch{}
+  }
+  const lb=/letterboxd\.com/.test(u);
+  const x=await microlink(u,lb?'&data.director.selector='+encodeURIComponent('meta[name="twitter:data1"]')+'&data.director.attr=content':'');
+  return x&&{title:x.title,description:x.description,image:x.image?.url,logo:x.logo?.url,date:x.date,site:x.publisher,author:x.author&&!/spotify/i.test(x.author)?x.author:'',director:x.director};
+}
 async function fetchMeta(it){
   const d={};
   try{
@@ -29,12 +39,13 @@ async function fetchMeta(it){
     }else if(it.kind=='spotify'){
       const j=await getJSON('https://open.spotify.com/oembed?url='+encodeURIComponent(it.url));
       Object.assign(d,{title:j.title,image:String(j.thumbnail_url||'').replace('00001e02','0000b273')});
-      if(['track','album','episode'].includes(it.stype)){const x=await microlink(it.url);if(x)d.sub=(x.author&&!/spotify/i.test(x.author)?x.author:'')||artistFrom(x.description)}
+      if(['track','album','episode'].includes(it.stype)){const x=await pageMeta(it.url);if(x)d.sub=x.author||artistFrom(x.description)}
     }else if(['substack','film','link','applemusic'].includes(it.kind)){
-      const x=await microlink(it.url);
-      if(x)Object.assign(d,{title:x.title,desc:x.description,image:x.image?.url,logo:x.logo?.url,date:x.date});
-      if(x&&it.kind=='substack')Object.assign(d,{cat:x.publisher,sub:x.author});
-      if(x&&it.kind=='link')d.sub=x.publisher;
+      const x=await pageMeta(it.url);
+      if(x)Object.assign(d,{title:x.title,desc:x.description,image:x.image,logo:x.logo,date:x.date});
+      if(x&&it.kind=='substack')Object.assign(d,{cat:x.site,sub:x.author,likes:x.likes});
+      if(x&&(it.kind=='link'||it.kind=='applemusic'))d.sub=x.site;
+      if(x&&it.kind=='film')d.sub=String(x.director||'').replace(/^Directed by\s*/i,'');
     }
   }catch{}
   const cur=S.items.find(x=>x.id==it.id);if(!cur)return;
@@ -45,6 +56,7 @@ async function fetchMeta(it){
     delete d.date;
   }
   for(const k of['title','sub','desc','image','logo','date','cat','year'])if(d[k]&&!(cur.edited||{})[k])cur[k]=String(d[k]).slice(0,500);
+  if(typeof d.likes=='number'&&!cur.likes)cur.likes=d.likes;
   cur.loading=false;
   if(cur.kind=='spotify'&&pic(cur)&&!cur.tint)cur.tint=await tintOf(pic(cur));
   render();

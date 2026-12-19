@@ -64,9 +64,9 @@ theme.addEventListener('change',async e=>{
   if(!e.target.matches('[data-import]'))return;
   const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;Object.assign(S,d);S.stickies=S.stickies||[];S.items.forEach(i=>{i.c=i.c||[];i.hl=i.hl||[]});els.forEach(el=>el.remove());els.clear();stEls.forEach(el=>el.remove());stEls.clear();applyTheme();render();renderStickies();closePops();toast('Restored')}
-  catch{toast("That file isn't a garden backup.")}
+  catch{toast("That file isn't a clipboard backup.")}
 });
 function exportJSON(){
   const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(b);a.download=`garden-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);
+  a.href=URL.createObjectURL(b);a.download=`clipboard-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);
 }

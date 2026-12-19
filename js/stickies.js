@@ -20,10 +20,12 @@ function renderStickies(){
   for(const [id,el] of stEls)if(!ids.has(id)){el.remove();stEls.delete(id)}
   S.stickies.forEach(s=>{
     let el=stEls.get(s.id);
-    if(!el){el=document.createElement('div');el.dataset.sid=s.id;el.innerHTML='<i class="tape"></i><div class="txt"></div><div class="stw"></div>'+avatar(s.by||'you');stEls.set(s.id,el);stk.append(el)}
+    if(!el){el=document.createElement('div');el.dataset.sid=s.id;el.innerHTML='<i class="tape"></i><div class="txt"></div><div class="stw"></div><i class="rsz" aria-hidden="true"></i>'+avatar(s.by||'you');stEls.set(s.id,el);stk.append(el)}
     el.className=`sticky f-${s.font} z-${s.size}${selSticky==s.id?' sel':''}${el.classList.contains('editing')?' editing':''}${(s.by||'you')!='you'?' ro':''}`;
     el.style.setProperty('--sc',STK_COLORS[s.color]||STK_COLORS.yellow);
     el.style.setProperty('--rot',(s.rot||0)+'deg');
+    if(s.w)el.style.setProperty('--w',s.w+'px');else el.style.removeProperty('--w');
+    el.style.minHeight=s.h?s.h+'px':'';
     const t=el.querySelector('.txt');if(!el.classList.contains('editing')&&t.textContent!==s.text)t.textContent=s.text;
     el.querySelector('.stw').innerHTML=selSticky==s.id?stickyTools(s):'';
     const fa=face(s.by||'you'),av=el.querySelector(':scope>.av');if(av){av.className='av'+fa.cls;av.setAttribute('style',fa.style);av.innerHTML=fa.txt}
@@ -46,7 +48,9 @@ function layoutStickies(){
   });
 }
 function anchorAt(s,x,y){
-  for(const [id,el] of els){const b=tileBox(id);if(b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){s.anchor=id;s.fx=(x-b.x)/b.w;s.fy=(y-b.y)/b.h;return}}
+  const own=s.by||'you';
+  for(const [id,el] of els){const it=S.items.find(i=>i.id==id);if(!it||ownerOf(it)!=own)continue;const b=tileBox(id);if(b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){s.anchor=id;s.fx=(x-b.x)/b.w;s.fy=(y-b.y)/b.h;return}}
+  if(V.who!=own)return false;
   s.anchor=null;s.fx=x/board.clientWidth;s.fy=y;
 }
 function selectSticky(id){selSticky=id;renderStickies()}
@@ -63,15 +67,20 @@ function endEdit(){
   });
   save();
 }
-let sdrag=null;
+let sdrag=null,srz=null;
 stk.addEventListener('pointerdown',e=>{
   const el=e.target.closest('.sticky');if(!el||e.target.closest('.stools')||el.classList.contains('ro'))return;
   if(el.classList.contains('editing')&&e.target.closest('.txt'))return;
   e.preventDefault();endEdit();
+  if(e.target.closest('.rsz')){const s=S.stickies.find(x=>x.id==el.dataset.sid),k=parseFloat(getComputedStyle(el).scale)||1;
+    srz={el,s,k,sx:e.clientX,sy:e.clientY,w0:el.offsetWidth,h0:el.offsetHeight,x0:el._x,y0:el._y};el.classList.add('rszing');el.setPointerCapture(e.pointerId);return}
   sdrag={el,id:el.dataset.sid,sx:e.clientX,sy:e.clientY,x0:el._x,y0:el._y,moved:false};
   el.setPointerCapture(e.pointerId);
 });
 stk.addEventListener('pointermove',e=>{
+  if(srz){const {el,s,k}=srz,w=Math.round(Math.min(Math.max(srz.w0+(e.clientX-srz.sx)/k,96),420)),h=Math.round(Math.min(Math.max(srz.h0+(e.clientY-srz.sy)/k,72),420));
+    s.w=w;s.h=h;el.style.setProperty('--w',w+'px');el.style.minHeight=h+'px';
+    el._x=srz.x0+(w-srz.w0)*k/2;el._y=srz.y0+(el.offsetHeight-srz.h0)*k/2;el.style.left=el._x+'px';el.style.top=el._y+'px';return}
   if(!sdrag)return;
   const dx=e.clientX-sdrag.sx,dy=e.clientY-sdrag.sy;
   if(!sdrag.moved&&Math.hypot(dx,dy)<4)return;
@@ -80,10 +89,11 @@ stk.addEventListener('pointermove',e=>{
   sdrag.el.style.left=sdrag.el._x+'px';sdrag.el.style.top=sdrag.el._y+'px';
 });
 stk.addEventListener('pointerup',()=>{
+  if(srz){const {el,s}=srz;srz=null;el.classList.remove('rszing');anchorAt(s,el._x,el._y);save();renderStickies();return}
   if(!sdrag)return;
   const {el,id,moved}=sdrag;sdrag=null;
   const s=S.stickies.find(x=>x.id==id);if(!s)return;
-  if(moved){el.classList.remove('drag');anchorAt(s,el._x,el._y);const i=S.stickies.indexOf(s);S.stickies.splice(i,1);S.stickies.push(s);stk.append(el);save();renderStickies()}
+  if(moved){el.classList.remove('drag');if(anchorAt(s,el._x,el._y)===false){layoutStickies();renderStickies();return}const i=S.stickies.indexOf(s);S.stickies.splice(i,1);S.stickies.push(s);stk.append(el);save();renderStickies()}
   else{selectSticky(id);editSticky(stEls.get(id))}
 });
 stk.addEventListener('click',e=>{
@@ -94,7 +104,7 @@ stk.addEventListener('click',e=>{
   switch(b.dataset.sact){
     case 'color':s.color=v;break;
     case 'font':s.font=v;break;
-    case 'size':s.size=v;break;
+    case 'size':s.size=v;delete s.w;delete s.h;break;
     case 'tilt':s.rot=s.rot>=6?-6:(s.rot||0)+3;break;
     case 'del':{const i=S.stickies.indexOf(s);S.stickies.splice(i,1);selSticky=null;toast('Sticky removed',()=>{S.stickies.splice(i,0,s);renderStickies();save()});break}
   }

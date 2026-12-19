@@ -9,7 +9,7 @@ const pe=(el,t,x,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x
 const submit=()=>$('#dr form').requestSubmit();
 (async()=>{try{
  await W(1500);
- ok($('header .mark').textContent=='clipboard garden','title');
+ ok($('header .mark').textContent=='clipboard','title');
  ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').length==5&&$$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.querySelector('.av')),'own sticky avatars '+$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length);
  // pins + bubble
  const pin=$('[data-id=blonde] .cpin');pin.click();await W(50);
@@ -203,6 +203,24 @@ const submit=()=>$('#dr form').requestSubmit();
  ok(tile.classList.contains('hov')||tile.matches(':hover'),'hovering sticky keeps tile lifted');
  document.body.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));await W(30);
  ok(!$('[data-sid=n2]').classList.contains('lift'),'lift clears');
+
+ // ---- sticky resize + ownership ----
+ location.hash='#/you';await W(150);
+ {const el=$('[data-sid=n1]');const anc0=st().stickies.find(x=>x.id=='n1').anchor;const tape0=el.querySelector('.tape').offsetWidth,w0=el.offsetWidth;
+  const r=el.querySelector('.rsz').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  pe(el.querySelector('.rsz'),'pointerdown',cx,cy);pe(el,'pointermove',cx+60,cy+40);pe(el,'pointerup',cx+60,cy+40);await W(80);
+  const s=st().stickies.find(x=>x.id=='n1');
+  ok(s.w>=w0+50&&$('[data-sid=n1]').offsetWidth>=w0+50,'sticky resizes ('+w0+'→'+(s.w||'?')+')');
+  ok($('[data-sid=n1] .tape').offsetWidth==tape0,'tape stays the same size');
+  ok(s.anchor==anc0,'resized sticky stays on its piece');}
+ location.hash='#/home';await W(200);
+ {const anc1=st().stickies.find(x=>x.id=='n1').anchor,el=$('[data-sid=n1]'),fr=$$('.w').find(w=>{const o=w.querySelector('.ownr');return o&&o.textContent.trim()!='you'});
+  const a=el.getBoundingClientRect(),b=fr.getBoundingClientRect();
+  pe(el,'pointerdown',a.left+30,a.top+30);pe(el,'pointermove',a.left+40,a.top+40);pe(el,'pointermove',b.left+b.width/2,b.top+b.height/2);pe(el,'pointerup',b.left+b.width/2,b.top+b.height/2);await W(80);
+  {const q=st().stickies.find(x=>x.id=='n1');ok(q.anchor==anc1,"can't stick a note on a friend's piece");}}
+ location.hash='#/maya';await W(150);
+ ok(getComputedStyle($('#stickybtn')).display=='none'||getComputedStyle($('.clipg')).display=='none',"no sticky button on a friend's board");
+ ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.classList.contains('ro')),"friend's stickies are read-only");
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
  log('DONE');
 })();
