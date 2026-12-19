@@ -13,6 +13,7 @@ function stickyTools(s){
   return `<div class="stools glass">${Object.entries(STK_COLORS).map(([k,c])=>`<button class="sw2${s.color==k?' on':''}" data-sact="color" data-v="${k}" style="background:${c}" type="button" aria-label="${k}"></button>`).join('')}
     <span class="sep"></span>${[['sans','Aa',''],['serif','Aa','font-family:var(--serif);font-style:italic'],['mono','Aa','font-family:ui-monospace,monospace;font-weight:400'],['hand','Aa','font-family:var(--hand);font-size:18px']].map(([k,l,st])=>`<button class="t${s.font==k?' on':''}" data-sact="font" data-v="${k}" style="${st}" type="button" title="${k}">${l}</button>`).join('')}
     <span class="sep"></span>${['s','m','l'].map(k=>`<button class="t${s.size==k?' on':''}" data-sact="size" data-v="${k}" type="button">${k.toUpperCase()}</button>`).join('')}
+    <span class="sep"></span><button class="t" data-sact="fs" data-v="-1" type="button" title="Smaller text" aria-label="Smaller text"><small style="font-size:11px">A</small></button><button class="t" data-sact="fs" data-v="1" type="button" title="Bigger text" aria-label="Bigger text"><span style="font-size:17px">A</span></button>
     <span class="sep"></span><button class="t" data-sact="tilt" type="button" title="Tilt" aria-label="Tilt">${ico(I.tilt)}</button><button class="t" data-sact="del" type="button" title="Remove" aria-label="Remove">${ico(I.trash)}</button></div>`;
 }
 function renderStickies(){
@@ -24,6 +25,7 @@ function renderStickies(){
     el.className=`sticky f-${s.font} z-${s.size}${selSticky==s.id?' sel':''}${el.classList.contains('editing')?' editing':''}${(s.by||'you')!='you'?' ro':''}`;
     el.style.setProperty('--sc',STK_COLORS[s.color]||STK_COLORS.yellow);
     el.style.setProperty('--rot',(s.rot||0)+'deg');
+    el.style.setProperty('--fs',s.fs||1);
     if(s.w)el.style.setProperty('--w',s.w+'px');else el.style.removeProperty('--w');
     el.style.minHeight=s.h?s.h+'px':'';
     const t=el.querySelector('.txt');if(!el.classList.contains('editing')&&t.textContent!==s.text)t.textContent=s.text;
@@ -46,6 +48,9 @@ function layoutStickies(){
     const hw=el.offsetWidth/2;if(hw)x=Math.min(Math.max(x,hw+4),bw-hw-4);
     el._x=x;el._y=y;el.style.left=x+'px';el.style.top=y+'px';
   });
+  // keep the open toolbar on screen
+  const tb=selSticky&&stEls.get(selSticky)?.querySelector('.stools');
+  if(tb){tb.style.marginLeft='0px';const r=tb.getBoundingClientRect();const d=r.left<8?8-r.left:r.right>innerWidth-8?innerWidth-8-r.right:0;if(d)tb.style.marginLeft=d+'px'}
 }
 function anchorAt(s,x,y){
   const own=s.by||'you';
@@ -105,6 +110,7 @@ stk.addEventListener('click',e=>{
     case 'color':s.color=v;break;
     case 'font':s.font=v;break;
     case 'size':s.size=v;delete s.w;delete s.h;break;
+    case 'fs':s.fs=Math.round(Math.min(2.4,Math.max(.6,(s.fs||1)+(+v)*.15))*100)/100;break;
     case 'tilt':s.rot=s.rot>=6?-6:(s.rot||0)+3;break;
     case 'del':{const i=S.stickies.indexOf(s);S.stickies.splice(i,1);selSticky=null;toast('Sticky removed',()=>{S.stickies.splice(i,0,s);renderStickies();save()});break}
   }

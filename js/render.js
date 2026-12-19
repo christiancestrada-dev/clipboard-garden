@@ -122,7 +122,7 @@ function bubble(it,p,D){
 }
 function overlay(it){
   const v=voc(it),c=it.c,n=favCount(it);
-  let h=(V.who=='home'?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button>${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>comment</span></button>`:''}</div>`;
+  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button>${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>comment</span></button>`:''}</div>`;
   const lh=it.hl[it.hl.length-1];
   if(lh&&it.kind!='substack')h+=`<div class="hlr"><span class="clamp3"><mark class="hl" data-hl="${esc(lh.id)}" style="--hl:${HL[lh.color]}">${esc(lh.q)}</mark></span></div>`;
   const P=pinsFor(it),ts=P.filter(p=>p.k=='time'),D=ts.length?Math.max(...ts.map(p=>p.c.t))*1.15+5:1;
@@ -161,7 +161,7 @@ function tools(it){
 const els=new Map();
 let pv=null;
 const secs=new Map();
-function scopeItems(){return S.items.filter(it=>V.who=='home'||ownerOf(it)==V.who)}
+function scopeItems(){if(V.board){const b=boardById(V.board);if(b)return boardItems(b)}return S.items.filter(it=>V.who=='home'||ownerOf(it)==V.who)}
 function render(){
   const mine=V.who=='you';
   if(!mine)S.edit=false;
@@ -174,6 +174,7 @@ function render(){
   $('#homebtn').classList.toggle('on',V.who=='home');
   $('#who').innerHTML=`${V.who=='home'?'':avatar(V.who)}<span>${esc(possessive(V.who))}</span>${ico('<path d="M6 9l6 6 6-6"/>',2.2)}`;
   document.title=V.who=='home'?'Clipboard':possessive(V.who).replace(/^./,c=>c.toUpperCase());
+  {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}}
   const scope=scopeItems();
   $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'filter':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>`;
   const list=scope.filter(it=>S.filter=='all'||it.kind==S.filter);
@@ -204,7 +205,7 @@ function render(){
       if(!el){el=document.createElement('div');el.dataset.id=it.id;el.innerHTML='<div class="body"></div><div class="ov"></div><div class="tools glass"></div>';els.set(it.id,el)}
       const sig=JSON.stringify([it.style,it.size,it.title,it.sub,it.desc,it.cat,it.image,it.img,it.logo,it.url,it.tint,it.date,it.year,it.start,playing.has(it.id),it.kind=='substack'?[it.liked,it.c.length,it.hl]:0]);
       if(el._sig!==sig){if(pv&&pv.el===el)stopPv();el.children[0].innerHTML=inner(it);el._sig=sig}
-      const osig=JSON.stringify([S.pfp,it.c,it.hl,it.liked,it.fav,openBub?.item==it.id?openBub.c:0,V.who=='home',compose?.item==it.id?[compose.x,compose.y]:0]);
+      const osig=JSON.stringify([S.pfp,it.c,it.hl,it.liked,it.fav,openBub?.item==it.id?openBub.c:0,V.who=='home'||ownerOf(it)!=V.who,savedIn(it).length>0,compose?.item==it.id?[compose.x,compose.y]:0]);
       if(el._osig!==osig){const kb=[...el.children[1].querySelectorAll('.burst')];el.children[1].innerHTML=overlay(it);kb.forEach(b=>el.children[1].append(b));el._osig=osig}
       el.children[2].innerHTML=S.edit?tools(it):'';
       el.className=`w k-${it.kind} s-${it.size} st-${it.style}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;

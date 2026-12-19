@@ -93,17 +93,17 @@
 .sticky .txt{outline:0;min-height:1.3em;white-space:pre-wrap;overflow-wrap:anywhere}
 .sticky .txt:empty::before{content:'…';opacity:.4}
 .sticky>.av{position:absolute;left:-10px;bottom:-10px;width:26px;height:26px;font-size:11px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.sticky.f-hand .txt{font:26px/1.02 var(--hand)}
-.sticky.f-sans .txt{font:600 14.5px/1.3 var(--ui)}
-.sticky.f-serif .txt{font:italic 17px/1.3 var(--serif)}
-.sticky.f-mono .txt{font:13px/1.4 ui-monospace,'SF Mono',Menlo,monospace}
+.sticky.f-hand .txt{font:calc(26px * var(--fs,1))/1.02 var(--hand)}
+.sticky.f-sans .txt{font:600 calc(14.5px * var(--fs,1))/1.3 var(--ui)}
+.sticky.f-serif .txt{font:italic calc(17px * var(--fs,1))/1.3 var(--serif)}
+.sticky.f-mono .txt{font:calc(13px * var(--fs,1))/1.4 ui-monospace,'SF Mono',Menlo,monospace}
 .sticky.z-s{--w:124px}.sticky.z-l{--w:212px}
 .sticky .rsz{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;z-index:1}
 .sticky .rsz::after{content:'';position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-right:2px solid rgba(0,0,0,.35);border-bottom:2px solid rgba(0,0,0,.35);opacity:0;transition:opacity .15s}
 .sticky:hover .rsz::after,.sticky.sel .rsz::after,.sticky.rszing .rsz::after{opacity:1}
 .sticky.ro .rsz{display:none}
 .sticky.rszing{transition:none;cursor:nwse-resize}
-.sticky.z-l.f-hand .txt{font-size:32px}.sticky.z-s.f-hand .txt{font-size:22px}
+.sticky.z-l.f-hand .txt{font-size:calc(32px * var(--fs,1))}.sticky.z-s.f-hand .txt{font-size:calc(22px * var(--fs,1))}
 .sticky{transition:box-shadow .22s,transform .22s cubic-bezier(.2,.7,.3,1)}
 .sticky.lift{transform:translate(-50%,calc(-50% - 4px)) rotate(var(--rot,0deg));box-shadow:0 2px 3px rgba(0,0,0,.14),0 22px 30px -12px rgba(0,0,0,.5)}
 .w.hov{transform:rotate(0) translateY(-3px);box-shadow:0 2px 3px rgba(0,0,0,.1),0 24px 44px -18px rgba(0,0,0,.55);z-index:3}

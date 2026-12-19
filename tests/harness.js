@@ -221,6 +221,26 @@ const submit=()=>$('#dr form').requestSubmit();
  location.hash='#/maya';await W(150);
  ok(getComputedStyle($('#stickybtn')).display=='none'||getComputedStyle($('.clipg')).display=='none',"no sticky button on a friend's board");
  ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.classList.contains('ro')),"friend's stickies are read-only");
+
+ // ---- boards ----
+ location.hash='#/maya';await W(200);
+ ok($$('#prof .bcard').length==3,'friend profile shows their boards');
+ location.hash='#/maya/b/b-maya-city';await W(200);
+ ok($('#prof h1').textContent=='lonely city films'&&$$('#view .w').length==4,'board page shows only its pieces');
+ location.hash='#/you';await W(200);
+ ok($$('#prof .bcard:not(.bnew)').length==4&&$('#prof .bnew'),'own profile: all boards + new board');
+ {const sv=$('[data-id=blonde] [data-act=save]');sv.click();await W(60);
+  const row=[...$$('#bpop [data-bsave]')].find(b=>b.textContent.includes('paintings'));row.click();await W(60);
+  ok(st().boards.find(b=>b.id=='b-you-paint').items.includes('blonde'),'save adds piece to a board');
+  row.click();await W(60);ok(!st().boards.find(b=>b.id=='b-you-paint').items.includes('blonde'),'save again removes it');document.body.click();}
+ $('[data-act=boardnew]').click();await W(60);$('#b-name').value='test board';$('#boardf').requestSubmit();await W(200);
+ ok(location.hash.startsWith('#/you/b/')&&$('#prof h1').textContent=='test board','create board opens it');
+ addText('just a note on this board');await W(100);
+ ok($$('#view .w').length==1,'adding while on your board puts it there');
+ location.hash='#/you';await W(200);
+ selectSticky('n2');await W(40);const f0=parseFloat(getComputedStyle($('[data-sid=n2] .txt')).fontSize);
+ $('[data-sid=n2] [data-sact=fs][data-v="1"]').click();await W(40);
+ ok(parseFloat(getComputedStyle($('[data-sid=n2] .txt')).fontSize)>f0,'sticky text gets bigger');
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
  log('DONE');
 })();

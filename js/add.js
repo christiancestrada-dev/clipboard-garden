@@ -68,6 +68,7 @@ function insert(it,at=0){
   if(V.who!='you'&&V.who!='home')toast('Added to your clipboard');
   if(S.filter!='all'&&S.filter!=it.kind)S.filter='all';
   S.items.splice(Math.max(0,Math.min(at,S.items.length)),0,it);
+  {const b=V.board&&boardById(V.board);if(b&&b.by=='you')b.items.unshift(it.id)}
   render();
   const el=els.get(it.id);
   if(el){el.classList.add('flash');el.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>el.classList.remove('flash'),1300)}

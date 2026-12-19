@@ -1,0 +1,71 @@
+/* Profiles and boards: profile header, board strip, board page header, save picker */
+
+#prof:empty{display:none}
+#prof{color:var(--ink);margin:6px 0 22px}
+.phead{display:flex;align-items:center;gap:16px;margin:4px 2px 18px}
+.phead>.av{width:64px;height:64px;font-size:24px;flex:none;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 6px 18px -6px rgba(0,0,0,.45)}
+.phead h1{margin:0;font:600 30px/1.1 var(--serif);letter-spacing:-.01em}
+.phead p{margin:4px 0 0;font:500 13.5px var(--ui);opacity:.7}
+
+.bstrip{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.bstrip::-webkit-scrollbar{display:none}
+.bcard{flex:none;width:208px;scroll-snap-align:start;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit}
+.bcov{position:relative;height:148px;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:rgba(255,255,255,.25);box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 26px -14px rgba(0,0,0,.5);transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s}
+.bcov .bc{background:rgba(255,255,255,.22);overflow:hidden}
+.bcov .bc.a{grid-row:1/3}
+.bcov img{width:100%;height:100%;object-fit:cover;display:block}
+.bcard:hover .bcov{transform:translateY(-3px);box-shadow:0 2px 3px rgba(0,0,0,.12),0 20px 34px -16px rgba(0,0,0,.55)}
+.bcard b{margin-top:6px;font:600 15px/1.25 var(--ui);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard b svg{width:13px;height:13px;flex:none;opacity:.75}
+.bcard small{font:500 12.5px var(--ui);opacity:.6}
+.bnew .bcov{display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;background:rgba(255,255,255,.16);border:2px dashed rgba(127,127,127,.45);box-shadow:none}
+.bnew .bcov svg{width:30px;height:30px;opacity:.7}
+
+.allh{margin:18px 2px 0;font:600 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+
+.bhead{margin:0 2px 4px}
+.bback{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:4px 8px 4px 2px;border-radius:99px;color:var(--ink);font:500 13.5px var(--ui);opacity:.8;cursor:pointer}
+.bback:hover{opacity:1}
+.bback svg{width:16px;height:16px}
+.bback .av{width:22px;height:22px;font-size:10px;border-radius:50%}
+.bhead h1{margin:8px 0 2px;font:600 clamp(30px,4.2vw,46px)/1.05 var(--serif);letter-spacing:-.015em}
+.bdesc{margin:6px 0 0;font:400 16px/1.4 var(--ui);opacity:.8;max-width:60ch}
+.bmeta{display:flex;align-items:center;gap:12px;margin-top:10px;font:500 13px var(--ui);opacity:.85}
+.bmeta .lk{display:inline-flex;align-items:center;gap:4px;opacity:.8}
+.bmeta .lk svg{width:13px;height:13px}
+.bedit{border:0;background:rgba(255,255,255,.22);color:var(--ink);padding:5px 12px;border-radius:99px;font:600 12.5px var(--ui);cursor:pointer}
+.bedit:hover{background:rgba(255,255,255,.35)}
+
+/* save button in the like pill */
+.soc .sv svg{width:16px;height:16px}
+.soc .sv.on{color:#141414}
+.soc .sv.on svg{fill:#141414;stroke:#141414}
+
+/* save picker */
+#bpop{width:240px;padding:6px;max-height:380px;overflow:auto;background:rgba(255,255,255,.96)!important;color:#1b1a19}
+#bpop .bph{display:block;padding:6px 9px 4px;font:600 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#888}
+#bpop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:6px 8px;border-radius:10px;font:500 14px var(--ui);color:#1b1a19;text-align:left;cursor:pointer}
+#bpop button:hover{background:rgba(0,0,0,.05)}
+#bpop button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bpop button>svg{width:13px;height:13px;opacity:.55}
+#bpop .bcov{width:38px;height:38px;flex:none;border-radius:8px;box-shadow:none;gap:1px}
+#bpop .ck{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(0,0,0,.2);flex:none}
+#bpop .ck svg{width:13px;height:13px;opacity:0}
+#bpop button.on .ck{background:#141414;border-color:#141414;color:#fff}
+#bpop button.on .ck svg{opacity:1}
+#bpop hr{border:0;border-top:1px solid rgba(0,0,0,.08);margin:5px 4px}
+#bpop .plus{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;background:rgba(0,0,0,.06)}
+#bpop .plus svg{width:18px;height:18px}
+
+/* board dialog */
+dialog .bopts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px}
+dialog .chk{display:flex!important;align-items:center;gap:7px;margin:0!important;font:500 14px var(--ui);cursor:pointer}
+dialog .chk input{width:16px;height:16px;accent-color:#141414}
+dialog .danger{color:#d23b3b!important}
+
+@media(max-width:700px){
+  .phead>.av{width:52px;height:52px}
+  .phead h1{font-size:25px}
+  .bcard{width:164px}
+  .bcov{height:118px}
+}

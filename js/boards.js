@@ -1,0 +1,127 @@
+// Boards: named collections on each profile, like Pinterest boards. A board holds
+// item ids from anyone's clipboard, so saving a friend's piece doesn't copy it.
+// Routes: #/maya is the profile (boards strip + all pieces), #/maya/b/<id> is one board.
+
+const SEED_BOARDS = [
+  {id:'b-you-repeat', by:'you', name:'on repeat', items:['blonde','damn','rainbows','tinydesk','star']},
+  {id:'b-you-rewatch', by:'you', name:'rewatch', desc:'quiet films', items:['perfectdays','pastlives','mood','aftersun']},
+  {id:'b-you-paint', by:'you', name:'paintings', items:['wave','starry','lilies','wanderer','almond','fuji','kiss']},
+  {id:'b-you-someday', by:'you', name:'someday', private:true, items:['interstellar','br2049','lostin']},
+  {id:'b-maya-city', by:'maya', name:'lonely city films', items:['lostin','her','chungking','spirited']},
+  {id:'b-maya-sad', by:'maya', name:'sad girl hours', items:['melodrama','sos']},
+  {id:'b-maya-gold', by:'maya', name:'gold', items:['kiss','terrace']},
+  {id:'b-theo-canon', by:'theo', name:'rap canon', items:['tpab','mbdtf','miseducation','humble','america']},
+  {id:'b-theo-systems', by:'theo', name:'how systems work', items:['nn','rulers','algo']},
+  {id:'b-jules-craft', by:'jules', name:'craft', desc:'how the good ones do it', items:['comedy','kon','whiplash','eternal']},
+  {id:'b-jules-tyler', by:'jules', name:'tyler', items:['igor','flowerboy']},
+  {id:'b-jules-live', by:'jules', name:'live', items:['paak','feelgood','swimming']},
+  {id:'b-ana-impress', by:'ana', name:'impressionists', items:['parasol','rainyday','pearl']},
+  {id:'b-ana-summer', by:'ana', name:'summer romance', items:['cmbyn','sunrise','portrait']},
+  {id:'b-ana-songs', by:'ana', name:'songwriters', items:['nfr','punisher','orange']},
+  {id:'b-sam-french', by:'sam', name:'french touch', items:['ram','discovery']},
+  {id:'b-sam-space', by:'sam', name:'space', items:['interstellar','egg','currents','tlikt']},
+  {id:'b-sam-slow', by:'sam', name:'slow', items:['primitive','columbus','loneliness','aftersun']},
+  {id:'b-priya-think', by:'priya', name:'think', items:['vectors','red','jobs','secrets','metaphors']},
+  {id:'b-priya-coming', by:'priya', name:'coming of age', items:['ladybird','worst','ctrl','freudian']},
+  {id:'b-priya-flowers', by:'priya', name:'flowers', items:['sunflowers','impression']},
+  {id:'b-leo-neon', by:'leo', name:'neon', items:['br2049','fallen','moonlight']},
+  {id:'b-leo-radiohead', by:'leo', name:'radiohead', items:['okc','karma']},
+  {id:'b-leo-masters', by:'leo', name:'old masters', items:['temeraire','shower','seurat']},
+  {id:'b-leo-rock', by:'leo', name:'classic rock', items:['rumours','dsotm']}
+];
+{
+  if (!Array.isArray(S.boards)) S.boards = structuredClone(SEED_BOARDS);
+  else { const have = new Set(S.boards.map(b => b.id)); SEED_BOARDS.forEach(b => { if (!have.has(b.id)) S.boards.push(structuredClone(b)); }); }
+  S.boards.forEach(b => { b.items = b.items || []; if (b.onProfile == null) b.onProfile = true; });
+}
+
+const boardById = id => S.boards.find(b => b.id == id);
+// What a viewer sees: everything on your own profile, only public on-profile boards on friends'.
+const boardsOf = who => S.boards.filter(b => b.by == who && (who == 'you' || (!b.private && b.onProfile)));
+const boardItems = b => b.items.map(id => S.items.find(i => i.id == id)).filter(Boolean);
+const savedIn = it => S.boards.filter(b => b.by == 'you' && b.items.includes(it.id));
+
+function boardCover(b) {
+  const pics = boardItems(b).map(pic).filter(Boolean).slice(0, 3);
+  const cell = (src, cls) => `<div class="bc ${cls}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" draggable="false">` : ''}</div>`;
+  return `<div class="bcov">${cell(pics[0], 'a')}${cell(pics[1], 'b')}${cell(pics[2], 'c')}</div>`;
+}
+const lockIco = ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 2);
+
+// The panel above the grid on a profile or board.
+function profilePanel() {
+  if (V.who == 'home') return '';
+  const who = V.who, mine = who == 'you';
+  if (V.board) {
+    const b = boardById(V.board);
+    const n = boardItems(b).length;
+    return `<div class="bhead">
+      <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span></button>
+      <h1>${esc(b.name)}</h1>${b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : ''}
+      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile ? '<span class="lk">hidden from profile</span>' : ''}${mine ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">edit</button>` : ''}</div>
+    </div>`;
+  }
+  const bs = boardsOf(who), n = S.items.filter(i => ownerOf(i) == who).length;
+  const card = b => `<a class="bcard" href="#/${esc(who)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
+  return `<div class="phead">${avatar(who)}<div><h1>${esc(who == 'you' ? 'you' : who)}</h1><p>${n} pieces · ${bs.length} board${bs.length == 1 ? '' : 's'}</p></div></div>
+    ${bs.length || mine ? `<div class="bstrip">${bs.map(card).join('')}${mine ? `<button class="bcard bnew" data-act="boardnew" type="button"><div class="bcov">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</div><b>new board</b><small>&nbsp;</small></button>` : ''}</div>` : ''}
+    <h2 class="allh">all pieces</h2>`;
+}
+
+function openBoardDialog(b) {
+  const isNew = !b;
+  b = b || {name: '', desc: '', private: false, onProfile: true};
+  dlg.innerHTML = `<form id="boardf" data-b="${esc(b.id || '')}">
+    <label for="b-name">Name</label><input id="b-name" maxlength="60" value="${esc(b.name)}" required>
+    <label for="b-desc">Description</label><textarea id="b-desc" rows="2" maxlength="200">${esc(b.desc || '')}</textarea>
+    <div class="bopts"><span class="hgrp seg2"><button type="button" data-priv="0" class="${b.private ? '' : 'on'}">public</button><button type="button" data-priv="1" class="${b.private ? 'on' : ''}">private</button></span>
+    <label class="chk"><input type="checkbox" id="b-prof" ${b.onProfile && !b.private ? 'checked' : ''} ${b.private ? 'disabled' : ''}> show on profile</label></div>
+    <div class="row">${isNew ? '' : `<button type="button" class="danger" data-act="boarddel" data-b="${esc(b.id)}">Delete</button><span style="flex:1"></span>`}<button type="button" data-act="close">Cancel</button><button type="submit">${isNew ? 'Create' : 'Save'}</button></div></form>`;
+  dlg.dataset.priv = b.private ? '1' : '0';
+  dlg.showModal(); $('#b-name').focus();
+}
+dlg.addEventListener('click', e => {
+  const p = e.target.closest('[data-priv]'); if (!p) return;
+  dlg.dataset.priv = p.dataset.priv;
+  dlg.querySelectorAll('[data-priv]').forEach(x => x.classList.toggle('on', x === p));
+  const cb = $('#b-prof'); cb.disabled = p.dataset.priv == '1'; if (cb.disabled) cb.checked = false; else cb.checked = true;
+});
+function submitBoard(form) {
+  const name = $('#b-name').value.trim(); if (!name) return $('#b-name').focus();
+  const fields = {name, desc: $('#b-desc').value.trim(), private: dlg.dataset.priv == '1', onProfile: $('#b-prof').checked};
+  let b = boardById(form.dataset.b);
+  if (b) Object.assign(b, fields);
+  else { b = {id: 'b-' + uid(), by: 'you', items: pendingSave ? [pendingSave] : [], ...fields}; S.boards.push(b); pendingSave = null; }
+  dlg.close(); render();
+  if (!form.dataset.b && !V.board && V.who == 'you') location.hash = '#/you/b/' + b.id;
+}
+function deleteBoard(id) {
+  const i = S.boards.findIndex(b => b.id == id); if (i < 0) return;
+  const [gone] = S.boards.splice(i, 1); dlg.close();
+  if (V.board == id) location.hash = '#/you'; else render();
+  toast('Board deleted', () => { S.boards.splice(i, 0, gone); render(); });
+}
+
+// "Save" picker: which of your boards hold this piece.
+let pendingSave = null;
+const bpop = document.createElement('div'); bpop.className = 'pop glass'; bpop.id = 'bpop'; document.body.append(bpop);
+function openSavePicker(it, btn) {
+  const on = !(bpop.classList.contains('on') && bpop.dataset.item == it.id); closePops(); if (!on) return;
+  bpop.dataset.item = it.id;
+  const mine = S.boards.filter(b => b.by == 'you');
+  bpop.innerHTML = `<small class="bph">save to</small>${mine.map(b => `<button data-bsave="${esc(b.id)}" class="${b.items.includes(it.id) ? 'on' : ''}" type="button">${boardCover(b)}<span>${esc(b.name)}</span>${b.private ? lockIco : ''}<i class="ck">${ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4)}</i></button>`).join('')}<hr><button data-bsave="new" type="button"><span class="plus">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</span><span>new board</span></button>`;
+  const r = btn.getBoundingClientRect();
+  bpop.style.top = Math.min(innerHeight - 20 - Math.min(380, 60 + mine.length * 52), r.bottom + 8) + 'px';
+  bpop.style.left = Math.min(innerWidth - 252, Math.max(12, r.left + r.width / 2 - 120)) + 'px'; bpop.style.right = 'auto';
+  bpop.classList.add('on');
+}
+bpop.addEventListener('click', e => {
+  const b = e.target.closest('[data-bsave]'); if (!b) return; e.stopPropagation();
+  const id = bpop.dataset.item;
+  if (b.dataset.bsave == 'new') { pendingSave = id; closePops(); return openBoardDialog(); }
+  const bd = boardById(b.dataset.bsave); if (!bd) return;
+  const i = bd.items.indexOf(id);
+  if (i < 0) bd.items.unshift(id); else bd.items.splice(i, 1);
+  b.classList.toggle('on', i < 0);
+  render();
+});

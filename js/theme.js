@@ -3,7 +3,7 @@
 /* ---------- theme ---------- */
 const theme=$('#theme');
 function place(pop,btn){const r=btn.getBoundingClientRect();pop.style.top=r.bottom+8+'px';pop.style.right=Math.max(12,innerWidth-r.right)+'px'}
-function closePops(){theme.classList.remove('on');$('#fpop')?.classList.remove('on');$('#themebtn').classList.remove('on');$('#people')?.classList.remove('on');$('#who')?.classList.remove('on')}
+function closePops(){theme.classList.remove('on');$('#bpop')?.classList.remove('on');$('#fpop')?.classList.remove('on');$('#themebtn').classList.remove('on');$('#people')?.classList.remove('on');$('#who')?.classList.remove('on')}
 function drawWheel(c){
   const x=c.getContext('2d'),r=c.width/2;
   const g=x.createConicGradient(-Math.PI/2,r,r);

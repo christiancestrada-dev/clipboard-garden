@@ -1,6 +1,6 @@
 # Clipboard
 
-A shared board of the media your friends are into: songs, videos, films, essays, paintings. Each person has their own clipboard, and home shows everyone's newest pieces. Friends leave comments as pins on your pieces, and you leave yourself sticky notes.
+A shared board of the media your friends are into: songs, videos, films, essays, paintings. Each person has their own clipboard, with boards (named collections, like Pinterest) on their profile, and home shows everyone's newest pieces. Friends leave comments as pins on your pieces, and you leave yourself sticky notes.
 
 **Live site:** https://garden-board-phi.vercel.app
 
@@ -26,6 +26,7 @@ Every push to `main` goes live on the site in a few seconds through Vercel. Push
 | `css/social.css` | Like pill, comment pins, comment bubbles, composer, stickies |
 | `css/drawer.css` | The comment panel and its per-platform skins |
 | `css/ui.css` | Menus, dialogs, arrange mode, phone layout |
+| `css/boards.css` | Profile header, board strip, board page, save picker |
 | `js/core.js` | Small helpers and icons |
 | `js/config.js` | **People** (`PEOPLE`, `PFP`), media kinds, theme presets, friends' themes (`FRIEND_THEMES`) |
 | `js/seed.js` | **Sample content**: every clipboard item (`SEED`) and sticky (`SEED_STICKIES`), plus saving and loading |
@@ -34,14 +35,17 @@ Every push to `main` goes live on the site in a few seconds through Vercel. Push
 | `js/drawer.js` | Comment panel: comments, moments, highlights |
 | `js/add.js` | Pasting and dropping links, importing their real titles, covers and credits |
 | `api/meta.js` | Serverless function that reads a link's page tags (title, image, director, artist, author, date, Substack likes). Used when adding items. |
+| `js/boards.js` | **Boards**: sample boards (`SEED_BOARDS`), profile panel, board page, save picker, create/edit dialog |
 | `js/theme.js` | Theme panel |
-| `js/events.js` | Clicks, keys, routing (`#/home`, `#/maya`), startup |
+| `js/events.js` | Clicks, keys, routing (`#/home`, `#/maya`, `#/maya/b/<board>`), startup |
 
 The scripts are plain `<script>` files that share one global scope, so **load order matters**. Keep the order in `index.html`, since later files use names defined in earlier ones.
 
 ## Common edits
 
 **Add a friend.** Add them to `PEOPLE` (their pin color) in `js/config.js`. Optionally add `PFP` (picture), `FRIEND_THEMES` (background), and give them items in `js/seed.js` with `by:'theirname'`.
+
+**Add a board.** Add an entry to `SEED_BOARDS` in `js/boards.js`: `{id, by, name, desc?, private?, items:[item ids]}`. A board can hold anyone's pieces; saving a friend's piece doesn't copy it.
 
 **Add a piece to someone's clipboard.** Add an entry to `SEED` in `js/seed.js`. Copy a neighbor of the same `kind` (`spotify`, `youtube`, `substack`, `film`, `image`, `note`, `link`) and change the fields:
 
@@ -71,7 +75,7 @@ The sample clipboards in `js/seed.js` were checked against their sources when wr
 
 ## Tests
 
-`tests/` holds a browser test suite (87 checks: comments, likes, stickies, filters, themes, the switcher). On a Mac with Chrome:
+`tests/` holds a browser test suite (95 checks: comments, likes, stickies, boards, filters, themes, the switcher). On a Mac with Chrome:
 
 ```sh
 sh tests/run.sh
