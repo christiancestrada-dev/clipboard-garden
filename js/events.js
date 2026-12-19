@@ -192,7 +192,7 @@ document.addEventListener('mouseover',e=>{
 
 /* square cells that follow the width */
 const ro=new ResizeObserver(()=>{
-  const w=grid.clientWidth;
+  const w=grid.clientWidth;if(!w)return;
   const c=w>=1000?4:w>=620?3:2,gap=18;
   grid.style.setProperty('--cols',c);
   grid.style.setProperty('--cell',Math.floor((w-gap*(c-1))/c)+'px');
