@@ -152,7 +152,7 @@ function addPreview(){
 }
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-rmf]');if(b){addSel.splice(+b.dataset.rmf,1);addPreview()}});
 dlg.addEventListener('close',()=>{dlg.className=''});
-function openEdit(it){
+function openEdit(it,focus){
   const K=KINDS[it.kind],note=it.kind=='note',photo=it.kind=='image';
   const f=(id,label,v,area)=>`<label for="e-${id}">${label}</label>${area?`<textarea id="e-${id}" rows="3">${esc(v)}</textarea>`:`<input id="e-${id}" value="${esc(v)}">`}`;
   dlg.innerHTML=`<form id="editf" data-id="${esc(it.id)}">
@@ -162,8 +162,11 @@ function openEdit(it){
   ${it.kind=='film'?f('year','Year',it.year):''}
   ${note||photo||['spotify','youtube'].includes(it.kind)?'':f('desc','Description',it.desc,1)}
   ${note?'':f('image',it.kind=='spotify'?'Cover image URL':'Image URL',it.img||'')+`<input id="e-file" type="file" accept="image/*" style="margin-top:6px">`}
+  <label for="e-note">Why I love it</label><textarea id="e-note" rows="2" maxlength="240" placeholder="A line for whoever opens this">${esc(it.note||'')}</textarea>
+  <label for="e-tags">Tags</label><input id="e-tags" list="e-taglist" autocomplete="off" placeholder="rainy-day, comfort, 2026" value="${esc(tagsOf(it).join(', '))}"><datalist id="e-taglist">${allTags().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
   <div class="row"><button type="button" data-act="close">Cancel</button><button type="submit">Save</button></div></form>`;
   dlg.showModal();
+  if(focus=='note'){const n=$('#e-note');n.focus();n.setSelectionRange(n.value.length,n.value.length)}
 }
 
 let tt;

@@ -9,7 +9,7 @@ function route(){
   const b=seg=='b'&&next!='home'?boardById(bid):null;
   const board=b&&b.by==next&&(next=='you'||!b.private)?b.id:null;
   const tab=seg=='friends'&&next=='you'?'friends':null;
-  if(next!==V.who||board!==V.board||tab!==V.tab){V.tab=tab;stopPv();playing.clear();openBub=null;compose=null;selSticky=null;if(openId)closeDrawer();V.who=next;V.board=board;S.filter='all';scrollTo(0,0)}
+  if(next!==V.who||board!==V.board||tab!==V.tab){if(next!='you')V.preview=false;V.tag=null;V.tab=tab;stopPv();playing.clear();openBub=null;compose=null;selSticky=null;if(openId)closeDrawer();V.who=next;V.board=board;S.filter='all';scrollTo(0,0)}
   closePops();applyTheme();render();
 }
 addEventListener('hashchange',route);
@@ -51,6 +51,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('click',e=>{
   if(!e.target.closest('.pop,#themebtn,#who,#fbtn,#morebtn,[data-act=save]'))closePops();
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();e.stopPropagation();go(g.dataset.go);return}
+  const tg=e.target.closest('[data-tag]');if(tg){e.preventDefault();e.stopPropagation();V.tag=V.tag==tg.dataset.tag?null:tg.dataset.tag;openBub=null;render();if(V.tag)$('#view').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(compose){
     const w=e.target.closest('.w');
     if(w&&w.dataset.id==compose.item&&!e.target.closest('.bub,.soc')){
@@ -90,6 +91,9 @@ document.addEventListener('click',e=>{
     case 'export':exportJSON();break;
     case 'size':if(it){it.size=a.dataset.v;render()}break;
     case 'edit':if(it)openEdit(it);break;
+    case 'note':e.preventDefault();e.stopPropagation();if(it)openEdit(it,'note');break;
+    case 'preview':e.preventDefault();V.preview=!V.preview;S.edit=false;openBub=null;compose=null;render();scrollTo({top:0,behavior:'smooth'});break;
+    case 'boardcopy':{e.preventDefault();const b=boardById(a.dataset.b);if(!b)break;const nb={id:'b-'+uid(),by:'you',name:b.name,desc:b.desc||'',private:false,onProfile:true,items:[...b.items],from:b.by};S.boards.push(nb);render();toast(`Saved “${b.name}” to your boards`,()=>{S.boards.splice(S.boards.indexOf(nb),1);render()});break}
     case 'del':if(it){const i=S.items.indexOf(it);S.items.splice(i,1);playing.delete(it.id);if(openId==it.id)closeDrawer();render();toast('Removed',()=>{S.items.splice(i,0,it);render()})}break;
     case 'close':dlg.close();break;
     case 'save':e.preventDefault();e.stopPropagation();if(it)openSavePicker(it,a);break;
@@ -129,6 +133,8 @@ document.addEventListener('submit',async e=>{
     const it=S.items.find(x=>x.id==e.target.dataset.id);if(!it)return dlg.close();
     it.edited=it.edited||{};
     for(const k of['title','sub','desc','cat','year']){const f=$('#e-'+k);if(f&&f.value!==String(it[k]??'')){it[k]=f.value.trim();it.edited[k]=1}}
+    {const n=$('#e-note');if(n){const v=n.value.trim().slice(0,240);if(v)it.note=v;else delete it.note}
+     const t=$('#e-tags');if(t){const v=parseTags(t.value);if(v.length)it.tags=v;else delete it.tags}}
     const before=pic(it),u=$('#e-image'),file=$('#e-file')?.files[0];
     if(u&&u.value.trim()!==(it.img||''))it.img=safe(u.value.trim());
     dlg.close();

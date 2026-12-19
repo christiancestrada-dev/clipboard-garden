@@ -127,7 +127,7 @@ const FRIEND_THEMES={
   leo:{dots:[{h:225,s:20},{h:250,s:14}],l:.12,grain:.55}
 };
 const HOME_THEME={name:'',dots:[{h:40,s:26},{h:28,s:18}],l:.9,grain:.3};
-function TH(){return V.who=='home'?(S.themes.home||=structuredClone(HOME_THEME)):V.who=='you'?S.theme:FRIEND_THEMES[V.who]||S.theme}
+function TH(){if(V.board&&typeof boardThemeReady=='function'){const t=boardThemeReady(boardById(V.board));if(t)return t}return V.who=='home'?(S.themes.home||=structuredClone(HOME_THEME)):V.who=='you'?S.theme:FRIEND_THEMES[V.who]||S.theme}
 function setTH(t){if(V.who=='home')S.themes.home=t;else if(V.who=='you')S.theme=t}
 function applyTheme(){
   const t=TH(),root=document.documentElement;

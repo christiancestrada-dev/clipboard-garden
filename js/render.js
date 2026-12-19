@@ -38,7 +38,7 @@ const R={
     if(it.style=='player'||(it.size=='s'&&playing.has(it.id)))return `<div class="emb" style="background:#121212">${frame(it)}</div>`;
     const info=`<div class="si"><div class="ty">${SP_TYPE[it.stype]||''}</div><h3 class="clamp3">${esc(it.title||'')}</h3><p>${it.sub?`<b>${esc(it.sub)}</b>`:''}</p></div>`;
     return `<div class="sp" style="${it.tint?`--tint:${esc(it.tint)}`:''}">${img(pic(it),'cv')}${it.size=='l'?'<i class="fade"></i>':''}${info}
-      ${it.size=='s'?`<button class="gp" data-act="play" type="button" aria-label="Play ${esc(it.title)}">${ico('<path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>')}</button>`:frame(it,'mini',true)}</div>`;
+      ${it.size=='s'?`<button class="gp" data-act="play" type="button" aria-label="Play ${esc(it.title)}">${ico('<path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>')}</button>`:playing.has(it.id)?frame(it,'mini',true):`<button class="mini spf" data-act="play" type="button" aria-label="Play ${esc(it.title)}"><i>${ico('<path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>')}</i><span>Play preview</span></button>`}</div>`;
   },
   substack(it){
     if(it.style=='photo')return `<a class="fill" ${ext(it)}>${img(pic(it))}</a>`;
@@ -125,7 +125,7 @@ function bubble(it,p,D){
 }
 function overlay(it){
   const v=voc(it),c=it.c,n=favCount(it);
-  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button><button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>Comment</span></button>`:''}</div>`;
+  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button><button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${openBtn(it)}${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>Comment</span></button>`:''}</div>`;
   const lh=it.hl[it.hl.length-1];
   if(lh&&it.kind!='substack')h+=`<div class="hlr"><span class="clamp3"><mark class="hl" data-hl="${esc(lh.id)}" style="--hl:${HL[lh.color]}">${esc(lh.q)}</mark></span></div>`;
   const P=pinsFor(it),ts=P.filter(p=>p.k=='time'),D=ts.length?Math.max(...ts.map(p=>p.c.t))*1.15+5:1;
@@ -171,7 +171,7 @@ function render(){
   if(!mine)S.edit=false;
   const bc=document.body.classList;
   bc.toggle('edit',!!S.edit);bc.toggle('show-mine',S.show=='mine');bc.toggle('show-none',S.show=='none');
-  bc.toggle('v-home',V.who=='home');bc.toggle('v-you',mine);bc.toggle('v-other',!mine&&V.who!='home');bc.toggle('v-friends',V.tab=='friends');
+  bc.toggle('v-home',V.who=='home');bc.toggle('visitor',visitor());bc.toggle('bth',!!(V.board&&boardThemeReady(boardById(V.board))));bc.toggle('v-you',mine);bc.toggle('v-other',!mine&&V.who!='home');bc.toggle('v-friends',V.tab=='friends');bc.toggle('tagged',!!V.tag);bc.toggle('previewing',V.who=='you'&&V.preview);
   document.querySelectorAll('[data-show]').forEach(b=>b.classList.toggle('on',b.dataset.show==S.show));
   $('#editbtn').classList.toggle('on',!!S.edit);
   $('#homebtn').classList.toggle('on',V.who=='home');
@@ -180,8 +180,8 @@ function render(){
   document.title=V.who=='home'?'Clipboard':possessive(V.who).replace(/^./,c=>c.toUpperCase());
   {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}}
   const scope=scopeItems();
-  $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'All media':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>`;
-  const list=scope.filter(it=>S.filter=='all'||it.kind==S.filter);
+  $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'All media':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>${V.tag?`<button class="tagx on" data-tag="${esc(V.tag)}" type="button" aria-label="Clear tag ${esc(V.tag)}">#${esc(V.tag)}${ico(I.x,2.2)}</button>`:''}`;
+  const list=scope.filter(it=>(S.filter=='all'||it.kind==S.filter)&&(!V.tag||tagsOf(it).includes(V.tag)));
   const ids=new Set(S.items.map(i=>i.id));
   for(const [id,el] of els)if(!ids.has(id)){el.remove();els.delete(id)}
   // groups
@@ -206,18 +206,20 @@ function render(){
     g.items.forEach((it,i)=>{
       const st=styles(it);if(!st.includes(it.style))it.style=st[0];
       let el=els.get(it.id);
-      if(!el){el=document.createElement('div');el.dataset.id=it.id;el.innerHTML='<div class="body"></div><div class="ov"></div><div class="tools glass"></div>';els.set(it.id,el)}
+      if(!el){el=document.createElement('div');el.dataset.id=it.id;el.innerHTML='<div class="body"></div><div class="ov"></div><div class="tools glass"></div><div class="capt"></div>';els.set(it.id,el)}
       const sig=JSON.stringify([it.style,it.size,it.title,it.sub,it.desc,it.cat,it.image,it.img,it.logo,it.url,it.tint,it.date,it.year,it.start,playing.has(it.id),it.kind=='substack'?[it.liked,it.c.length,it.hl]:0]);
       if(el._sig!==sig){if(pv&&pv.el===el)stopPv();el.children[0].innerHTML=inner(it);el._sig=sig}
       const osig=JSON.stringify([S.pfp,it.c,it.hl,it.liked,it.fav,openBub?.item==it.id?openBub.c:0,V.who=='home'||ownerOf(it)!=V.who,savedIn(it).length>0,compose?.item==it.id?[compose.x,compose.y]:0]);
       if(el._osig!==osig){const kb=[...el.children[1].querySelectorAll('.burst')];el.children[1].innerHTML=overlay(it);kb.forEach(b=>el.children[1].append(b));el._osig=osig}
       el.children[2].innerHTML=S.edit?tools(it):'';
+      {const c=caption(it);if(el.children[3]._h!==c){el.children[3].innerHTML=c;el.children[3]._h=c}}
       el.className=`w k-${it.kind} s-${it.size} st-${it.style}${it.fx?' fx-'+it.fx:''}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;
       el.style.setProperty('--r',((hash(it.id)%25)-12)/10+'deg');
       el.draggable=!!S.edit;
       if(gr.children[i]!==el)gr.insertBefore(el,gr.children[i]||null);
     });
     while(gr.children.length>g.items.length)gr.lastChild.remove();
+    gr.classList.toggle('capped',g.items.some(it=>(it.note||'').trim()||tagsOf(it).length)||(V.who=='you'&&!visitor()&&!S.edit));
   });
   if(!list.length)grid.insertAdjacentHTML('beforeend',`<p class="empty">${mine&&S.filter=='all'?'⌘V':'—'}</p>`);
   save();

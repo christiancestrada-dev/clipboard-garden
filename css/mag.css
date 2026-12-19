@@ -1,0 +1,53 @@
+/* Sharing polish: visitor view, captions and tags, Spotify play stand-in,
+   open-in-source links, focus extras. */
+
+/* visitor view: no editing tools, quieter header */
+body.visitor #addbtn,body.visitor .clipg,body.visitor #showseg,body.bth #themebtn{display:none!important}
+body.visitor #filters{opacity:0;transition:opacity .2s}
+body.visitor header:hover #filters,body.visitor #filters:focus-within,body.visitor.tagged #filters{opacity:1}
+@media(hover:none){body.visitor #filters{opacity:1}}
+.pvbtn{margin-left:auto;border:0;padding:8px 14px;border-radius:99px;background:#fff;color:#1b1a19;box-shadow:0 1px 2px rgba(0,0,0,.12);font:600 13px var(--ui);cursor:pointer;white-space:nowrap}
+.pvbtn:hover{background:#f1f1f1}
+.bmeta .pvbtn{margin-left:0;padding:5px 12px;font-size:12.5px}
+.bedit{display:inline-flex;align-items:center;gap:5px}
+.bedit svg{width:13px;height:13px}
+#pvexit{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:35;display:none;align-items:center;gap:10px;border:0;padding:10px 16px;border-radius:99px;background:#1b1a19;color:#fff;font:600 13.5px var(--ui);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);cursor:pointer}
+#pvexit span{opacity:.6;font-weight:500}
+body.previewing #pvexit{display:flex}
+@media(max-width:700px){#pvexit{bottom:80px}}
+
+/* captions: a line on why, under the piece */
+.grid.capped{row-gap:86px}
+.capt{position:absolute;left:4px;right:4px;top:calc(100% + 9px);z-index:2;display:flex;flex-direction:column;gap:3px;color:var(--ink);pointer-events:none}
+.capt>*{pointer-events:auto}
+.capn{margin:0;font:italic 400 15.5px/1.3 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.12)}
+.capn[data-act]{cursor:text}
+.capt-tags{display:flex;flex-wrap:wrap;gap:2px 8px}
+.capt-tags button{border:0;background:none;padding:0;color:inherit;opacity:.68;font:500 12.5px/1.5 var(--ui);cursor:pointer}
+.capt-tags button:hover,.capt-tags button.on{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.capadd{align-self:flex-start;border:0;background:none;padding:2px 0;color:inherit;font:italic 400 14.5px var(--serif);opacity:0;transition:opacity .15s;cursor:pointer}
+.w:hover .capadd,.capadd:focus-visible{opacity:.6}
+.capadd:hover{opacity:1!important}
+#focus .w .capt{display:none}
+
+/* tag chip in the header */
+#filters .tagx{gap:6px}
+#filters .tagx svg{width:12px;height:12px}
+
+/* open in source, in the action bar */
+.soc a.op{display:flex;align-items:center;height:100%;padding:0 10px;color:inherit;border-left:1px solid rgba(0,0,0,.1)}
+.soc a.op:hover{background:rgba(0,0,0,.05)}
+
+/* Spotify: a light stand-in until play is pressed */
+.sp .spf{display:flex;align-items:center;gap:12px;padding:0 16px;border:0;background:rgba(0,0,0,.32);color:#fff;font:700 14px system-ui,-apple-system,sans-serif;cursor:pointer;text-align:left;position:relative;z-index:1}
+.sp .spf:hover{background:rgba(0,0,0,.45)}
+.sp .spf i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1ed760;color:#000}
+.sp .spf svg{width:16px;height:16px;margin-left:2px}
+
+/* focus view: save, open in, the note */
+#focus .fbar .fopen{border:0;height:42px;padding:0 16px;border-radius:99px;display:flex;align-items:center;gap:7px;background:#fff;color:#141414;font:600 14px var(--ui);text-decoration:none}
+#focus .fbar .fopen svg,#focus .fbar [data-f=save] svg{width:17px;height:17px}
+#focus .fbar .sv svg{fill:#fff}
+#focus .fcap p{margin:0}
+#focus .fcap .fnote{max-width:640px;margin:0 auto 6px;padding:0 20px;color:#fff;font:italic 400 19px/1.35 var(--serif)}
+#bpop{z-index:65}

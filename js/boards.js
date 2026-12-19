@@ -37,7 +37,7 @@ const SEED_BOARDS = [
 
 const boardById = id => S.boards.find(b => b.id == id);
 // What a viewer sees: everything on your own profile, only public on-profile boards on friends'.
-const boardsOf = who => S.boards.filter(b => b.by == who && (who == 'you' || (!b.private && b.onProfile)));
+const boardsOf = who => S.boards.filter(b => b.by == who && ((who == 'you' && !V.preview) || (!b.private && b.onProfile)));
 const boardItems = b => b.items.map(id => S.items.find(i => i.id == id)).filter(Boolean);
 const savedIn = it => S.boards.filter(b => b.by == 'you' && b.items.includes(it.id));
 
@@ -59,16 +59,16 @@ function profilePanel() {
     return `<div class="bhead">
       <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span></button>
       <h1>${esc(b.name)}</h1>${b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : ''}
-      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile ? '<span class="lk">Hidden from profile</span>' : ''}${mine ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button>` : ''}</div>
+      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button>` : ''}${!mine ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
     </div>`;
   }
   const bs = boardsOf(who), n = S.items.filter(i => ownerOf(i) == who).length;
   const card = (b, w = who) => `<a class="bcard" href="#/${esc(w)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
   const friends = ORDER.filter(w => w != 'you');
   const pl = (k, s) => `${k} ${s}${k == 1 ? '' : 's'}`;
-  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div></div>`
-    + (mine ? `<nav class="ptabs"><a href="#/you" class="${V.tab ? '' : 'on'}">Boards</a><a href="#/you/friends" class="${V.tab == 'friends' ? 'on' : ''}">Friends</a></nav>` : '');
-  if (mine && V.tab == 'friends') {
+  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>`
+    + (mine && !V.preview ? `<nav class="ptabs"><a href="#/you" class="${V.tab ? '' : 'on'}">Boards</a><a href="#/you/friends" class="${V.tab == 'friends' ? 'on' : ''}">Friends</a></nav>` : '');
+  if (mine && !V.preview && V.tab == 'friends') {
     return head + `<div class="frl">${friends.map(w => {
       const fb = boardsOf(w), fn = S.items.filter(i => ownerOf(i) == w).length;
       return `<section class="frr"><a class="frh" href="#/${esc(w)}">${avatar(w)}<div><b>${esc(NAMES[w] || w)}</b><small>${pl(fn, 'piece')} · ${pl(fb.length, 'board')}</small></div></a>
@@ -76,7 +76,7 @@ function profilePanel() {
     }).join('') || '<p class="frnone">no friends yet</p>'}</div>`;
   }
   return head + `
-    ${bs.length || mine ? `<div class="bstrip">${bs.map(card).join('')}${mine ? `<button class="bcard bnew" data-act="boardnew" type="button"><div class="bcov">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</div><b>New board</b><small>&nbsp;</small></button>` : ''}</div>` : ''}
+    ${bs.length || mine ? `<div class="bstrip">${bs.map(card).join('')}${mine && !V.preview ? `<button class="bcard bnew" data-act="boardnew" type="button"><div class="bcov">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</div><b>New board</b><small>&nbsp;</small></button>` : ''}</div>` : ''}
     <h2 class="allh">All pieces</h2>`;
 }
 
@@ -87,7 +87,8 @@ function openBoardDialog(b) {
     <label for="b-name">Name</label><input id="b-name" maxlength="60" value="${esc(b.name)}" required>
     <label for="b-desc">Description</label><textarea id="b-desc" rows="2" maxlength="200">${esc(b.desc || '')}</textarea>
     <div class="bopts"><span class="hgrp seg2"><button type="button" data-priv="0" class="${b.private ? '' : 'on'}">Public</button><button type="button" data-priv="1" class="${b.private ? 'on' : ''}">Private</button></span>
-    <label class="chk"><input type="checkbox" id="b-prof" ${b.onProfile && !b.private ? 'checked' : ''} ${b.private ? 'disabled' : ''}> show on profile</label></div>
+    <label class="chk"><input type="checkbox" id="b-prof" ${b.onProfile && !b.private ? 'checked' : ''} ${b.private ? 'disabled' : ''}> Show on profile</label>
+    <label class="chk"><input type="checkbox" id="b-tint" ${b.plain ? '' : 'checked'}> Color the page from its covers</label></div>
     <div class="row">${isNew ? '' : `<button type="button" class="danger" data-act="boarddel" data-b="${esc(b.id)}">Delete</button><span style="flex:1"></span>`}<button type="button" data-act="close">Cancel</button><button type="submit">${isNew ? 'Create' : 'Save'}</button></div></form>`;
   dlg.dataset.priv = b.private ? '1' : '0';
   dlg.showModal(); $('#b-name').focus();
@@ -100,9 +101,9 @@ dlg.addEventListener('click', e => {
 });
 function submitBoard(form) {
   const name = $('#b-name').value.trim(); if (!name) return $('#b-name').focus();
-  const fields = {name, desc: $('#b-desc').value.trim(), private: dlg.dataset.priv == '1', onProfile: $('#b-prof').checked};
+  const fields = {name, desc: $('#b-desc').value.trim(), private: dlg.dataset.priv == '1', onProfile: $('#b-prof').checked, plain: !$('#b-tint').checked};
   let b = boardById(form.dataset.b);
-  if (b) Object.assign(b, fields);
+  if (b) { Object.assign(b, fields); applyTheme(); }
   else { b = {id: 'b-' + uid(), by: 'you', items: pendingSave ? [pendingSave] : [], ...fields}; S.boards.push(b); pendingSave = null; }
   dlg.close(); render();
   if (!form.dataset.b && !V.board && V.who == 'you') location.hash = '#/you/b/' + b.id;
