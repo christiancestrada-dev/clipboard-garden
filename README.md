@@ -36,6 +36,7 @@ Every push to `main` goes live on the site in a few seconds through Vercel. Push
 | `js/add.js` | Pasting and dropping links, importing their real titles, covers and credits |
 | `api/meta.js` | Serverless function that reads a link's page tags (title, image, director, artist, author, date, Substack likes). Used when adding items. |
 | `js/boards.js` | **Boards**: sample boards (`SEED_BOARDS`), profile panel, board page, save picker, create/edit dialog |
+| `js/mag.js`, `css/mag.css` | **Sharing**: visitor view (others' clipboards, or yours via "View as visitor"), notes (`it.note`) and tags (`it.tags`) under pieces, tag filter, board colors sampled from covers (`b.plain` turns it off), "Open in …" links |
 | `js/theme.js` | Theme panel |
 | `js/events.js` | Clicks, keys, routing (`#/home`, `#/maya`, `#/maya/b/<board>`), startup |
 
