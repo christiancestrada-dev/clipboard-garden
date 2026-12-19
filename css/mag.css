@@ -1,5 +1,5 @@
 /* Sharing polish: visitor view, captions and tags, Spotify play stand-in,
-   open-in-source links, focus extras. */
+   open-in-source links. */
 
 /* visitor view: no editing tools, quieter header */
 body.visitor #addbtn,body.visitor .clipg,body.visitor #showseg,body.bth #themebtn{display:none!important}
@@ -28,7 +28,6 @@ body.previewing #pvexit{display:flex}
 .capadd{align-self:flex-start;border:0;background:none;padding:2px 0;color:inherit;font:italic 400 14.5px var(--serif);opacity:0;transition:opacity .15s;cursor:pointer}
 .w:hover .capadd,.capadd:focus-visible{opacity:.6}
 .capadd:hover{opacity:1!important}
-#focus .w .capt{display:none}
 
 /* tag chip in the header */
 #filters .tagx{gap:6px}
@@ -44,10 +43,4 @@ body.previewing #pvexit{display:flex}
 .sp .spf i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1ed760;color:#000}
 .sp .spf svg{width:16px;height:16px;margin-left:2px}
 
-/* focus view: save, open in, the note */
-#focus .fbar .fopen{border:0;height:42px;padding:0 16px;border-radius:99px;display:flex;align-items:center;gap:7px;background:#fff;color:#141414;font:600 14px var(--ui);text-decoration:none}
-#focus .fbar .fopen svg,#focus .fbar [data-f=save] svg{width:17px;height:17px}
-#focus .fbar .sv svg{fill:#fff}
-#focus .fcap p{margin:0}
-#focus .fcap .fnote{max-width:640px;margin:0 auto 6px;padding:0 20px;color:#fff;font:italic 400 19px/1.35 var(--serif)}
 #bpop{z-index:65}

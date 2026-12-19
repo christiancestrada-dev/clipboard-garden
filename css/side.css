@@ -1,5 +1,5 @@
 /* Left sidebar (icon rail with hover labels; bottom bar on phones),
-   focus view and the add panel. */
+   XL size and the add panel. */
 
 :root{--side:60px}
 body{padding-left:var(--side)}
@@ -45,23 +45,8 @@ body{padding-left:var(--side)}
 #more button:hover{background:rgba(0,0,0,.06)}
 #more hr{border:0;border-top:1px solid rgba(0,0,0,.1);margin:5px 4px}
 
-/* enlarge: XL size and the focus view */
+/* XL size (the viewer lives in focus.css) */
 .s-xl{grid-column:1/-1;grid-row:span 3}
-#focus{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,10,14,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:fin .18s ease-out}
-#focus[hidden]{display:none}
-@keyframes fin{from{opacity:0}}
-#focus .fw{position:relative;width:var(--fw);height:var(--fh);transform:none!important;animation:fpop .22s cubic-bezier(.2,.8,.3,1)}
-@keyframes fpop{from{transform:scale(.94)!important;opacity:.4}}
-#focus .fw:hover{transform:none}
-#focus .fbar{position:fixed;top:16px;right:18px;display:flex;gap:8px;z-index:2}
-#focus .fbar button,#focus .fnav{border:0;height:42px;min-width:42px;padding:0 14px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(255,255,255,.14);color:#fff;font:600 14px var(--ui);cursor:pointer}
-#focus .fbar button:hover,#focus .fnav:hover{background:rgba(255,255,255,.26)}
-#focus .fbar button.on svg{fill:#ff4d6a;stroke:#ff4d6a}
-#focus svg{width:19px;height:19px}
-#focus .fnav{position:fixed;top:50%;margin-top:-21px;padding:0}
-#focus .fprev{left:18px}#focus .fnext{right:18px}
-#focus .fcap{position:fixed;left:0;right:0;bottom:18px;text-align:center;color:rgba(255,255,255,.75);font-size:13.5px}
-#focus .fcap b{color:#fff}
 
 /* add panel */
 dialog.addd{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}

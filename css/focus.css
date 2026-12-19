@@ -1,0 +1,105 @@
+/* Viewer: Reels-style vertical feed with an action rail and a comments sheet
+   (js/focus.js). Desktop: the sheet docks right. Phone: it rises from the bottom. */
+
+#focus{position:fixed;inset:0;z-index:60;background:#0e0e10;color:#fff;font-family:var(--ui);animation:fin .16s ease-out}
+#focus[hidden]{display:none}
+@keyframes fin{from{opacity:0}}
+#focus svg{width:22px;height:22px}
+
+/* the feed */
+.reel{position:absolute;inset:0;z-index:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.sheet-on .reel{right:380px}
+.rs{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 16px}
+.rstage{display:flex;align-items:flex-end;gap:18px}
+#focus .fw{position:relative;flex:none;width:var(--fw);height:var(--fh);transform:none!important;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
+#focus .fw:hover{transform:none}
+#focus .w .capt{display:none}
+
+/* pins on the piece; hidden with the Pins toggle */
+.rpins{position:absolute;inset:0;z-index:4;pointer-events:none}
+.rpins>*{pointer-events:auto}
+.nopins .rpins{display:none}
+.rbub{position:absolute;z-index:6;width:230px;margin:0 -8px;padding:10px 12px;border-radius:10px;background:#fff;color:#1b1a19;font-size:14px;line-height:1.4;box-shadow:0 14px 34px -12px rgba(0,0,0,.6)}
+.rbub b{font-size:12.5px}
+.rbub p{margin:3px 0 0;overflow-wrap:anywhere}
+
+/* action rail */
+.rail{display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:4px}
+.rail>button,.rail>a{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;color:#fff;text-decoration:none;cursor:pointer}
+.rail>button>svg,.rail>a>svg{box-sizing:content-box;padding:12px;border-radius:50%;background:rgba(255,255,255,.1);transition:background .15s,transform .12s}
+.rail>button:hover>svg,.rail>a:hover>svg{background:rgba(255,255,255,.2)}
+.rail>button:active>svg{transform:scale(.9)}
+.rail small{font-size:12px;font-weight:600;min-height:14px;color:rgba(255,255,255,.85)}
+.rail [data-f=like].on svg{fill:#ff3040;stroke:#ff3040}
+.rail [data-f=save].on svg{fill:#fff}
+.rail [data-f=talk].on svg{background:#fff;color:#0e0e10}
+.rail [data-f=pins].off{opacity:.55}
+.rail .rav{margin-bottom:4px}
+.rail .rav .av{width:42px;height:42px;font-size:15px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+
+/* caption */
+.rcap{max-width:min(720px,100%);text-align:center;color:rgba(255,255,255,.7);font-size:13.5px}
+.rcap p{margin:0}
+.rcap b{color:#fff}
+.rcap .fnote{margin-bottom:6px;color:#fff;font:italic 400 19px/1.35 var(--serif)}
+
+/* close and step buttons */
+.rtop{position:fixed;top:16px;left:16px;z-index:2}
+.rnav{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:10px}
+.sheet-on .rnav{right:402px}
+.rtop button,.rnav button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.rtop button:hover,.rnav button:hover{background:rgba(255,255,255,.22)}
+
+/* comments sheet */
+.sheet{position:fixed;top:0;right:0;bottom:0;z-index:3;width:380px;display:none;flex-direction:column;background:#fff;color:#1b1a19}
+.sheet-on .sheet{display:flex}
+.sheet svg{width:18px;height:18px}
+.shd{display:flex;align-items:center;gap:8px;padding:16px 16px 12px;border-bottom:1px solid rgba(0,0,0,.08)}
+.shd b{font-size:16px}
+.shd span{color:rgba(0,0,0,.45);font-weight:600}
+.shd button{margin-left:auto;border:0;background:none;padding:4px;color:inherit;cursor:pointer}
+.sl{flex:1;overflow-y:auto;padding:8px 16px}
+.sempty{color:rgba(0,0,0,.45);text-align:center;margin:40px 0}
+.rc{display:flex;gap:10px;padding:10px 0}
+.rc.rep{margin-left:42px;padding-top:2px}
+.rc>.av{flex:none;width:32px;height:32px;font-size:12px;border-radius:50%}
+.rc.rep>.av{width:24px;height:24px;font-size:10px}
+.rcb{flex:1;min-width:0}
+.rch{display:flex;gap:8px;align-items:baseline;font-size:13px}
+.rch span{color:rgba(0,0,0,.45);font-size:12px}
+.rcb p{margin:2px 0 4px;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.rcb .tm{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:#eef3ff;color:#3b6fd8;font-size:12.5px;font-weight:600}
+.rcb .at{color:#3b6fd8}
+.rca{display:flex;align-items:center;gap:14px}
+.rca button{display:flex;align-items:center;gap:3px;border:0;background:none;padding:0;color:rgba(0,0,0,.5);font:600 12.5px var(--ui);cursor:pointer}
+.rca button:hover{color:#1b1a19}
+.rca svg{width:15px!important;height:15px!important}
+.rca .on{color:#ff3040}.rca .on svg{fill:#ff3040;stroke:#ff3040}
+.sf{border-top:1px solid rgba(0,0,0,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.sre{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px;font-size:12.5px;color:rgba(0,0,0,.55)}
+.sre button{border:0;background:none;padding:0;color:inherit;cursor:pointer}
+.sre svg{width:14px!important;height:14px!important}
+.sfr{display:flex;align-items:center;gap:10px}
+.sfr .av{flex:none;width:30px;height:30px;font-size:12px;border-radius:50%}
+.sfr input{flex:1;border:1px solid rgba(0,0,0,.12);border-radius:99px;padding:9px 14px;font-size:14.5px;background:#fff;color:#1b1a19}
+.sfr input:focus{outline:none;border-color:rgba(0,0,0,.35)}
+.sfr button{border:0;background:none;padding:0 4px;color:#0095f6;font:700 14px var(--ui);cursor:pointer}
+
+/* phone: rail beside a full-width piece, sheet from the bottom, no step buttons */
+@media(max-width:700px){
+  .rs{padding:0 8px;gap:10px}
+  .rstage{gap:10px}
+  .rail{gap:10px}
+  .rail>button>svg,.rail>a>svg{padding:10px}
+  .rail .rav .av{width:36px;height:36px}
+  .rnav{display:none}
+  .rtop{top:12px;left:12px}
+  .rcap{text-align:left;align-self:stretch;padding:0 4px}
+  /* sheet open: the piece shrinks into the space above it */
+  .sheet-on .reel{right:0;bottom:68vh;bottom:68dvh}
+  .sheet-on .rs{height:32vh;height:32dvh}
+  .sheet-on .rail,.sheet-on .rcap,.sheet-on .rtop{display:none}
+  .sheet{top:auto;left:0;width:auto;height:68vh;height:68dvh;border-radius:16px 16px 0 0;box-shadow:0 -20px 50px -10px rgba(0,0,0,.6);animation:sup .2s ease-out}
+  @keyframes sup{from{transform:translateY(40px);opacity:.4}}
+}
