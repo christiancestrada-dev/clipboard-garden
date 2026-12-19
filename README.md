@@ -82,3 +82,17 @@ sh tests/run.sh
 ```
 
 It prints any failures, then the number passed. Run it before pushing to `main`.
+
+## Accounts
+
+Signed out, the site is a demo: sample friends, edits saved only in that browser.
+Signed in, everything comes from Firebase (project `clipboard-2a092`) and syncs live.
+
+- `js/cloud.js` handles sign-in (Google or email/password) and sync. Inside the app the
+  signed-in person is always `you`, so the rest of the code doesn't know about accounts.
+- `js/firebase-config.js` holds the public web config. Set it to `null` to run demo-only.
+- `firestore.rules` decides who can read and write what. Deploy changes with
+  `npx firebase-tools deploy --only firestore:rules`.
+- Joining needs an invite code. Members make one from the people menu (**invite a friend**),
+  which copies a link like `https://garden-board-phi.vercel.app/?invite=abc123`.
+  The owner's master code is only stored in the rules as a SHA-256 hash.

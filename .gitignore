@@ -2,3 +2,5 @@
 .DS_Store
 tests/.page.html
 tests/harness-wrap.js
+firebase-debug.log
+.firebase/

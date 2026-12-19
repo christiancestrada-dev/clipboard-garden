@@ -75,10 +75,13 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   }
 
   /* ---------- writing ---------- */
-  let syncTimer = null, writing = false, pending = false;
+  let syncTimer = null, writing = false, pending = false, loaded = false;
+  // Paths S held at the last load or sync. Only these can be deleted, so data that
+  // hasn't arrived yet is never mistaken for something you removed.
+  let lastWant = new Set();
   function scheduleSync() { if (!me) return; pending = true; clearTimeout(syncTimer); syncTimer = setTimeout(sync, 350); }
   async function sync() {
-    if (!me || writing) return;
+    if (!me || writing || !loaded) return;
     clearTimeout(syncTimer); pending = false;
     writing = true;
     try {
@@ -92,9 +95,10 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
         if (isNew && (path.startsWith('items/') || path.startsWith('comments/'))) full.likedBy = [];
         ops.push(setDoc(doc(db, path), isNew ? full : keepLikes(path, full)));
       }
-      for (const path of [...shadow.keys()]) {
-        if (!want.has(path)) { shadow.delete(path); ops.push(deleteDoc(doc(db, path))); }
+      for (const path of lastWant) {
+        if (!want.has(path) && shadow.has(path)) { shadow.delete(path); ops.push(deleteDoc(doc(db, path))); }
       }
+      lastWant = new Set(want.keys());
       for (const [path, liked] of desiredLikes()) {
         if (!rawOf(path.split('/')[0]).has(path.split('/')[1])) continue;
         if ((likeShadow.get(path) || false) === liked) continue;
@@ -142,7 +146,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   function rebuildSoon() { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(rebuild, firstLoad ? 120 : 30); }
   function rebuild() {
     if (writing) { rebuildSoon(); return; }
-    if (pending) { sync().then(rebuildSoon); return; }
+    if (pending && loaded) { sync().then(rebuildSoon); return; }
     const prev = new Map(S.items.map(i => [i.id, i]));
     const byItem = col => { const m = new Map(); raw[col].forEach(x => { if (!m.has(x.item)) m.set(x.item, []); m.get(x.item).push(x); }); return m; };
     const cs = byItem('comments'), hs = byItem('highlights');
@@ -164,6 +168,8 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     S.stickies = [...raw.stickies.values()].map(d => ({ ...clean(d), by: handleOf(d.uid) }));
     S.boards = [...new Map([...raw.boardsPub, ...raw.boardsMine]).values()].map(d => ({ ...clean(d), by: handleOf(d.uid), private: !!d.private, onProfile: d.onProfile !== false, items: d.items || [] }));
     firstLoad = false;
+    lastWant = new Set(desired().keys());
+    if (!loaded) { loaded = true; pending = false; clearTimeout(syncTimer); }
     render(); if (openId) renderDrawer();
     ready();
   }
