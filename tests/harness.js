@@ -274,6 +274,14 @@ const submit=()=>$('#dr form').requestSubmit();
   const c0=S.items.length;$('#addf').requestSubmit();await W(120);
   ok(S.items.length==c0+2&&!dlg.open,'add panel adds');
   ok(boardById(bid).items.includes(S.items.find(i=>i.kind=='note'&&i.desc=='some thought').id),'add panel puts it on the board');
+  location.hash='#/you';await W(150);
+  {const w=$('[data-id=blonde]'),c=w.querySelector('.capt'),wr=w.getBoundingClientRect(),cr=c.getBoundingClientRect(),nx=$$('#view .w').find(x=>{const r=x.getBoundingClientRect();return r.top>wr.bottom&&r.left<wr.right&&r.right>wr.left});
+   ok(w.classList.contains('hascap')&&c.textContent.includes('Ivy'),'demo caption shows');
+   ok(!nx||cr.bottom<=nx.getBoundingClientRect().top+1,'caption stays in its cell');
+   ok(!$('.grid.capped')&&!$('.capadd'),'no reserved caption gap');
+   ok($('[data-id=blonde] .soc .nb')&&!$('[data-id=blonde] .capadd'),'note button in actions');}
+  location.hash='#/maya';await W(150);ok(!$('[data-id=spirited] .soc .nb'),'no note button on friends');
+  location.hash='#/you';await W(150);
   $('[data-id=wanderer] [data-act=zoom]').click();await W(80);ok(!$('#focus').hidden&&focusId=='wanderer'&&$('#focus .rs[data-id=wanderer] .body').firstChild,'viewer opens on the piece');
   ok($$('#focus .rs').length==$$('#view .w').length,'viewer holds every piece in view');
   const rl=$('#focus .rs[data-id=wanderer] .rail');ok(rl&&rl.querySelector('[data-f=like]')&&rl.querySelector('[data-f=talk]')&&rl.querySelector('[data-f=pins]')&&rl.querySelector('[data-f=owner]'),'viewer rail');

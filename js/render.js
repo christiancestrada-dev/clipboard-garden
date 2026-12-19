@@ -125,7 +125,7 @@ function bubble(it,p,D){
 }
 function overlay(it){
   const v=voc(it),c=it.c,n=favCount(it);
-  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button><button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${openBtn(it)}${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>Comment</span></button>`:''}</div>`;
+  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button>${ownerOf(it)=='you'&&!visitor()?`<button class="nb" data-act="note" type="button" aria-label="${it.note?'Edit':'Add a'} note" title="${it.note?'Edit':'Add a'} note">${ico('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')}</button>`:''}<button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${openBtn(it)}${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>Comment</span></button>`:''}</div>`;
   const lh=it.hl[it.hl.length-1];
   if(lh&&it.kind!='substack')h+=`<div class="hlr"><span class="clamp3"><mark class="hl" data-hl="${esc(lh.id)}" style="--hl:${HL[lh.color]}">${esc(lh.q)}</mark></span></div>`;
   const P=pinsFor(it),ts=P.filter(p=>p.k=='time'),D=ts.length?Math.max(...ts.map(p=>p.c.t))*1.15+5:1;
@@ -213,13 +213,15 @@ function render(){
       if(el._osig!==osig){const kb=[...el.children[1].querySelectorAll('.burst')];el.children[1].innerHTML=overlay(it);kb.forEach(b=>el.children[1].append(b));el._osig=osig}
       el.children[2].innerHTML=S.edit?tools(it):'';
       {const c=caption(it);if(el.children[3]._h!==c){el.children[3].innerHTML=c;el.children[3]._h=c}}
-      el.className=`w k-${it.kind} s-${it.size} st-${it.style}${it.fx?' fx-'+it.fx:''}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;
+      // a caption takes a strip at the bottom of the cell: one line of note, one of tags
+      const capH=((it.note||'').trim()?24:0)+(tagsOf(it).length?20:0);
+      el.style.setProperty('--caph',capH?capH+6+'px':'0px');
+      el.className=`w${capH?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${it.fx?' fx-'+it.fx:''}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;
       el.style.setProperty('--r',((hash(it.id)%25)-12)/10+'deg');
       el.draggable=!!S.edit;
       if(gr.children[i]!==el)gr.insertBefore(el,gr.children[i]||null);
     });
     while(gr.children.length>g.items.length)gr.lastChild.remove();
-    gr.classList.toggle('capped',g.items.some(it=>(it.note||'').trim()||tagsOf(it).length)||(V.who=='you'&&!visitor()&&!S.edit));
   });
   if(!list.length)grid.insertAdjacentHTML('beforeend',`<p class="empty">${mine&&S.filter=='all'?'⌘V':'—'}</p>`);
   save();

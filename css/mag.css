@@ -17,17 +17,13 @@ body.previewing #pvexit{display:flex}
 @media(max-width:700px){#pvexit{bottom:80px}}
 
 /* captions: a line on why, under the piece */
-.grid.capped{row-gap:86px}
-.capt{position:absolute;left:4px;right:4px;top:calc(100% + 9px);z-index:2;display:flex;flex-direction:column;gap:3px;color:var(--ink);pointer-events:none}
+.capt{position:absolute;left:4px;right:4px;top:calc(100% + 5px);z-index:2;display:flex;flex-direction:column;gap:3px;color:var(--ink);pointer-events:none}
 .capt>*{pointer-events:auto}
-.capn{margin:0;font:italic 400 15.5px/1.3 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.12)}
+.capn{margin:0;font:italic 400 15px/1.3 var(--serif);white-space:nowrap;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.12)}
 .capn[data-act]{cursor:text}
 .capt-tags{display:flex;flex-wrap:wrap;gap:2px 8px}
 .capt-tags button{border:0;background:none;padding:0;color:inherit;opacity:.68;font:500 12.5px/1.5 var(--ui);cursor:pointer}
 .capt-tags button:hover,.capt-tags button.on{opacity:1;text-decoration:underline;text-underline-offset:3px}
-.capadd{align-self:flex-start;border:0;background:none;padding:2px 0;color:inherit;font:italic 400 14.5px var(--serif);opacity:0;transition:opacity .15s;cursor:pointer}
-.w:hover .capadd,.capadd:focus-visible{opacity:.6}
-.capadd:hover{opacity:1!important}
 
 /* tag chip in the header */
 #filters .tagx{gap:6px}
@@ -44,3 +40,8 @@ body.previewing #pvexit{display:flex}
 .sp .spf svg{width:16px;height:16px;margin-left:2px}
 
 #bpop{z-index:65}
+
+/* the caption's strip comes out of the piece's own cell */
+.w.hascap{margin-bottom:var(--caph)}
+.edit .w.hascap{margin-bottom:0}
+.edit .capt{display:none}

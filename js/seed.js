@@ -166,13 +166,28 @@ const SEED=[
   {id:'shower',fx:'stamp',by:'leo',d:3,kind:'image',size:'t',style:'print',title:"Sudden Shower over Shin-Ōhashi, 1857",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Hiroshige%2C_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake%2C_1857.jpg/960px-Hiroshige%2C_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake%2C_1857.jpg",fav:11,favBy:["ana"],c:[{id:'z78',by:'ana',at:hr(70),text:"van gogh painted his own copy of this",likes:2}]},
   {id:'seurat',fx:'torn',by:'leo',d:4,kind:'image',size:'w',style:'photo',title:"A Sunday on La Grande Jatte, 1884",img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg/960px-Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg",fav:13,favBy:["priya"],c:[{id:'z79',by:'priya',at:hr(90),text:"all dots. every single one",likes:6}]}
 ];
+// Demo captions: the owner's line on why it's there, plus a few tags.
+const CAPTIONS={
+  blonde:['Ivy at 2am, every time.',['night-drives']],star:['Watch the train windows.',['music-videos']],
+  wanderer:['My wallpaper since freshman year.'],pastlives:['Called my mom after.',['crying']],
+  doorknobs:['Sent this to the whole group chat.'],mood:['Every frame could be a poster.'],
+  perfectdays:['Made me want to notice trees more.',['slow']],rainbows:['Reckoner is the one.'],fuji:['Want this as a print for my room.'],
+  spirited:['Rewatch every winter break.',['ghibli']],kiss:['The gold looks unreal up close.'],lostin:['That last whisper lives in my head.'],her:['The whole color palette.'],
+  tpab:['Front to back, no skips.',['no-skips']],parasite:['The stairs. That is the movie.'],nn:['Finally understood backprop.'],hunters:['Look at the tiny skaters.'],
+  igor:['Best album cover of the decade.',['covers']],comedy:['Rewatch before every edit.'],whiplash:['Not quite my tempo.'],eternal:['Meet me in Montauk.'],
+  orange:['Pink Matter on repeat.'],portrait:['Page 28.'],sunrise:['Want a train ride like this.'],parasol:['You can see the wind.'],
+  aftersun:['The Under Pressure scene.',['crying']],egg:['Think about this one a lot.'],interstellar:['Studying soundtrack.'],discovery:['Digital Love on summer drives.'],
+  ctrl:['Supermodel at full volume.',['summer']],jobs:['Rewatch before every deadline.'],ladybird:['Sacramento, but make it home.'],red:['Still not over this question.'],
+  okc:['Let Down on the night bus.',['night-drives']],budapest:['Symmetry all the way down.'],br2049:['Watched it twice in one week.'],temeraire:['That sky.']
+};
+SEED.forEach(i=>{const c=CAPTIONS[i.id];if(c){i.note??=c[0];if(c[1])i.tags??=c[1]}});
 const SEED_STICKIES=[
   {id:'n1',by:'you',anchor:'blonde',fx:.66,fy:.5,text:'play on the drive home',color:'yellow',font:'sans',size:'m',rot:-4},
   {id:'n2',by:'you',anchor:'star',fx:.9,fy:.78,text:'favorite music video ever made',color:'pink',font:'hand',size:'m',rot:5},
   {id:'n3',by:'you',anchor:'nihilism',fx:.88,fy:.6,text:'send to theo',color:'blue',font:'mono',size:'s',rot:-3},
   {id:'n4',by:'you',anchor:'perfectdays',fx:.6,fy:.36,text:'that last shot',color:'green',font:'serif',size:'s',rot:3},
   {id:'n5',by:'you',anchor:'pastlives',fx:.42,fy:.22,text:'rewatch in spring',color:'white',font:'sans',size:'s',rot:-2},
-  {id:'f1',by:'maya',anchor:'spirited',fx:.8,fy:.4,text:'rewatch with ana',color:'pink',font:'hand',size:'m',rot:4},
+  {id:'f1',by:'maya',anchor:'spirited',fx:.84,fy:.44,text:'rewatch with ana',color:'pink',font:'hand',size:'s',rot:4},
   {id:'f2',by:'theo',anchor:'tpab',fx:.7,fy:.5,text:'vinyl someday',color:'blue',font:'sans',size:'s',rot:-5},
   {id:'f3',by:'sam',anchor:'aftersun',fx:.56,fy:.38,text:'bring tissues',color:'yellow',font:'serif',size:'s',rot:3},
   {id:'f4',by:'priya',anchor:'ctrl',fx:.66,fy:.28,text:'on repeat',color:'lilac',font:'mono',size:'s',rot:-3},
@@ -200,6 +215,7 @@ if(S.themes.home?.dots?.[0]?.h==38&&S.themes.home.dots[0].s==46)delete S.themes.
 S.stickies=S.stickies||[];S.show=S.show||'all';
 // One-time: give saved demo boards the sample finishes added later.
 S.stickies=S.stickies.filter(x=>!x.art);delete S.stickerLib;delete S.stkrSeeded;
+if(!S.capSeeded){S.items.forEach(i=>{const c=CAPTIONS[i.id];if(c&&!i.note){i.note=c[0];if(c[1]&&!(i.tags||[]).length)i.tags=c[1]}});S.capSeeded=true}
 if(!S.fxSeeded){const f=new Map(SEED.filter(i=>i.fx).map(i=>[i.id,i.fx]));S.items.forEach(i=>{if(!i.fx&&f.has(i.id))i.fx=f.get(i.id)});S.fxSeeded=true}
 {
   const mid=new Date();mid.setHours(0,0,0,0);

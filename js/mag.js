@@ -14,7 +14,7 @@ const allTags = () => [...new Set(S.items.filter(i => ownerOf(i) == 'you').flatM
 
 function caption(it) {
   const note = (it.note || '').trim(), tags = tagsOf(it), mine = ownerOf(it) == 'you' && !visitor() && !S.edit;
-  if (!note && !tags.length) return mine ? `<button class="capadd" data-act="note" type="button">Add a note</button>` : '';
+  if (!note && !tags.length) return '';  // adding one lives in the action bar (pencil)
   return `${note ? `<p class="capn"${mine ? ' data-act="note" title="Edit note"' : ''}>${esc(note)}</p>` : ''}`
     + (tags.length ? `<div class="capt-tags">${tags.map(t => `<button data-tag="${esc(t)}" class="${V.tag == t ? 'on' : ''}" type="button">#${esc(t)}</button>`).join('')}</div>` : '');
 }
