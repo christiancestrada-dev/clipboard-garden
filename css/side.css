@@ -8,7 +8,7 @@ body{padding-left:var(--side)}
   background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border-right:1px solid var(--glass-line);color:var(--ink)}
 #side button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .brand{padding:0 0 14px!important}
-.brand .bm{width:28px;height:28px;fill:var(--ink)}.brand .bm .bma{fill:#f2c14e}
+.brand .bm{width:32px;height:32px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
 .nv{position:relative;display:grid;place-items:center;width:42px;height:42px;padding:0!important;border-radius:12px;transition:background .15s}
 .nv:hover{background:rgba(127,127,127,.18)}
 .nv>svg{width:21px;height:21px;transition:transform .15s}
