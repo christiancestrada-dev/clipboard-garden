@@ -63,7 +63,7 @@ function profilePanel() {
   }
   const bs = boardsOf(who), n = S.items.filter(i => ownerOf(i) == who).length;
   const card = b => `<a class="bcard" href="#/${esc(who)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
-  return `<div class="phead">${avatar(who)}<div><h1>${esc(who == 'you' ? 'you' : who)}</h1><p>${n} pieces · ${bs.length} board${bs.length == 1 ? '' : 's'}</p></div></div>
+  return `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${n} pieces · ${bs.length} board${bs.length == 1 ? '' : 's'}</p></div></div>
     ${bs.length || mine ? `<div class="bstrip">${bs.map(card).join('')}${mine ? `<button class="bcard bnew" data-act="boardnew" type="button"><div class="bcov">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</div><b>new board</b><small>&nbsp;</small></button>` : ''}</div>` : ''}
     <h2 class="allh">all pieces</h2>`;
 }

@@ -1,6 +1,8 @@
 // People, profile pictures, media kinds, how each site talks, theme presets
 
 /* ---------- people ---------- */
+// Display names and handles; filled in from accounts when signed in.
+const NAMES={},HANDLES={you:'you'};
 const PEOPLE={you:'#1b1a19',maya:'#e0684b',jules:'#4f7fe0',theo:'#2f9a6f',ana:'#b45cc6',sam:'#d29a2c',priya:'#d94f80',leo:'#3aa3bb'};
 const PFP={
   you:['https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/1280px-Tsunami_by_hokusai_19th_century.jpg','30% 38%','300%'],

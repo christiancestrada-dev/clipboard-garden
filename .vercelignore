@@ -1,2 +1,5 @@
 tests
 README.md
+firestore.rules
+firebase.json
+.firebaserc

@@ -1,0 +1,132 @@
+rules_version = '2';
+
+// Clipboard: who can read and write what.
+//
+// Members are signed-in people with a profile in /users. Joining needs an invite
+// code: either a code a member created in /invites, or the owner's master code,
+// which is only stored here as a SHA-256 hash.
+//
+// users/{uid}        profile: handle, name, photo, color, theme      read: members
+// usernames/{handle} handle -> uid, keeps handles unique             get: signed in
+// invites/{code}     codes members hand out                          get: signed in
+// items/{id}         a clipboard piece; likedBy = uids who liked it   read: members
+// comments/{id}      comment on an item (pins, moments, replies)      read: members
+// highlights/{id}    highlighted quote on an item                     read: members
+// stickies/{id}      a sticky note on its owner's board              read: members
+// boards/{id}        a named collection of item ids                   read: members, private ones owner only
+//
+// Everything is writable only by its owner (uid == auth.uid), except likedBy,
+// which any member may change to add or remove only their own uid.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function member() { return signedIn() && exists(/databases/$(database)/documents/users/$(me())); }
+    function myHandle() { return get(/databases/$(database)/documents/users/$(me())).data.handle; }
+
+    function inviteOk(code) {
+      return code is string && code.size() > 3 && code.size() < 64 && (
+        exists(/databases/$(database)/documents/invites/$(code)) ||
+        hashing.sha256(code).toHexString().lower() == '316307fd8cb30446755ba6a6f728b87b4f0c0894d866cfb9facfa128a15a5a29');
+    }
+
+    // New docs carry the author's uid and handle; owners can't hand a doc to someone else.
+    function ownsNew() {
+      return member() && request.resource.data.uid == me() && request.resource.data.by == myHandle();
+    }
+    function owns() { return signedIn() && resource.data.uid == me(); }
+    function keepsOwner() {
+      return request.resource.data.uid == resource.data.uid && request.resource.data.by == resource.data.by;
+    }
+    // Only likedBy changes, and only by adding or removing the caller's own uid.
+    function onlyOwnLike() {
+      let before = resource.data.get('likedBy', []).toSet();
+      let after = request.resource.data.get('likedBy', []).toSet();
+      return member()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+        && after.difference(before).hasOnly([me()])
+        && before.difference(after).hasOnly([me()]);
+    }
+    function smallText(f, n) { return !(f in request.resource.data) || (request.resource.data[f] is string && request.resource.data[f].size() <= n); }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (uid == me() || member());
+      allow list: if member();
+      allow create: if signedIn() && uid == me()
+        && request.resource.data.uid == uid
+        && request.resource.data.handle is string
+        && request.resource.data.handle.matches('^[a-z0-9_]{2,20}$')
+        && !(request.resource.data.handle in ['you', 'home', 'admin'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && inviteOk(request.resource.data.invite)
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.handle)).data.uid == uid;
+      allow update: if signedIn() && uid == me()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.handle == resource.data.handle
+        && request.resource.data.invite == resource.data.invite
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow delete: if false;
+    }
+
+    match /usernames/{handle} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.uid == me()
+        && getAfter(/databases/$(database)/documents/users/$(me())).data.handle == handle;
+      allow update, delete: if false;
+    }
+
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if member() && request.resource.data.uid == me() && code.matches('^[a-z0-9]{6,16}$');
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    match /items/{id} {
+      allow read: if member();
+      allow create: if ownsNew() && request.resource.data.id == id
+        && request.resource.data.likedBy is list && request.resource.data.likedBy.size() <= 1
+        && smallText('title', 500) && smallText('desc', 2000);
+      allow update: if (owns() && keepsOwner() && smallText('title', 500) && smallText('desc', 2000)) || onlyOwnLike();
+      allow delete: if owns();
+    }
+
+    match /comments/{id} {
+      allow read: if member();
+      allow create: if ownsNew() && request.resource.data.id == id
+        && request.resource.data.item is string
+        && request.resource.data.likedBy is list && request.resource.data.likedBy.size() <= 1
+        && smallText('text', 2000);
+      allow update: if (owns() && keepsOwner() && smallText('text', 2000)) || onlyOwnLike();
+      allow delete: if owns();
+    }
+
+    match /highlights/{id} {
+      allow read: if member();
+      allow create: if ownsNew() && request.resource.data.id == id && smallText('q', 600) && smallText('note', 300);
+      allow update: if owns() && keepsOwner();
+      allow delete: if owns();
+    }
+
+    match /stickies/{id} {
+      allow read: if member();
+      allow create: if ownsNew() && request.resource.data.id == id && smallText('text', 1000);
+      allow update: if owns() && keepsOwner() && smallText('text', 1000);
+      allow delete: if owns();
+    }
+
+    match /boards/{id} {
+      allow read: if member() && (resource.data.private == false || resource.data.uid == me());
+      allow create: if ownsNew() && request.resource.data.id == id
+        && request.resource.data.private is bool && request.resource.data.items is list
+        && smallText('name', 60) && smallText('desc', 200);
+      allow update: if owns() && keepsOwner() && request.resource.data.private is bool;
+      allow delete: if owns();
+    }
+  }
+}

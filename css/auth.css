@@ -1,0 +1,19 @@
+/* Sign in / create account, and the header sign-in button */
+
+html.booting #board,html.booting #prof{visibility:hidden}
+#authbtn{display:none;margin-left:4px;border:0;background:var(--ink);color:var(--inkop);padding:6px 12px;border-radius:99px;font:600 12.5px var(--ui);opacity:.9;cursor:pointer}
+#authbtn:hover{opacity:1}
+body.cloud-ready:not(.signed-in) #authbtn{display:inline-flex}
+#people hr{border:0;border-top:1px solid rgba(127,127,127,.25);margin:5px 4px}
+
+.authf{position:relative;width:min(380px,82vw)}
+.authf h2{margin:2px 0 14px;font:600 24px/1.15 var(--serif);letter-spacing:-.01em}
+.authf .ax{position:absolute;right:-6px;top:-6px;border:0;background:none;padding:6px;color:#777;display:grid;cursor:pointer}
+.authf .ax svg{width:18px;height:18px}
+.authf .gbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px!important;border-radius:12px!important;border:1px solid rgba(0,0,0,.14)!important;background:#fff!important;color:#1b1a19!important;font:600 14.5px var(--ui)!important;margin:4px 0 2px;cursor:pointer}
+.authf .gbtn:hover{background:#f6f6f6!important}
+.authf .or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:#999;font:500 12px var(--ui)}
+.authf .or::before,.authf .or::after{content:'';flex:1;height:1px;background:rgba(0,0,0,.1)}
+.authf .swap{margin:16px 0 0;text-align:center;font:500 13.5px var(--ui);color:#777}
+.authf .swap button,.authf .row button[data-auth]{border:0;background:none;padding:0;color:#1b1a19;font:600 13.5px var(--ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.authf .aerr{margin:12px 0 0;padding:9px 11px;border-radius:10px;background:#fff1f0;color:#b3261e;font:500 13.5px/1.35 var(--ui)}

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(localStorage.getItem("clip-signed-in")=="1"){document.documentElement.classList.add("booting");setTimeout(()=>document.documentElement.classList.remove("booting"),6000)}</script>
 <title>Clipboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +14,12 @@
 <link rel="stylesheet" href="css/drawer.css">
 <link rel="stylesheet" href="css/ui.css">
 <link rel="stylesheet" href="css/boards.css">
+<link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 <div id="bg"></div>
 <header>
-  <div class="hl"><div class="hgrp"><button id="homebtn" type="button" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg></button></div><button class="mark" id="markbtn" type="button">clipboard</button></div>
+  <div class="hl"><div class="hgrp"><button id="homebtn" type="button" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg></button></div><button class="mark" id="markbtn" type="button">clipboard</button><button id="authbtn" type="button">sign in</button></div>
   <div class="hc"><button id="who" type="button" aria-haspopup="true"></button></div>
   <div class="hr">
     <div class="lgp"><small>filter</small><div class="hgrp" id="filters"></div></div>
@@ -48,5 +50,6 @@
 <script src="js/boards.js"></script>
 <script src="js/theme.js"></script>
 <script src="js/events.js"></script>
+<script type="module" src="js/cloud.js"></script>
 </body>
 </html>

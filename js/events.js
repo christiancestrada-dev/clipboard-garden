@@ -14,6 +14,8 @@ function route(){
 addEventListener('hashchange',route);
 {const bg=document.createElement('div');bg.id='drbg';document.body.append(bg);bg.addEventListener('click',()=>closeDrawer())}
 $('#homebtn').onclick=()=>go('home');
+$('#authbtn').onclick=()=>window.cloudAuth?.open('signin');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cloud]');if(b&&window.cloudAuth){e.stopPropagation();window.cloudAuth[b.dataset.cloud]()}},true);
 $('#markbtn').onclick=()=>go('home');
 const people=$('#people');
 $('#who').onclick=e=>{
@@ -21,7 +23,8 @@ $('#who').onclick=e=>{
   const n=w=>S.items.filter(i=>ownerOf(i)==w).length;
   const today=w=>S.items.some(i=>ownerOf(i)==w&&dayKey(i.at)==dayKey(Date.now()));
   people.innerHTML=`<button data-go="home" class="${V.who=='home'?'on':''}" type="button"><i class="homeic">${ico('<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',2)}</i><span>today’s clipboard</span><small>${S.items.filter(i=>dayKey(i.at)==dayKey(Date.now())).length}</small></button><hr>`+
-    ORDER.map(w=>`<button data-go="${w}" class="${V.who==w?'on':''}" type="button">${avatar(w)}<span>${esc(possessive(w))}</span><small>${today(w)?'● ':''}${n(w)}</small></button>`).join('');
+    ORDER.map(w=>`<button data-go="${w}" class="${V.who==w?'on':''}" type="button">${avatar(w)}<span>${esc(possessive(w))}</span><small>${today(w)?'● ':''}${n(w)}</small></button>`).join('')+
+    (window.cloudAuth?(window.cloudOn?`<hr><button data-cloud="invite" type="button"><span>invite a friend</span></button><button data-cloud="signout" type="button"><span>sign out</span></button>`:`<hr><button data-cloud="open" type="button"><span>sign in</span></button>`):'');
   const r=e.currentTarget.getBoundingClientRect();people.style.top=r.bottom+8+'px';people.style.left=Math.max(12,r.left+r.width/2-125)+'px';people.style.right='auto';
   people.classList.add('on');e.currentTarget.classList.add('on');
 };

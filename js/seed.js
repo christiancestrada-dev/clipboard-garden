@@ -229,6 +229,7 @@ function dayLabel(t){
   return diff<=0?'Today':diff==1?'Yesterday':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
 }
 function save(){
+  if(window.cloudOn){window.cloudPrefs?.();window.cloudSync?.();return true}
   try{localStorage.setItem(KEY,JSON.stringify(S));return true}
   catch{toast('Storage is full. Remove a few photos.');return false}
 }
