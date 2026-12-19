@@ -109,9 +109,9 @@ const submit=()=>$('#dr form').requestSubmit();
 
  // ---- profiles / home / filters ----
  document.body.click();window.scrollTo(0,0);
- ok($('#who').textContent.includes('your clipboard'),'title yours');
+ ok($('#who').textContent.includes('Your clipboard'),'title yours');
  ok(!$('[data-id=mbdtf]')||!$('[data-id=mbdtf]').isConnected,'theo item not on your board');
- $('#who').click();await W(30);ok($('#people.on')&&$$('#people [data-go]').length==9&&$('#people').textContent.includes('today’s clipboard'),'switcher lists '+$$('#people [data-go]').length);
+ $('#who').click();await W(30);ok($('#people.on')&&$$('#people [data-go]').length==9&&$('#people').textContent.includes('Today’s clipboard'),'switcher lists '+$$('#people [data-go]').length);
  $('#people [data-go=maya]').click();await W(80);
  ok($('#who').textContent.includes('maya’s clipboard')&&$('[data-id=spirited]')?.isConnected,'maya board');
  ok($('#stickybtn').offsetParent===null&&$('#editbtn').offsetParent===null,'own-only buttons hidden');
@@ -124,7 +124,7 @@ const submit=()=>$('#dr form').requestSubmit();
  ok(getComputedStyle($('[data-id=sos] .cpin.me')).display!='none'&&$$('[data-id=sos] .cpin:not(.me)').every(p=>getComputedStyle(p).display=='none'),'mine on friend board');
  $('[data-show=all]').click();
  $('#homebtn').click();await W(120);
- ok($('#who').textContent.includes('today’s clipboard')&&$$('.dayh:not([hidden])').length>=3,'home days '+$$('.dayh:not([hidden])').map(x=>x.firstChild.textContent).join('/'));
+ ok($('#who').textContent.includes('Today’s clipboard')&&$$('.dayh:not([hidden])').length>=3,'home days '+$$('.dayh:not([hidden])').map(x=>x.firstChild.textContent).join('/'));
  ok($$('.ownr').length==$$('.w').filter(w=>w.isConnected).length,'owner chips '+$$('.ownr').length);
  ok($$('.day')[0].querySelector('.dayh').hidden&&!$$('.dayh').some(d=>!d.hidden&&d.textContent.startsWith('Today')),'no Today heading');
  $('#fbtn').click();await W(30);ok($('#fpop.on')&&$('#fpop [data-filter=substack]'),'filter dropdown');
@@ -140,7 +140,7 @@ const submit=()=>$('#dr form').requestSubmit();
  $('.ownr[data-go=priya]').click();await W(80);ok($('#who').textContent.includes('priya'),'owner chip navigates');
  const dt3=new DataTransfer();dt3.setData('text/plain','note from priya page');document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt3,bubbles:true}));await W(60);
  ok(st().items[0].by=='you'&&$('#toast.on'),'paste on friend board goes to yours');
- location.hash='#/you';await W(80);ok($('#who').textContent.includes('your'),'hash route');
+ location.hash='#/you';await W(80);ok($('#who').textContent.includes('Your'),'hash route');
 
  // ---- content fullness ----
  const all=st().items;

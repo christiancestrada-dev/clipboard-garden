@@ -37,7 +37,7 @@
 body.dropping #view{outline:1.5px dashed var(--muted);outline-offset:-6px;border-radius:14px}
 .empty{grid-column:1/-1;color:var(--muted);padding:80px 0;text-align:center}
 
-dialog{border:1px solid var(--glass-line);border-radius:16px;color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px;background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog{--ink:#1b1a19;--inkop:#fff;--muted:rgba(0,0,0,.55);--glass-line:rgba(0,0,0,.1);border:1px solid rgba(0,0,0,.08);border-radius:14px;color:#1b1a19;width:min(440px,calc(100% - 24px));padding:20px;background:#fff;box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
 dialog::backdrop{background:rgba(0,0,0,.25)}
 dialog label{display:block;color:var(--muted);margin:12px 0 4px;font-size:13px}
 dialog label:first-child{margin-top:0}
@@ -49,7 +49,6 @@ dialog input,dialog textarea,dialog select{width:100%;border:1px solid var(--gla
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);border-radius:10px;padding:10px 16px;display:none;gap:14px;align-items:center;z-index:50;font-weight:500;color:var(--ink)}
 .toast.on{display:flex}
 .toast button{border:0;background:none;color:inherit;text-decoration:underline;padding:0;font-weight:700}
-dialog{background:rgba(255,255,255,.95)!important;color:#1b1a19;--ink:#1b1a19;--inkop:#fff;--muted:rgba(0,0,0,.55);--glass-line:rgba(0,0,0,.1)}
 dialog input,dialog textarea,dialog select{background:#fff!important;color:#1b1a19;border-color:rgba(0,0,0,.14)!important}
 body{overflow-x:hidden}
 @media(max-width:700px){
@@ -57,7 +56,6 @@ body{overflow-x:hidden}
   header .hl{width:100%}
   header .hc{order:2;width:100%;justify-content:center}
   header .hr{order:3;width:100%;justify-content:center;flex-wrap:wrap;gap:8px}
-  .lgp small{display:none}
   header button{padding:6px 9px}
   #who{font-size:19px}
   #board{padding:0 12px 80px}

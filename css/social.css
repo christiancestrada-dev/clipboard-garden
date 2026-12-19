@@ -4,18 +4,14 @@
 .ov{position:absolute;inset:0;pointer-events:none;z-index:4;font-family:var(--ui)}
 .ov>*{pointer-events:auto}
 .edit .ov{display:none}
-.soc{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;height:32px;border-radius:99px;background:rgba(255,255,255,.95);color:#141414;box-shadow:0 1px 2px rgba(0,0,0,.2),0 8px 18px -8px rgba(0,0,0,.45);font:700 13px var(--ui);overflow:hidden}
-.soc button{border:0;background:none;height:100%;display:flex;align-items:center;gap:5px;padding:0 11px;color:inherit;font:inherit}
+.soc{position:absolute;right:10px;top:10px;display:flex;align-items:center;height:30px;border-radius:8px;background:#fff;color:#1b1a19;box-shadow:0 1px 2px rgba(0,0,0,.18),0 4px 12px -6px rgba(0,0,0,.3);font:600 12.5px var(--ui);overflow:hidden}
+.soc button{border:0;background:none;height:100%;display:flex;align-items:center;gap:5px;padding:0 10px;color:inherit;font:inherit}
 .soc button+button{border-left:1px solid rgba(0,0,0,.1)}
 .soc button:hover{background:rgba(0,0,0,.05)}
-.soc svg{width:17px;height:17px;transition:transform .15s}
+.soc svg{width:16px;height:16px;transition:transform .15s}
 .soc button:active svg{transform:scale(.8)}
 .soc .on{color:var(--like)}
 .soc .on svg{fill:var(--like);stroke:var(--like)}
-.k-spotify:not(.s-s):not(.st-player) .soc,.k-film .soc{bottom:auto;top:10px;left:auto;right:10px}
-.k-youtube.st-feed .soc{bottom:auto;top:20px;left:20px}
-.k-link .soc{bottom:auto;top:10px}
-.st-print .soc{bottom:auto;top:18px;left:18px}
 .k-substack.st-post .soc{display:none}
 .cpin{position:absolute;width:30px;height:30px;margin:-30px 0 0 -2px;border-radius:50% 50% 50% 3px;border:2px solid #fff;color:#fff;font:700 12px/26px var(--ui);text-align:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:transform .14s;transform-origin:0 100%;animation:pinin .3s cubic-bezier(.2,.9,.3,1.4) backwards}
 .cpin:hover{transform:scale(1.12)}
@@ -35,10 +31,9 @@
 .bub .ba svg{width:15px;height:15px}
 .bub .ba .on{color:#e5484d}.bub .ba .on svg{fill:#e5484d;stroke:#e5484d}
 .w.bubo{z-index:9!important;transform:rotate(0)}
-.soc .add{background:#141414!important;color:#fff;gap:6px;padding:0 13px}
+.soc .add{background:#1b1a19!important;color:#fff;gap:5px;padding:0 11px}
 .soc .add:hover{background:#000!important}
 .soc .add svg{width:15px;height:15px}
-.w{container-type:inline-size}
 @container (max-width:290px){
   .soc{height:28px;font-size:12px}
   .soc button{padding:0 8px;gap:4px}
@@ -46,7 +41,6 @@
   .soc .add{padding:0 9px}
   .soc .add span{display:none}
 }
-@container (max-width:520px){.k-spotify:not(.s-s):not(.st-player) .soc{right:auto;left:10px}}
 .w.composing{z-index:9!important;transform:rotate(0);cursor:crosshair}
 .w.composing .body{outline:2px dashed rgba(255,255,255,.8);outline-offset:-6px}
 .cpin.pfp,.md.pfp{color:transparent;box-shadow:0 0 0 2.5px var(--pc),0 3px 10px rgba(0,0,0,.35)}
@@ -81,9 +75,6 @@
 .pinbox .pin::after{content:attr(data-tip);position:absolute;left:50%;bottom:26px;transform:translateX(-50%);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;padding:5px 9px;border-radius:7px;background:rgba(15,15,20,.88);color:#fff;font:500 12px var(--ui);opacity:0;pointer-events:none;transition:opacity .12s}
 .pinbox .pin:hover::after{opacity:1}
 .pin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 11px/20px var(--ui);text-align:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.9}
-.hlc{position:absolute;left:10px;right:10px;top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.95);color:#1a1a1a;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s;pointer-events:none!important;font:15px/1.45 var(--serif)}
-.w:hover .hlc{opacity:1;transform:none}
-.hlc small{display:block;font:12px var(--ui);color:#777;margin-top:5px}
 
 /* ---------- stickies ---------- */
 #stk{position:absolute;inset:0;pointer-events:none;z-index:8}
@@ -119,3 +110,8 @@
 .stools button.t.on{background:var(--ink);color:var(--inkop)}
 .stools button.t:hover:not(.on){background:rgba(127,127,127,.2)}
 .stools svg{width:15px;height:15px}
+
+/* save and enlarge appear on hover; touch screens always show them */
+.soc .sv,.soc .zm{display:none}
+.w:hover .soc .sv,.w:hover .soc .zm,.soc:focus-within .sv,.soc:focus-within .zm{display:flex}
+@media(hover:none){.soc .sv,.soc .zm{display:flex}}

@@ -169,18 +169,18 @@ const SEED=[
 const SEED_STICKIES=[
   {id:'n1',by:'you',anchor:'blonde',fx:.66,fy:.5,text:'play on the drive home',color:'yellow',font:'sans',size:'m',rot:-4},
   {id:'n2',by:'you',anchor:'star',fx:.9,fy:.78,text:'favorite music video ever made',color:'pink',font:'hand',size:'m',rot:5},
-  {id:'n3',by:'you',anchor:'nihilism',fx:.88,fy:.42,text:'send to theo',color:'blue',font:'mono',size:'s',rot:-3},
+  {id:'n3',by:'you',anchor:'nihilism',fx:.88,fy:.6,text:'send to theo',color:'blue',font:'mono',size:'s',rot:-3},
   {id:'n4',by:'you',anchor:'perfectdays',fx:.6,fy:.36,text:'that last shot',color:'green',font:'serif',size:'s',rot:3},
   {id:'n5',by:'you',anchor:'pastlives',fx:.42,fy:.22,text:'rewatch in spring',color:'white',font:'sans',size:'s',rot:-2},
   {id:'f1',by:'maya',anchor:'spirited',fx:.8,fy:.4,text:'rewatch with ana',color:'pink',font:'hand',size:'m',rot:4},
-  {id:'f2',by:'theo',anchor:'tpab',fx:.78,fy:.16,text:'vinyl someday',color:'blue',font:'sans',size:'s',rot:-5},
+  {id:'f2',by:'theo',anchor:'tpab',fx:.7,fy:.5,text:'vinyl someday',color:'blue',font:'sans',size:'s',rot:-5},
   {id:'f3',by:'sam',anchor:'aftersun',fx:.56,fy:.38,text:'bring tissues',color:'yellow',font:'serif',size:'s',rot:3},
   {id:'f4',by:'priya',anchor:'ctrl',fx:.66,fy:.28,text:'on repeat',color:'lilac',font:'mono',size:'s',rot:-3},
   {id:'f5',by:'leo',anchor:'okc',fx:.3,fy:.28,text:'play loud',color:'yellow',font:'sans',size:'s',rot:-4},
   {id:'f6',by:'ana',anchor:'parasol',fx:.68,fy:.7,text:'my favorite monet',color:'pink',font:'serif',size:'m',rot:3},
   {id:'f7',by:'jules',anchor:'paak',fx:.84,fy:.22,text:'watch the whole thing',color:'green',font:'hand',size:'m',rot:5},
   {id:'f8',by:'sam',anchor:'primitive',fx:.86,fy:.42,text:'for when i can’t sleep',color:'blue',font:'mono',size:'s',rot:-2},
-  {id:'f9',by:'theo',anchor:'hunters',fx:.84,fy:.3,text:'christmas card idea',color:'white',font:'sans',size:'s',rot:4},
+  {id:'f9',by:'theo',anchor:'hunters',fx:.84,fy:.52,text:'christmas card idea',color:'white',font:'sans',size:'s',rot:4},
   {id:'f10',by:'maya',anchor:'melodrama',fx:.32,fy:.3,text:'for the walk home',color:'lilac',font:'sans',size:'s',rot:-3},
   {id:'f11',by:'priya',anchor:'sunflowers',fx:.66,fy:.55,text:'amsterdam trip!!',color:'orange',font:'hand',size:'s',rot:5}
 ];
@@ -196,6 +196,7 @@ if(!S||!Array.isArray(S.items)){
   S={items:[...mine,...structuredClone(SEED)],stickies:[...notes,...structuredClone(SEED_STICKIES)],theme:old?.theme,edit:false};
 }
 S.theme=S.theme||structuredClone(PRESETS[0]);S.theme.grain??=.45;S.themes=S.themes||{};S.pfp=S.pfp!==false;
+if(S.themes.home?.dots?.[0]?.h==38&&S.themes.home.dots[0].s==46)delete S.themes.home;
 S.stickies=S.stickies||[];S.show=S.show||'all';
 // One-time: give saved demo boards the sample finishes added later.
 S.stickies=S.stickies.filter(x=>!x.art);delete S.stickerLib;delete S.stkrSeeded;
@@ -224,7 +225,7 @@ const FORDER=['spotify','youtube','substack','film','applemusic','soundcloud','v
 const FLABEL={spotify:'Spotify',youtube:'YouTube',substack:'Substack',film:'Letterboxd',applemusic:'Apple Music',soundcloud:'SoundCloud',vimeo:'Vimeo',instagram:'Instagram',tiktok:'TikTok',x:'X',image:'Photos',note:'Notes',link:'Other'};
 const FCOL={spotify:'#1ed760',youtube:'#ff0033',substack:'#ff6719',film:'#00e054',applemusic:'#fa2d48',soundcloud:'#ff5500',vimeo:'#17a5e6',instagram:'#d62976',tiktok:'#111',x:'#111',image:'#8a7cff',note:'#e8c547',link:'#9a9a9a'};
 S.filter=S.filter=='all'||FORDER.includes(S.filter)?S.filter:'all';
-const possessive=w=>w=='you'?'your clipboard':w=='home'?'today’s clipboard':`${w}’s clipboard`;
+const possessive=w=>w=='you'?'Your clipboard':w=='home'?'Today’s clipboard':`${w}’s clipboard`;
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 function dayLabel(t){
   const d=new Date(t),m=new Date();m.setHours(0,0,0,0);

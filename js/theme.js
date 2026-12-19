@@ -27,7 +27,7 @@ function renderTheme(){
     <div class="trow"><button class="cnt-b" data-dots="-1" type="button" aria-label="Fewer colors">−</button><span class="sp2" style="text-align:center">${t.dots.length} color${t.dots.length>1?'s':''}</span><button class="cnt-b" data-dots="1" type="button" aria-label="More colors">+</button></div>
     <div class="trow">${ico(MOON)}<input type="range" min="5" max="95" value="${Math.round(t.l*100)}" data-l aria-label="Brightness">${ico(SUN)}</div>
     <div class="trow"><span>Grain</span><input type="range" min="0" max="100" value="${Math.round(t.grain*100)}" data-grain aria-label="Grain"></div>
-    <div class="trow"><span>Profile pictures</span><span class="sp2"></span><span class="hgrp seg2"><button type="button" data-pfp="1" class="${S.pfp?'on':''}">on</button><button type="button" data-pfp="0" class="${S.pfp?'':'on'}">off</button></span></div>
+    <div class="trow"><span>Profile pictures</span><span class="sp2"></span><span class="hgrp seg2"><button type="button" data-pfp="1" class="${S.pfp?'on':''}">On</button><button type="button" data-pfp="0" class="${S.pfp?'':'on'}">Off</button></span></div>
     <div class="trow"><a data-act="export">Back up</a><span class="sp2"></span><label>Restore<input type="file" accept="application/json" data-import hidden></label></div>`;
   drawWheel(theme.querySelector('canvas'));
 }

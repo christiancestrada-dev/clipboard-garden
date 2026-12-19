@@ -1,14 +1,15 @@
-/* Left sidebar (icon rail; labels on wide screens; bottom bar on phones),
-   sticker picker, focus view and the add panel. */
+/* Left sidebar (icon rail with hover labels; bottom bar on phones),
+   focus view and the add panel. */
 
 :root{--side:60px}
 body{padding-left:var(--side)}
 
 #side{position:fixed;left:0;top:0;bottom:0;z-index:30;width:var(--side);display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 0 12px;
-  background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border-right:1px solid var(--glass-line);color:var(--ink)}
+  background:rgba(0,0,0,.14);border-right:1px solid rgba(255,255,255,.12);color:var(--ink)}
+:root.lite #side{background:rgba(255,255,255,.45);border-right-color:rgba(0,0,0,.06)}
 #side button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .brand{padding:0 0 14px!important}
-.brand .bm{width:32px;height:32px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
+.brand .bm{width:30px;height:30px}
 .nv{position:relative;display:grid;place-items:center;width:42px;height:42px;padding:0!important;border-radius:12px;transition:background .15s}
 .nv:hover{background:rgba(127,127,127,.18)}
 .nv>svg{width:21px;height:21px;transition:transform .15s}
@@ -30,7 +31,7 @@ body{padding-left:var(--side)}
 @media(max-width:700px){
   :root{--side:0px}
   body{padding-bottom:70px}
-  #side{top:auto;right:0;width:auto;height:62px;flex-direction:row;justify-content:space-around;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--glass-line)}
+  #side{top:auto;right:0;width:auto;height:62px;flex-direction:row;justify-content:space-around;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid rgba(0,0,0,.08);background:#fff;color:#1b1a19;--ink:#1b1a19;--inkop:#fff}
   .brand,#themebtn,#stickybtn,#editbtn,#side [data-tip]::after{display:none!important}
   .sgrp,.sbot{flex-direction:row;margin:0;padding:0}
   .nv{width:48px;height:48px}
@@ -83,9 +84,6 @@ dialog.addd{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
 .addp .apr i{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 11px var(--ui);font-style:normal;background-size:cover;background-position:center}
 .addp .apr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .addp .apr small{color:rgba(0,0,0,.5);flex:none}
-.addp .srcs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 2px}
-.addp .srcs span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:99px;background:rgba(0,0,0,.045);font-size:12.5px;font-weight:600;color:rgba(0,0,0,.7)}
-.addp .srcs i{width:8px;height:8px;border-radius:50%}
 .addp .afoot{display:flex;align-items:center;gap:10px;padding:16px 20px 18px;margin-top:10px;border-top:1px solid rgba(0,0,0,.07)}
 .addp .afoot select{width:auto!important;max-width:220px;padding:8px 10px!important;font-size:14px!important}
 .addp .afoot .afsp{flex:1}

@@ -23,9 +23,9 @@ $('#who').onclick=e=>{
   const on=!people.classList.contains('on');closePops();if(!on)return;
   const n=w=>S.items.filter(i=>ownerOf(i)==w).length;
   const today=w=>S.items.some(i=>ownerOf(i)==w&&dayKey(i.at)==dayKey(Date.now()));
-  people.innerHTML=`<button data-go="home" class="${V.who=='home'?'on':''}" type="button"><i class="homeic">${ico('<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',2)}</i><span>today’s clipboard</span><small>${S.items.filter(i=>dayKey(i.at)==dayKey(Date.now())).length}</small></button><hr>`+
+  people.innerHTML=`<button data-go="home" class="${V.who=='home'?'on':''}" type="button"><i class="homeic">${ico('<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',2)}</i><span>Today’s clipboard</span><small>${S.items.filter(i=>dayKey(i.at)==dayKey(Date.now())).length}</small></button><hr>`+
     ORDER.map(w=>`<button data-go="${w}" class="${V.who==w?'on':''}" type="button">${avatar(w)}<span>${esc(possessive(w))}</span><small>${today(w)?'● ':''}${n(w)}</small></button>`).join('')+
-    (window.cloudAuth?(window.cloudOn?`<hr><button data-cloud="invite" type="button"><span>invite a friend</span></button><button data-cloud="signout" type="button"><span>sign out</span></button>`:`<hr><button data-cloud="open" type="button"><span>sign in</span></button>`):'');
+    (window.cloudAuth?(window.cloudOn?`<hr><button data-cloud="invite" type="button"><span>Invite a friend</span></button><button data-cloud="signout" type="button"><span>Sign out</span></button>`:`<hr><button data-cloud="open" type="button"><span>Sign in</span></button>`):'');
   const r=e.currentTarget.getBoundingClientRect();people.style.top=r.bottom+8+'px';people.style.left=Math.max(12,r.left+r.width/2-125)+'px';people.style.right='auto';
   people.classList.add('on');e.currentTarget.classList.add('on');
 };
@@ -34,7 +34,7 @@ $('#filters').onclick=e=>{
   const b=e.target.closest('#fbtn');if(!b)return;
   const on=!fpop.classList.contains('on');closePops();if(!on)return;
   const scope=scopeItems(),n=k=>scope.filter(it=>it.kind==k).length;
-  fpop.innerHTML=`<button data-filter="all" class="${S.filter=='all'?'on':''}" type="button"><span>everything</span><small>${scope.length}</small></button><hr>`+
+  fpop.innerHTML=`<button data-filter="all" class="${S.filter=='all'?'on':''}" type="button"><span>Everything</span><small>${scope.length}</small></button><hr>`+
     FORDER.filter(k=>n(k)||S.filter==k).map(k=>`<button data-filter="${k}" class="${S.filter==k?'on':''}" type="button"><i class="fd" style="background:${FCOL[k]}"></i><span>${FLABEL[k]}</span><small>${n(k)}</small></button>`).join('');
   const r=b.getBoundingClientRect();fpop.style.top=r.bottom+8+'px';fpop.style.left=Math.min(innerWidth-242,Math.max(12,r.left+r.width/2-115))+'px';fpop.style.right='auto';
   fpop.classList.add('on');

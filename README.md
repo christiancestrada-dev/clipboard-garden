@@ -111,3 +111,10 @@ arch, cutout, riso, grain, vintage, mono). It is stored as `fx` on the item; the
   Arrange mode also has a full-width (XL) size.
 - Class names are global: `.lb`, `.sp`, `.si` and `.pv` already belong to the media cards, so
   check `css/widgets.css` before naming a new class.
+
+## Design rules
+
+- Solid surfaces only: popovers, dialogs and header controls are plain white. No `backdrop-filter` blur except dim overlays behind dialogs.
+- Sentence case for every label ("All pieces", "New board"). No uppercase tracked micro-labels.
+- Default themes stay low-saturation. Each friend gets one quiet color family in `FRIEND_THEMES` (`js/config.js`).
+- The action bar sits in the top-right corner of every piece. Comment pins avoid it (`under()` in `pinsFor`, `js/render.js`), so keep stickies out of that corner too.

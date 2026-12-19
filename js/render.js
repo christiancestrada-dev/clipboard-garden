@@ -99,13 +99,16 @@ function zone(it){
 function pinsFor(it){
   const v=voc(it),out=[],taken=[];
   const Z=zone(it);
+  // the action bar's corner: narrow tiles lose a band across the top, wide ones the top right
+  const narrow=it.size=='s'||it.size=='t',under=(x,y)=>narrow?x>.1&&y<(it.size=='t'?.17:.33):x>.5&&y<.34;
   it.c.filter(c=>!c.re).forEach(c=>{
     if(c.x!=null)out.push({c,k:'pin',x:c.x,y:c.y});
     else if(c.t!=null&&v.timed)out.push({c,k:'time'});
     else if(c.by!=ownerOf(it)){
       const h=hash(it.id+c.id);let x,y,n=0;
       do{x=Z[0]+((h>>n)%100)/100*(Z[1]-Z[0]);y=Z[2]+((h>>(n+7))%100)/100*(Z[3]-Z[2]);n++}
-      while(n<12&&taken.some(p=>Math.abs(p[0]-x)<.13&&Math.abs(p[1]-y)<.16));
+      // retry spots too close to another pin or under the action bar (top right)
+      while(n<12&&(taken.some(p=>Math.abs(p[0]-x)<.13&&Math.abs(p[1]-y)<.16)||under(x,y)));
       taken.push([x,y]);out.push({c,k:'pin',x,y});
     }
   });
@@ -122,7 +125,7 @@ function bubble(it,p,D){
 }
 function overlay(it){
   const v=voc(it),c=it.c,n=favCount(it);
-  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button><button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>comment</span></button>`:''}</div>`;
+  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button><button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>Comment</span></button>`:''}</div>`;
   const lh=it.hl[it.hl.length-1];
   if(lh&&it.kind!='substack')h+=`<div class="hlr"><span class="clamp3"><mark class="hl" data-hl="${esc(lh.id)}" style="--hl:${HL[lh.color]}">${esc(lh.q)}</mark></span></div>`;
   const P=pinsFor(it),ts=P.filter(p=>p.k=='time'),D=ts.length?Math.max(...ts.map(p=>p.c.t))*1.15+5:1;
@@ -135,7 +138,7 @@ function overlay(it){
     const {x,y}=compose;
     const hz=x<.55?`left:calc(${x*100}% + 14px)`:`right:calc(${(1-x)*100}% + 14px)`;
     const vt=y<.5?`top:calc(${y*100}% - 18px)`:`bottom:calc(${(1-y)*100}% + 4px)`;
-    h+=`<span class="cpin tmp me${face('you').cls}" style="left:${x*100}%;top:${y*100}%;${face('you').style}">${face('you').txt}</span><form class="bub cmp" data-cmp style="${hz};${vt}"><textarea name="text" rows="2" placeholder="${esc(voc(it).ph)}"></textarea><div class="crow">${v.timed?`<input name="t" placeholder="0:00" inputmode="numeric" aria-label="Timestamp">`:''}<small>click to move</small><button class="cx" type="button" data-act="uncompose" aria-label="Cancel">${ico(I.x)}</button><button class="post" type="submit">${esc(v.btn)}</button></div></form>`;
+    h+=`<span class="cpin tmp me${face('you').cls}" style="left:${x*100}%;top:${y*100}%;${face('you').style}">${face('you').txt}</span><form class="bub cmp" data-cmp style="${hz};${vt}"><textarea name="text" rows="2" placeholder="${esc(voc(it).ph)}"></textarea><div class="crow">${v.timed?`<input name="t" placeholder="0:00" inputmode="numeric" aria-label="Timestamp">`:''}<small>Click to move</small><button class="cx" type="button" data-act="uncompose" aria-label="Cancel">${ico(I.x)}</button><button class="post" type="submit">${esc(v.btn)}</button></div></form>`;
   }
   return h;
 }
@@ -177,7 +180,7 @@ function render(){
   document.title=V.who=='home'?'Clipboard':possessive(V.who).replace(/^./,c=>c.toUpperCase());
   {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}}
   const scope=scopeItems();
-  $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'filter':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>`;
+  $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'All media':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>`;
   const list=scope.filter(it=>S.filter=='all'||it.kind==S.filter);
   const ids=new Set(S.items.map(i=>i.id));
   for(const [id,el] of els)if(!ids.has(id)){el.remove();els.delete(id)}

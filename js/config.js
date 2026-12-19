@@ -105,9 +105,9 @@ const PRESETS=[
   {name:'Desktop',dots:[{h:333,s:43},{h:10,s:50},{h:228,s:32}],l:.58},
   {name:'Navy',dots:[{h:216,s:58},{h:232,s:42}],l:.15},
   {name:'Paper',dots:[{h:42,s:22}],l:.9},
-  {name:'Peach',dots:[{h:24,s:85},{h:345,s:62}],l:.78},
+  {name:'Peach',dots:[{h:24,s:58},{h:345,s:40}],l:.8},
   {name:'Mint',dots:[{h:158,s:38},{h:192,s:45}],l:.76},
-  {name:'Dusk',dots:[{h:268,s:42},{h:18,s:62},{h:330,s:40}],l:.42},
+  {name:'Dusk',dots:[{h:268,s:28},{h:18,s:42},{h:330,s:26}],l:.42},
   {name:'Night',dots:[{h:240,s:32},{h:280,s:26},{h:200,s:34}],l:.11}
 ];
 const hsl=(d,l)=>`hsl(${Math.round(d.h)} ${Math.round(d.s)}% ${Math.round(l*100)}%)`;
@@ -118,15 +118,15 @@ function bgCSS(t){
   return `radial-gradient(70% 95% at 0% 72%,${c[0]},transparent 72%),radial-gradient(75% 85% at 42% 0%,${hi[1]},transparent 70%),radial-gradient(75% 95% at 100% 100%,${c[2]},transparent 72%),color-mix(in oklab,color-mix(in oklab,${c[0]},${c[1]}),${c[2]} 35%)`;
 }
 const FRIEND_THEMES={
-  maya:{dots:[{h:292,s:34},{h:338,s:48},{h:256,s:30}],l:.6,grain:.4},
-  theo:{dots:[{h:356,s:58},{h:18,s:44}],l:.27,grain:.5},
-  jules:{dots:[{h:332,s:56},{h:96,s:34}],l:.62,grain:.35},
-  ana:{dots:[{h:24,s:85},{h:345,s:62}],l:.78,grain:.35},
-  sam:{dots:[{h:168,s:40},{h:204,s:46},{h:140,s:26}],l:.42,grain:.45},
-  priya:{dots:[{h:252,s:42},{h:198,s:52}],l:.72,grain:.35},
-  leo:{dots:[{h:240,s:32},{h:280,s:26},{h:200,s:34}],l:.14,grain:.55}
+  maya:{dots:[{h:12,s:30},{h:345,s:20}],l:.8,grain:.35},
+  theo:{dots:[{h:356,s:40},{h:18,s:30}],l:.24,grain:.5},
+  jules:{dots:[{h:96,s:16},{h:140,s:14}],l:.74,grain:.35},
+  ana:{dots:[{h:18,s:44},{h:34,s:38}],l:.6,grain:.4},
+  sam:{dots:[{h:150,s:22},{h:190,s:20}],l:.28,grain:.45},
+  priya:{dots:[{h:214,s:24},{h:232,s:18}],l:.72,grain:.35},
+  leo:{dots:[{h:225,s:20},{h:250,s:14}],l:.12,grain:.55}
 };
-const HOME_THEME={name:'',dots:[{h:38,s:46},{h:204,s:34},{h:322,s:26}],l:.84,grain:.3};
+const HOME_THEME={name:'',dots:[{h:40,s:26},{h:28,s:18}],l:.9,grain:.3};
 function TH(){return V.who=='home'?(S.themes.home||=structuredClone(HOME_THEME)):V.who=='you'?S.theme:FRIEND_THEMES[V.who]||S.theme}
 function setTH(t){if(V.who=='home')S.themes.home=t;else if(V.who=='you')S.theme=t}
 function applyTheme(){

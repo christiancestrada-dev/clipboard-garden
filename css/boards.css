@@ -10,9 +10,12 @@
 .bstrip{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
 .bstrip::-webkit-scrollbar{display:none}
 .bcard{flex:none;width:208px;scroll-snap-align:start;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit}
-.bcov{position:relative;height:148px;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:rgba(255,255,255,.25);box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 26px -14px rgba(0,0,0,.5);transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s}
+.bcov{position:relative;height:148px;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:rgba(255,255,255,.25);box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 26px -14px rgba(0,0,0,.5);transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s}
 .bcov .bc{background:rgba(255,255,255,.22);overflow:hidden}
 .bcov .bc.a{grid-row:1/3}
+.bcov.n1{grid-template-columns:1fr}
+.bcov.n2{grid-template-columns:1fr 1fr}
+.bcov.n1 .bc.a,.bcov.n2 .bc{grid-row:1/3}
 .bcov img{width:100%;height:100%;object-fit:cover;display:block}
 .bcard:hover .bcov{transform:translateY(-3px);box-shadow:0 2px 3px rgba(0,0,0,.12),0 20px 34px -16px rgba(0,0,0,.55)}
 .bcard b{margin-top:6px;font:600 15px/1.25 var(--ui);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -21,7 +24,7 @@
 .bnew .bcov{display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;background:rgba(255,255,255,.16);border:2px dashed rgba(127,127,127,.45);box-shadow:none}
 .bnew .bcov svg{width:30px;height:30px;opacity:.7}
 
-.allh{margin:18px 2px 0;font:600 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.allh{margin:22px 2px 2px;font:600 20px var(--serif);letter-spacing:-.01em}
 
 .bhead{margin:0 2px 4px}
 .bback{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:4px 8px 4px 2px;border-radius:99px;color:var(--ink);font:500 13.5px var(--ui);opacity:.8;cursor:pointer}
@@ -43,7 +46,7 @@
 
 /* save picker */
 #bpop{width:240px;padding:6px;max-height:380px;overflow:auto;background:rgba(255,255,255,.96)!important;color:#1b1a19}
-#bpop .bph{display:block;padding:6px 9px 4px;font:600 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#888}
+#bpop .bph{display:block;padding:6px 9px 4px;font:600 12.5px var(--ui);color:#888}
 #bpop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:6px 8px;border-radius:10px;font:500 14px var(--ui);color:#1b1a19;text-align:left;cursor:pointer}
 #bpop button:hover{background:rgba(0,0,0,.05)}
 #bpop button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -74,7 +77,7 @@ dialog .danger{color:#d23b3b!important}
 .flink{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(127,127,127,.6)}
 .flink:hover{text-decoration-color:currentColor}
 .ptabs{display:flex;gap:26px;margin:-4px 2px 18px;border-bottom:1px solid rgba(127,127,127,.3)}
-.ptabs a{padding:8px 0 10px;margin-bottom:-1px;font:600 13px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);opacity:.55;text-decoration:none;border-bottom:2px solid transparent}
+.ptabs a{padding:8px 0 10px;margin-bottom:-1px;font:600 14.5px var(--ui);color:var(--ink);opacity:.55;text-decoration:none;border-bottom:2px solid transparent}
 .ptabs a:hover{opacity:.85}
 .ptabs a.on{opacity:1;border-color:var(--ink)}
 .v-friends #view,.v-friends #stk{display:none}
@@ -85,6 +88,6 @@ dialog .danger{color:#d23b3b!important}
 .frh small{font:500 12.5px var(--ui);opacity:.65}
 .frh:hover b{text-decoration:underline;text-underline-offset:3px}
 .bstrip.sm .bcard{width:156px}
-.bstrip.sm .bcov{height:110px;border-radius:13px}
+.bstrip.sm .bcov{height:110px;border-radius:9px}
 .bstrip.sm .bcard b{font-size:13.5px;margin-top:4px}
 .frnone{margin:0 2px;font:500 13px var(--ui);opacity:.55}
