@@ -1,0 +1,208 @@
+const L=[];const log=(...a)=>{L.push(a.join(' '));let p=document.getElementById('testlog');if(!p){p=document.createElement('pre');p.id='testlog';document.body.append(p)}p.textContent=L.join('\n')};
+window.addEventListener('error',e=>log('ERROR',e.message,e.lineno));
+window.addEventListener('unhandledrejection',e=>log('REJECT',String(e.reason)));
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ok=(c,m)=>log(c?'PASS':'FAIL',m);
+const st=()=>JSON.parse(localStorage.getItem('garden-v7'));
+const pe=(el,t,x,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:1,pointerType:'mouse'}));
+const submit=()=>$('#dr form').requestSubmit();
+(async()=>{try{
+ await W(1500);
+ ok($('header .mark').textContent=='clipboard garden','title');
+ ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').length==5&&$$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.querySelector('.av')),'own sticky avatars '+$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length);
+ // pins + bubble
+ const pin=$('[data-id=blonde] .cpin');pin.click();await W(50);
+ ok($('[data-id=blonde] .bub'),'bubble opens');
+ $('[data-id=blonde] .bub [data-act=clike]').click();await W(50);
+ ok($('[data-id=blonde] .bub .on'),'bubble like');
+ $('[data-id=blonde] .cpin.on').click();await W(50);
+ ok(!$('[data-id=blonde] .bub'),'bubble toggles closed');
+ $('[data-id=blonde] .cpin').click();await W(30);document.body.click();await W(30);
+ ok(!$('.bub'),'outside click closes');
+ // reply from bubble
+ $('[data-id=blonde] .cpin').click();await W(30);$('.bub [data-act=reply]').click();await W(400);
+ ok($('#dr.on')&&$('#dr textarea').value.startsWith('@'),'reply prefill '+$('#dr textarea').value);
+ $('#dr textarea').value+='agreed';submit();await W(50);
+ ok(st().items.find(i=>i.id=='blonde').c.some(c=>c.re&&c.text.endsWith('agreed')),'reply saved');
+ // comment
+ $('#dr textarea').value='new top comment';submit();await W(50);
+ ok($$('#dr .cm').some(e=>e.textContent.includes('new top comment')),'comment posted');
+ // delete own
+ const del=$$('#dr .cm .del').pop();del.click();await W(50);
+ ok(!$$('#dr .cm').some(e=>e.textContent.includes('new top comment')),'comment deleted');
+ // like tile
+ const lb=$('[data-id=blonde] .soc [data-act=like]');const before=lb.textContent;lb.click();await W(50);
+ ok($('[data-id=blonde] .soc [data-act=like]').textContent!=before,'tile like '+before+'->'+$('[data-id=blonde] .soc [data-act=like]').textContent);
+ // moments
+ $('[data-id=star] [data-act=talk]').click();await W(350);
+ $('[data-tab=moments]').click();await W(50);
+ $('#dr [name=t]').value='1:30';$('#dr textarea').value='here';submit();await W(50);
+ ok(st().items.find(i=>i.id=='star').c.some(c=>c.t==90),'moment saved');
+ ok($$('[data-id=star] .md').length==3,'timeline dots '+$$('[data-id=star] .md').length);
+ // highlight
+ $('[data-id=doorknobs] [data-act=talk]').click();await W(350);
+ $('[data-tab=highlights]').click();await W(50);
+ $('#dr [name=q]').value='Conversations, like improv scenes, start to sink if they sit still.';$('#dr [name=note]').value='yes';submit();await W(50);
+ ok($('[data-id=doorknobs] mark').textContent.includes('improv'),'highlight on card');
+ const m=$('[data-id=doorknobs] mark'),r=m.getBoundingClientRect();
+ m.dispatchEvent(new MouseEvent('mouseover',{bubbles:true,clientX:r.left+5,clientY:r.top+5}));await W(50);
+ ok($('#tip.on')&&$('#tip').textContent.includes('yes'),'highlight tooltip');
+ // image pin
+ $('[data-id=wave] [data-act=talk]').click();await W(350);
+ $('[data-tab=moments]').click();await W(50);
+ const pb=$('[data-pinbox]').getBoundingClientRect();
+ $('[data-pinbox]').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:pb.left+pb.width*.7,clientY:pb.top+pb.height*.3}));await W(50);
+ $('#dr textarea').value='the moon';submit();await W(50);
+ ok(st().items.find(i=>i.id=='wave').c.some(c=>c.x>.6&&c.x<.8),'image pin saved');
+ document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(350);
+ ok(!$('#dr.on'),'esc closes drawer');
+ // stickies
+ window.scrollTo(0,1400);$('#stickybtn').click();await W(50);
+ const n=$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length;ok(n==6,'new sticky '+n);
+ const ns=$$('.sticky').pop();ns.querySelector('.txt').innerText='hello';
+ pe(document.body,'pointerdown',5,5);await W(50);
+ ok(st().stickies.some(s=>s.text=='hello'),'sticky text saved');
+ const s1=$('[data-sid=n1]'),b=s1.getBoundingClientRect();const x=b.left+b.width/2,y=b.top+b.height/2;
+ pe(s1,'pointerdown',x,y);pe(s1,'pointermove',x+300,y+200);pe(s1,'pointermove',x+400,y+300);pe(s1,'pointerup',x+400,y+300);await W(50);
+ const n1=st().stickies.find(s=>s.id=='n1');ok(n1.anchor&&n1.anchor!='blonde','sticky drag re-anchored to '+n1.anchor);
+ pe(document.body,'pointerdown',5,5);await W(30);
+ pe($('[data-sid=n3]'),'pointerdown',300,300);pe($('[data-sid=n3]'),'pointerup',300,300);await W(50);
+ ok($('[data-sid=n3].sel .stools'),'sticky toolbar');
+ $('[data-sid=n3] [data-sact=color][data-v=lilac]').click();await W(30);
+ $('[data-sid=n3] [data-sact=font][data-v=hand]').click();await W(30);
+ $('[data-sid=n3] [data-sact=size][data-v=l]').click();await W(30);
+ const n3=st().stickies.find(s=>s.id=='n3');ok(n3.color=='lilac'&&n3.font=='hand'&&n3.size=='l','sticky style '+JSON.stringify([n3.color,n3.font,n3.size]));
+ $('[data-sid=n3] [data-sact=del]').click();await W(30);
+ ok(!st().stickies.find(s=>s.id=='n3'),'sticky delete');
+ $('#undo').click();await W(30);ok(st().stickies.find(s=>s.id=='n3'),'sticky undo');
+ // toggles
+ $('[data-show=mine]').click();await W(30);
+ ok(getComputedStyle($('.cpin:not(.me)')).display=='none'&&getComputedStyle($('.sticky')).display!='none','mine hides others');
+ $('[data-show=none]').click();await W(30);
+ ok(getComputedStyle($('#stk')).display=='none'&&getComputedStyle($('.soc')).display!='none','none hides all, keeps likes');
+ $('[data-show=all]').click();await W(30);
+ // paste
+ const dt=new DataTransfer();dt.setData('text/plain','https://open.spotify.com/track/0nrRP2bk19rLc0orkWPQk2');
+ document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true}));await W(2500);
+ const np=st().items[0];ok(np.kind=='spotify','paste spotify '+np.title+' / '+np.sub);
+ const dt2=new DataTransfer();dt2.setData('text/plain','just a thought');
+ document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt2,bubbles:true}));await W(50);
+ ok(st().items[0].kind=='note','paste note');
+ // arrange
+ $('#editbtn').click();await W(30);
+ const t=$('[data-id=blonde] .tools [data-act=size][data-v=s]');t.click();await W(30);
+ ok(st().items.find(i=>i.id=='blonde').size=='s','resize');
+ const sel=$('[data-id=star] .tools select');sel.value='feed';sel.dispatchEvent(new Event('change',{bubbles:true}));await W(30);
+ ok(st().items.find(i=>i.id=='star').style=='feed','style switch');
+ $('#editbtn').click();await W(30);
+ // theme
+ $('#themebtn').click();await W(30);$('[data-preset="2"]').click();await W(30);
+ ok(document.documentElement.classList.contains('lite'),'paper theme lite');
+ document.body.click();
+ // text overlap audit: pins vs text
+ const bad=[];
+ $$('.cpin').forEach(p=>{const pr=p.getBoundingClientRect();const w=p.closest('.w');w.querySelectorAll('.body h3,.body p,.body .dir,.hlr,.soc').forEach(t=>{const tr=t.getBoundingClientRect();if(tr.width&&!(pr.right<tr.left||pr.left>tr.right||pr.bottom<tr.top||pr.top>tr.bottom))bad.push(w.dataset.id+':'+(t.className||t.tagName))})});
+ ok(!bad.length,'pins clear of text '+bad.join(','));
+ const sb=[];$$('.sticky').filter(s=>getComputedStyle(s).display!='none'&&s.dataset.sid.length==2&&s.dataset.sid!='n1').forEach(s=>{const r=s.getBoundingClientRect();$$('.w .body h3,.soc').forEach(t=>{const tr=t.getBoundingClientRect();if(tr.width&&!(r.right<tr.left||r.left>tr.right||r.bottom<tr.top||r.top>tr.bottom))sb.push(s.dataset.sid+'>'+t.closest('.w').dataset.id+':'+(t.className||t.tagName))})});
+ ok(!sb.length,'stickies clear of titles '+sb.join(','));
+
+ // ---- profiles / home / filters ----
+ document.body.click();window.scrollTo(0,0);
+ ok($('#who').textContent.includes('your clipboard'),'title yours');
+ ok(!$('[data-id=mbdtf]')||!$('[data-id=mbdtf]').isConnected,'theo item not on your board');
+ $('#who').click();await W(30);ok($('#people.on')&&$$('#people [data-go]').length==9&&$('#people').textContent.includes('today’s clipboard'),'switcher lists '+$$('#people [data-go]').length);
+ $('#people [data-go=maya]').click();await W(80);
+ ok($('#who').textContent.includes('maya’s clipboard')&&$('[data-id=spirited]')?.isConnected,'maya board');
+ ok(getComputedStyle($('#stickybtn')).display=='none'&&getComputedStyle($('#editbtn')).display=='none','own-only buttons hidden');
+ ok(getComputedStyle($('[data-sid=f1]')).display!='none'&&getComputedStyle($('[data-sid=n1]')).display=='none','stickies scoped to board');
+ ok($('[data-sid=f1] .av').getAttribute('style').includes('cafe'),'friend sticky avatar (maya pfp)');
+ $('[data-id=sos] [data-act=talk]').click();await W(350);$('#dr textarea').value='good pick';submit();await W(60);
+ ok($('[data-id=sos] .cpin.me'),'my comment on maya item becomes Y pin');
+ document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(300);
+ $('[data-show=mine]').click();await W(30);
+ ok(getComputedStyle($('[data-id=sos] .cpin.me')).display!='none'&&$$('[data-id=sos] .cpin:not(.me)').every(p=>getComputedStyle(p).display=='none'),'mine on friend board');
+ $('[data-show=all]').click();
+ $('#homebtn').click();await W(120);
+ ok($('#who').textContent.includes('today’s clipboard')&&$$('.dayh:not([hidden])').length>=3,'home days '+$$('.dayh:not([hidden])').map(x=>x.firstChild.textContent).join('/'));
+ ok($$('.ownr').length==$$('.w').filter(w=>w.isConnected).length,'owner chips '+$$('.ownr').length);
+ ok($$('.day')[0].querySelector('.dayh').hidden&&!$$('.dayh').some(d=>!d.hidden&&d.textContent.startsWith('Today')),'no Today heading');
+ $('#fbtn').click();await W(30);ok($('#fpop.on')&&$('#fpop [data-filter=substack]'),'filter dropdown');
+ $('#fpop [data-filter=spotify]').click();await W(60);
+ ok($$('.w').filter(w=>w.isConnected).every(w=>w.classList.contains('k-spotify'))&&$('#fbtn').textContent.includes('Spotify'),'spotify filter '+$$('.w').filter(w=>w.isConnected).length);
+ $('#fbtn').click();await W(30);$('#fpop [data-filter=film]').click();await W(60);ok($$('.w').filter(w=>w.isConnected).every(w=>w.classList.contains('k-film')),'film filter');
+ $('#fbtn').click();await W(30);$('#fpop [data-filter=all]').click();await W(60);
+ const bad2=[];
+ $$('.cpin').forEach(p=>{const pr=p.getBoundingClientRect();const w=p.closest('.w');w.querySelectorAll('.body h3,.body p,.body .dir,.hlr,.soc,.ownr').forEach(t=>{const tr=t.getBoundingClientRect();if(tr.width&&!(pr.right<tr.left||pr.left>tr.right||pr.bottom<tr.top||pr.top>tr.bottom))bad2.push(w.dataset.id+':'+(t.className||t.tagName))})});
+ ok(!bad2.length,'home pins clear '+bad2.join(','));
+ const sb2=[];$$('.sticky').filter(s=>getComputedStyle(s).display!='none'&&s.dataset.sid.length==2&&s.dataset.sid!='n1').forEach(s=>{const r=s.getBoundingClientRect();$$('.w .body h3,.soc,.ownr').forEach(t=>{const tr=t.getBoundingClientRect();if(tr.width&&!(r.right<tr.left||r.left>tr.right||r.bottom<tr.top||r.top>tr.bottom))sb2.push(s.dataset.sid+'>'+t.closest('.w').dataset.id+':'+(t.className||t.tagName))})});
+ ok(!sb2.length,'home stickies clear '+sb2.join(','));
+ $('.ownr[data-go=priya]').click();await W(80);ok($('#who').textContent.includes('priya'),'owner chip navigates');
+ const dt3=new DataTransfer();dt3.setData('text/plain','note from priya page');document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt3,bubbles:true}));await W(60);
+ ok(st().items[0].by=='you'&&$('#toast.on'),'paste on friend board goes to yours');
+ location.hash='#/you';await W(80);ok($('#who').textContent.includes('your'),'hash route');
+
+ // ---- content fullness ----
+ const all=st().items;
+ const per={};all.forEach(i=>{per[i.by]=(per[i.by]||0)+1});
+ ok(['blonde','star','starry','doorknobs','wanderer','pastlives','damn','tinydesk','wave','mood','nihilism','lilies','rainbows','perfectdays','almond','fuji'].every(id=>all.find(i=>i.id==id)?.by=='you'),'your 16 restored');
+ ok(['maya','theo','jules','ana','sam','priya','leo'].every(p=>per[p]>=9),'friends full '+JSON.stringify(per));
+ const keys=all.map(i=>i.eid||i.img||i.url).filter(Boolean),dup=keys.filter((k,i)=>keys.indexOf(k)!=i);
+ ok(!dup.length,'no duplicate media '+dup.join(','));
+ for(const p of ['maya','theo','jules','ana','sam','priya','leo']){
+   location.hash='#/'+p;await W(120);
+   const bad3=[];
+   $$('.cpin').forEach(q=>{const pr=q.getBoundingClientRect();const w=q.closest('.w');w.querySelectorAll('.body h3,.body p,.body .dir,.hlr,.soc').forEach(t=>{const tr=t.getBoundingClientRect();if(tr.width&&!(pr.right<tr.left||pr.left>tr.right||pr.bottom<tr.top||pr.top>tr.bottom))bad3.push(w.dataset.id+':'+(t.className||t.tagName))})});
+   $$('.sticky').filter(s=>getComputedStyle(s).display!='none').forEach(s=>{const r=s.getBoundingClientRect();$$('.w .body h3,.soc').forEach(t=>{const tr=t.getBoundingClientRect();if(tr.width&&!(r.right<tr.left||r.left>tr.right||r.bottom<tr.top||r.top>tr.bottom))bad3.push(s.dataset.sid+'>'+t.closest('.w').dataset.id+':'+(t.className||t.tagName))})});
+   ok(!bad3.length,p+' board clear '+bad3.join(','));
+ }
+
+ // ---- inline comment composer ----
+ location.hash='#/theo';await W(120);
+ ok($('[data-id=parasite] .soc .add')&&!$('[data-id=nothing]'),'comment button on friend item');
+ location.hash='#/you';await W(120);ok(!$('[data-id=blonde] .soc .add'),'no comment button on own item');
+ location.hash='#/theo';await W(120);
+ $('[data-id=parasite] [data-act=compose]').click();await W(60);
+ ok($('[data-id=parasite] [data-cmp] textarea')&&document.activeElement==$('[data-id=parasite] [data-cmp] textarea'),'composer opens focused');
+ const w=$('[data-id=parasite]'),wr=w.getBoundingClientRect();
+ $('[data-id=parasite] [data-cmp] textarea').value='the basement reveal';
+ w.querySelector('.body').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:wr.left+wr.width*.3,clientY:wr.top+wr.height*.35}));await W(60);
+ const tp=$('[data-id=parasite] .cpin.tmp');ok(tp&&Math.abs(parseFloat(tp.style.left)-30)<2&&$('[data-id=parasite] [data-cmp] textarea').value=='the basement reveal','click moves pin, keeps text');
+ $('[data-id=parasite] [data-cmp]').requestSubmit();await W(60);
+ const pc=st().items.find(i=>i.id=='parasite').c.find(c=>c.text=='the basement reveal');
+ ok(pc&&pc.by=='you'&&Math.abs(pc.x-.3)<.02,'comment saved at spot');
+ ok($('[data-id=parasite] .cpin.me')&&$('[data-id=parasite] .bub')?.textContent.includes('basement'),'pin + bubble shown');
+ document.body.click();await W(30);
+ $('[data-id=humble] [data-act=compose]').click();await W(60);
+ $('[data-id=humble] [data-cmp] textarea').value='this shot';$('[data-id=humble] [data-cmp] [name=t]').value='1:05';$('[data-id=humble] [data-cmp]').requestSubmit();await W(60);
+ ok(st().items.find(i=>i.id=='humble').c.some(c=>c.t==65&&c.by=='you'),'timed comment via composer');
+ $('[data-id=humble] [data-act=compose]').click();await W(60);
+ document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(40);
+ ok(!$('[data-cmp]'),'esc cancels composer');
+ $('#who').click();await W(40);
+ const av=$('#people .av').getBoundingClientRect();ok(Math.abs(av.width-av.height)<1,'switcher avatars round '+av.width+'x'+av.height);
+ document.body.click();
+ ok($('.hr #fbtn'),'filter in header');
+
+ // ---- pfps / lift / themes ----
+ location.hash='#/you';await W(120);
+ ok($('#who .av.pfp'),'pfp on by default');
+ $('#themebtn').click();await W(40);$('[data-pfp="0"]').click();await W(60);
+ ok(!$('#who .av.pfp')&&$('#who .av').textContent=='Y'&&!$('.cpin.pfp'),'pfp toggle off');
+ $('[data-pfp="1"]').click();await W(60);ok($('.cpin.pfp')&&$('.sticky .av.pfp'),'pfp toggle on');
+ document.body.click();
+ const bgYou=getComputedStyle(document.documentElement).getPropertyValue('--bgimg');
+ location.hash='#/leo';await W(120);const bgLeo=getComputedStyle(document.documentElement).getPropertyValue('--bgimg');
+ location.hash='#/home';await W(120);const bgHome=getComputedStyle(document.documentElement).getPropertyValue('--bgimg');
+ ok(bgYou!=bgLeo&&bgLeo!=bgHome&&bgYou!=bgHome,'distinct themes per board');
+ location.hash='#/leo';await W(120);ok(getComputedStyle($('.clipg')).display=='none','no theme editing on friend board');
+ location.hash='#/you';await W(120);
+ const tile=$('[data-id=star]');tile.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));await W(30);
+ ok($('[data-sid=n2]').classList.contains('lift'),'sticky lifts with tile hover');
+ $('[data-sid=n2]').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));await W(30);
+ ok(tile.classList.contains('hov')||tile.matches(':hover'),'hovering sticky keeps tile lifted');
+ document.body.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));await W(30);
+ ok(!$('[data-sid=n2]').classList.contains('lift'),'lift clears');
+}catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
+ log('DONE');
+})();

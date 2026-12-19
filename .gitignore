@@ -1,1 +1,4 @@
 .vercel
+.DS_Store
+tests/.page.html
+tests/harness-wrap.js
