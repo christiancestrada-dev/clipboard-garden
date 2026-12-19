@@ -102,6 +102,7 @@ document.addEventListener('keydown',e=>{
   if(e.key=='Escape'&&!dlg.open&&!e.target.closest?.('.sticky')){if(openBub){openBub=null;render()}else if(openId)closeDrawer();closePops()}
 });
 document.addEventListener('change',e=>{
+  if(e.target.dataset.act=='fx'){const it=itemOf(e.target);if(it){if(e.target.value)it.fx=e.target.value;else delete it.fx;render()}}
   if(e.target.dataset.act=='style'){const it=itemOf(e.target);if(it){it.style=e.target.value;playing.delete(it.id);render()}}
 });
 document.addEventListener('submit',async e=>{

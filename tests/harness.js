@@ -241,6 +241,20 @@ const submit=()=>$('#dr form').requestSubmit();
  selectSticky('n2');await W(40);const f0=parseFloat(getComputedStyle($('[data-sid=n2] .txt')).fontSize);
  $('[data-sid=n2] [data-sact=fs][data-v="1"]').click();await W(40);
  ok(parseFloat(getComputedStyle($('[data-sid=n2] .txt')).fontSize)>f0,'sticky text gets bigger');
+ // finishes
+ try{
+  location.hash='#/you';await W(120);
+  ok($('[data-id=wanderer]').classList.contains('fx-polaroid'),'seeded finish applied');
+  $('#editbtn').click();await W(40);
+  const fs=$('[data-id=star] select[data-act=fx]');ok(fs&&fs.options.length==FINISHES.length,'finish picker in arrange mode');
+  fs.value='stamp';fs.dispatchEvent(new Event('change',{bubbles:true}));await W(40);
+  ok($('[data-id=star]').classList.contains('fx-stamp'),'finish picker sets class');
+  ok(S.items.find(i=>i.id=='star').fx=='stamp','finish saved on item');
+  const f2=$('[data-id=star] select[data-act=fx]');f2.value='';f2.dispatchEvent(new Event('change',{bubbles:true}));await W(40);
+  ok(!$('[data-id=star]').className.includes('fx-')&&!('fx' in S.items.find(i=>i.id=='star')),'plain clears finish');
+  $('#editbtn').click();await W(30);
+  location.hash='#/leo';await W(120);ok(!$('[data-id=dsotm] select[data-act=fx]'),'no finish picker on friends');
+ }catch(e){log('THROW fx',e.message)}
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
  log('DONE');
 })();

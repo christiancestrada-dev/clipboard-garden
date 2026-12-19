@@ -96,3 +96,9 @@ Signed in, everything comes from Firebase (project `clipboard-2a092`) and syncs 
 - Joining needs an invite code. Members make one from the people menu (**invite a friend**),
   which copies a link like `https://garden-board-phi.vercel.app/?invite=abc123`.
   The owner's master code is only stored in the rules as a SHA-256 hash.
+
+## Finishes
+
+In arrange mode each piece has a **finish** menu (Polaroid, stamp, torn, taped, pinned, sticker,
+arch, cutout, riso, grain, vintage, mono). It is stored as `fx` on the item; the styles live in
+`css/finish.css`, and the list in `FINISHES` in `js/config.js`.
