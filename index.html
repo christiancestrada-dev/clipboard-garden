@@ -16,20 +16,30 @@
 <link rel="stylesheet" href="css/boards.css">
 <link rel="stylesheet" href="css/auth.css">
 <link rel="stylesheet" href="css/finish.css">
+<link rel="stylesheet" href="css/side.css">
 </head>
 <body>
 <div id="bg"></div>
+<nav id="side" aria-label="Main">
+  <button class="brand" id="markbtn" type="button"><i class="bm">c</i><span class="sl">clipboard</span></button>
+  <button class="nv" id="homebtn" type="button" title="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span class="sl">Today</span></button>
+  <button class="nv" id="mebtn" type="button" title="Your clipboard"><i class="me"></i><span class="sl">Your clipboard</span></button>
+  <button class="nv" id="addbtn" type="button" title="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg><span class="sl">Add</span></button>
+  <div class="sgrp clipg">
+    <button class="nv stb" id="stickybtn" type="button" title="Sticky note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/></svg><span class="sl">Sticky note</span></button>
+    <button class="nv" id="stkrbtn" type="button" title="Stickers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8"/><path d="M20 12h-4a4 4 0 0 1-4-4V4"/><path d="M9 14.5c.8.9 1.8 1.4 3 1.4"/><circle cx="9" cy="10" r=".6" fill="currentColor"/></svg><span class="sl">Stickers</span></button>
+    <button class="nv" id="editbtn" type="button" title="Arrange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="4" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/></svg><span class="sl">Arrange</span></button>
+    <button class="nv" id="themebtn" type="button" title="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.3-1.7-.4-1.1.4-2.3 1.6-2.3H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="11" cy="7.2" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/></svg><span class="sl">Theme</span></button>
+  </div>
+  <div class="sfr"><small class="sl">Friends</small><div id="friends"></div></div>
+  <div class="sbot"><button class="nv" id="authbtn" type="button" title="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span class="sl">Sign in</span></button><button class="nv" id="morebtn" type="button" title="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sl">More</span></button></div>
+</nav>
 <header>
-  <div class="hl"><div class="hgrp"><button id="homebtn" type="button" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg></button></div><button class="mark" id="markbtn" type="button">clipboard</button><button id="authbtn" type="button">sign in</button></div>
+  <div class="hl"></div>
   <div class="hc"><button id="who" type="button" aria-haspopup="true"></button></div>
   <div class="hr">
     <div class="lgp"><small>filter</small><div class="hgrp" id="filters"></div></div>
     <div class="lgp"><small>comments</small><div class="hgrp seg" id="showseg" role="group" aria-label="Comments"><button data-show="all" type="button">all</button><button data-show="mine" type="button">mine</button><button data-show="none" type="button">none</button></div></div>
-    <div class="lgp clipg"><small>clipboard</small><div class="hgrp">
-    <button id="stickybtn" class="stb" type="button"><i></i>sticky</button>
-    <button id="themebtn" type="button">theme</button>
-    <button id="addbtn" type="button">add</button>
-    <button id="editbtn" type="button">arrange</button></div></div>
   </div>
 </header>
 <main id="board"><div id="prof"></div><div id="view"></div><div id="stk"></div></main>
@@ -37,6 +47,9 @@
 <div class="pop glass" id="theme"></div>
 <div class="pop glass" id="people"></div>
 <div class="pop glass" id="fpop"></div>
+<div class="pop glass" id="spop"></div>
+<div class="pop glass" id="more"></div>
+<div id="focus" hidden></div>
 <dialog id="dlg"></dialog>
 <div class="toast glass" id="toast"></div>
 <div id="tip"></div>
@@ -50,6 +63,9 @@
 <script src="js/add.js"></script>
 <script src="js/boards.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/side.js"></script>
+<script src="js/stickers.js"></script>
+<script src="js/focus.js"></script>
 <script src="js/events.js"></script>
 <script type="module" src="js/cloud.js"></script>
 </body>

@@ -45,10 +45,10 @@ $('#editbtn').onclick=()=>{if(V.who!='you')return;stopPv();S.edit=!S.edit;if(S.e
 const itemOf=el=>{const w=el.closest('.w');return w&&S.items.find(x=>x.id==w.dataset.id)};
 
 document.addEventListener('pointerdown',e=>{
-  if(selSticky&&!e.target.closest('.sticky')&&!e.target.closest('#stickybtn')){endEdit();selSticky=null;renderStickies()}
+  if(selSticky&&!e.target.closest('.sticky')&&!e.target.closest('#stickybtn,#spop')){endEdit();selSticky=null;renderStickies()}
 });
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.pop,#themebtn,#who,#fbtn,[data-act=save]'))closePops();
+  if(!e.target.closest('.pop,#themebtn,#who,#fbtn,#morebtn,#stkrbtn,[data-act=save]'))closePops();
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();e.stopPropagation();go(g.dataset.go);return}
   if(compose){
     const w=e.target.closest('.w');
@@ -68,6 +68,7 @@ document.addEventListener('click',e=>{
     case 'talk':e.preventDefault();e.stopPropagation();openBub=null;if(it)openId==it.id&&tab=='comments'?closeDrawer():openDrawer(it.id,'comments');break;
     case 'moment':e.preventDefault();e.stopPropagation();if(it)openDrawer(it.id,'moments');break;
     case 'like':e.preventDefault();e.stopPropagation();if(it)toggleLike(it);break;
+    case 'zoom':e.preventDefault();e.stopPropagation();if(it)openFocus(it.id);break;
     case 'seek':{e.preventDefault();e.stopPropagation();if(!it)break;const t=+a.dataset.t;
       if(it.kind=='youtube'||it.kind=='vimeo'){stopPv();it.start=t;playing.add(it.id);if(it.style=='photo')it.style='embed';render();els.get(it.id)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
       else if(!a.closest('#dr'))openDrawer(it.id,'moments');break}
@@ -118,9 +119,10 @@ document.addEventListener('submit',async e=>{
   }
   if(e.target.id=='boardf')return submitBoard(e.target);
   if(e.target.id=='addf'){
-    const v=$('#addurl').value,files=[...$('#addfile').files];dlg.close();
-    v.split(/\n+/).map(s=>s.trim()).filter(Boolean).reverse().forEach(s=>addText(s));
-    if(files.length)addFiles(files);
+    const lines=addLines(),files=addSel.slice();addBoard=$('#addto')?.value||null;dlg.close();
+    lines.reverse().forEach(s=>addText(s));
+    if(files.length)await addFiles(files);
+    addBoard=undefined;
   }
   if(e.target.id=='editf'){
     const it=S.items.find(x=>x.id==e.target.dataset.id);if(!it)return dlg.close();
@@ -137,7 +139,7 @@ document.addEventListener('submit',async e=>{
 
 const typing=t=>t.closest?.('input,textarea,select,[contenteditable="true"]');
 document.addEventListener('paste',e=>{
-  if(typing(e.target)||dlg.open)return;
+  if(typing(e.target)||dlg.open)return;addBoard=undefined;
   const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));
   if(files.length){e.preventDefault();return addFiles(files)}
   const s=e.clipboardData?.getData('text');

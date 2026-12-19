@@ -68,7 +68,7 @@ function insert(it,at=0){
   if(V.who!='you'&&V.who!='home')toast('Added to your clipboard');
   if(S.filter!='all'&&S.filter!=it.kind)S.filter='all';
   S.items.splice(Math.max(0,Math.min(at,S.items.length)),0,it);
-  {const b=V.board&&boardById(V.board);if(b&&b.by=='you')b.items.unshift(it.id)}
+  {const id=addBoard!==undefined?addBoard:V.board,b=id&&boardById(id);if(b&&b.by=='you'&&!b.items.includes(it.id))b.items.unshift(it.id)}
   render();
   const el=els.get(it.id);
   if(el){el.classList.add('flash');el.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>el.classList.remove('flash'),1300)}
@@ -106,12 +106,52 @@ async function addFiles(files,at=0){
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg');
+let addSel=[],addBoard;
 function openAdd(){
-  dlg.innerHTML=`<form id="addf"><label for="addurl">Link or text</label><textarea id="addurl" rows="3"></textarea>
-  <label for="addfile">Photo</label><input id="addfile" type="file" accept="image/*" multiple>
-  <div class="row"><button type="button" data-act="close">Cancel</button><button type="submit">Add</button></div></form>`;
+  if(dlg.open)dlg.close();
+  addSel=[];
+  const boards=S.boards.filter(b=>b.by=='you');
+  const cur=V.board&&boardById(V.board)?.by=='you'?V.board:'';
+  dlg.className='addd';
+  dlg.innerHTML=`<form id="addf" class="addp">
+    <div class="ahd"><h2>Add to your clipboard</h2><button type="button" data-act="close" aria-label="Close">${ico(I.x)}</button></div>
+    <div class="abody">
+      <div class="drop" id="adrop">
+        <textarea id="addurl" rows="3" placeholder="Paste links or write a note" aria-label="Links or text"></textarea>
+        <div class="dfoot"><span id="ahint">One per line</span><label>${ico('<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20 16l-5-5-8 8.5"/>')}Photos<input id="addfile" type="file" accept="image/*" multiple></label></div>
+      </div>
+      <div class="apv" id="apv"></div>
+    </div>
+    <div class="afoot">${boards.length?`<select id="addto" aria-label="Add to"><option value="">Clipboard only</option>${boards.map(b=>`<option value="${esc(b.id)}"${b.id==cur?' selected':''}>Also on “${esc(b.name)}”</option>`).join('')}</select>`:''}<span class="afsp"></span><button type="button" data-act="close">Cancel</button><button type="submit" id="addgo" disabled>Add</button></div>
+  </form>`;
   dlg.showModal();$('#addurl').focus();
+  const ta=$('#addurl'),drop=$('#adrop');
+  ta.addEventListener('input',addPreview);
+  $('#addfile').addEventListener('change',e=>{addSel.push(...[...e.target.files].filter(f=>f.type.startsWith('image/')));e.target.value='';addPreview()});
+  drop.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();drop.classList.add('over')});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();drop.classList.remove('over');
+    const f=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));
+    if(f.length){addSel.push(...f);return addPreview()}
+    const s=e.dataTransfer.getData('text/uri-list').split('\n').find(l=>l&&!l.startsWith('#'))||e.dataTransfer.getData('text');
+    if(s){ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+s.trim();addPreview()}});
+  ta.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(f.length){e.preventDefault();addSel.push(...f);addPreview()}});
+  ta.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#addf').requestSubmit()}});
 }
+function addLines(){return $('#addurl').value.split(/\n+/).map(s=>s.trim()).filter(Boolean)}
+function addPreview(){
+  const pv=$('#apv');if(!pv)return;
+  const rows=addLines().map(s=>{
+    const p=parse(s.split(/\s+/)[0]);
+    if(!p)return `<div class="apr"><i style="background:#c9b458">Aa</i><span>${esc(s)}</span><small>${s.length>90?'Quote':'Note'}</small></div>`;
+    const lab=FLABEL[p.kind]||KINDS[p.kind]?.label||'Link',tail=p.stype?` · ${p.stype}`:'';
+    return `<div class="apr"><i style="background:${FCOL[p.kind]||'#777'}">${esc(lab[0])}</i><span>${esc(p.url.replace(/^https?:\/\/(www\.)?/,''))}</span><small>${esc(lab+tail)}</small></div>`;
+  }).concat(addSel.map((f,i)=>`<div class="apr"><i style="background-image:url('${URL.createObjectURL(f)}')"></i><span>${esc(f.name)}</span><small>Photo <button type="button" data-rmf="${i}" aria-label="Remove" style="border:0;background:none;cursor:pointer;color:inherit">✕</button></small></div>`));
+  pv.innerHTML=rows.join('');
+  const n=rows.length;$('#addgo').disabled=!n;$('#addgo').textContent=n>1?`Add ${n}`:'Add';
+}
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-rmf]');if(b){addSel.splice(+b.dataset.rmf,1);addPreview()}});
+dlg.addEventListener('close',()=>{dlg.className=''});
 function openEdit(it){
   const K=KINDS[it.kind],note=it.kind=='note',photo=it.kind=='image';
   const f=(id,label,v,area)=>`<label for="e-${id}">${label}</label>${area?`<textarea id="e-${id}" rows="3">${esc(v)}</textarea>`:`<input id="e-${id}" value="${esc(v)}">`}`;

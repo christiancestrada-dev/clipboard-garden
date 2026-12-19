@@ -2,8 +2,14 @@
 
 /* ---------- theme ---------- */
 const theme=$('#theme');
-function place(pop,btn){const r=btn.getBoundingClientRect();pop.style.top=r.bottom+8+'px';pop.style.right=Math.max(12,innerWidth-r.right)+'px'}
-function closePops(){theme.classList.remove('on');$('#bpop')?.classList.remove('on');$('#fpop')?.classList.remove('on');$('#themebtn').classList.remove('on');$('#people')?.classList.remove('on');$('#who')?.classList.remove('on')}
+// Popovers open under header buttons, beside the sidebar, or above the phone tab bar.
+function place(pop,btn){
+  const r=btn.getBoundingClientRect();pop.style.right=pop.style.bottom=pop.style.left=pop.style.top='';
+  if(!btn.closest('#side')){pop.style.top=r.bottom+8+'px';pop.style.right=Math.max(12,innerWidth-r.right)+'px';return}
+  if(innerWidth<=700){pop.style.bottom='74px';pop.style.left=Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,r.left+r.width/2-pop.offsetWidth/2))+'px';return}
+  pop.style.left=r.right+12+'px';pop.style.top=Math.max(12,Math.min(r.top-8,innerHeight-pop.offsetHeight-12))+'px';
+}
+function closePops(){theme.classList.remove('on');$('#spop')?.classList.remove('on');$('#more')?.classList.remove('on');$('#stkrbtn')?.classList.remove('on');$('#morebtn')?.classList.remove('on');$('#bpop')?.classList.remove('on');$('#fpop')?.classList.remove('on');$('#themebtn').classList.remove('on');$('#people')?.classList.remove('on');$('#who')?.classList.remove('on')}
 function drawWheel(c){
   const x=c.getContext('2d'),r=c.width/2;
   const g=x.createConicGradient(-Math.PI/2,r,r);
@@ -27,7 +33,7 @@ function renderTheme(){
 }
 $('#themebtn').onclick=e=>{
   const on=!theme.classList.contains('on');closePops();if(!on)return;
-  renderTheme();place(theme,e.currentTarget);theme.classList.add('on');e.currentTarget.classList.add('on');
+  renderTheme();theme.classList.add('on');place(theme,e.currentTarget);e.currentTarget.classList.add('on');
 };
 theme.addEventListener('click',e=>{
   const pf=e.target.closest('[data-pfp]');

@@ -1,0 +1,132 @@
+/* Left sidebar (icon rail; labels on wide screens; bottom bar on phones),
+   sticker picker, focus view and the add panel. */
+
+:root{--side:76px}
+@media(min-width:1500px){:root{--side:228px}}
+body{padding-left:var(--side)}
+
+#side{position:fixed;left:0;top:0;bottom:0;z-index:30;width:var(--side);display:flex;flex-direction:column;gap:2px;padding:18px 12px 14px;
+  background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border-right:1px solid var(--glass-line);color:var(--ink)}
+#side button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#side .sl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 22px!important;font:700 19px/1 var(--ui)!important;letter-spacing:-.03em}
+.brand .bm{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--ink);color:var(--inkop);font:italic 600 22px/1 var(--serif);transform:rotate(-4deg)}
+.nv{display:flex;align-items:center;gap:14px;width:100%;height:46px;padding:0 11px!important;border-radius:12px;font-size:15px!important;font-weight:500!important;text-align:left;transition:background .15s}
+.nv:hover{background:rgba(127,127,127,.16)}
+.nv.on{font-weight:700!important}
+.nv>svg{flex:none;width:24px;height:24px;transition:transform .15s}
+.nv:hover>svg{transform:scale(1.06)}
+.nv.on>svg{stroke-width:2.5}
+.nv .me,.nv .av{flex:none;width:26px;height:26px;border-radius:50%;font-size:11px}
+.nv.on .av{box-shadow:0 0 0 2px var(--ink)}
+.sgrp{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+#editbtn.on{background:var(--ink);color:var(--inkop)}
+.sfr{margin-top:18px;padding-top:14px;border-top:1px solid var(--glass-line);overflow:auto;flex:1;min-height:0;scrollbar-width:none}
+.sfr>small{display:block;font:600 11.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:0 0 6px 11px}
+#friends .nv{height:40px;font-size:14px!important}
+#friends .nv small{margin-left:auto;opacity:.55;font-size:12px}
+#friends .dot{width:7px;height:7px;border-radius:50%;background:#4bd36b;margin-left:auto;flex:none}
+.sbot{display:flex;flex-direction:column;gap:2px;padding-top:8px}
+
+/* narrow rail: icons only */
+@media(max-width:1499px) and (min-width:701px){
+  #side{padding:18px 11px 14px;align-items:center}
+  #side .sl,#friends small,#friends .dot{display:none}
+  .brand{padding:6px 0 22px!important}
+  .nv{width:48px;justify-content:center;padding:0!important}
+  .sfr{width:100%;display:flex;flex-direction:column;align-items:center}
+}
+
+/* phone: bottom tab bar */
+@media(max-width:700px){
+  :root{--side:0px}
+  body{padding-bottom:70px}
+  #side{top:auto;right:0;width:auto;height:62px;flex-direction:row;justify-content:space-around;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--glass-line)}
+  #side .sl,.brand,.sfr,#themebtn,#stickybtn,#editbtn{display:none!important}
+  .sgrp,.sbot{flex-direction:row;margin:0;padding:0}
+  .nv{width:48px;height:48px;justify-content:center;padding:0!important}
+  #authbtn{display:none!important}
+  #toast{bottom:84px!important}
+}
+
+/* more menu, sticker picker: popovers that open beside the rail */
+#more{width:220px;padding:6px}
+#more button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 12px;border-radius:9px;text-align:left;font-weight:500}
+#more button:hover{background:rgba(0,0,0,.06)}
+#more hr{border:0;border-top:1px solid rgba(0,0,0,.1);margin:5px 4px}
+
+#spop{width:336px;max-height:min(560px,80vh);overflow:auto;padding:14px 14px 10px}
+#spop h3{margin:2px 2px 8px;font:600 12px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:space-between}
+#spop h3 button{border:0;background:none;color:#1b1a19;font:600 12.5px var(--ui);text-transform:none;letter-spacing:0;padding:2px 4px;cursor:pointer}
+.sgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:14px}
+.sgrid.big{grid-template-columns:repeat(4,1fr)}
+.sgrid button{aspect-ratio:1;border:0;background:none;border-radius:10px;padding:5px;display:grid;place-items:center;cursor:pointer;font-size:26px;line-height:1;position:relative;transition:transform .12s,background .12s}
+.sgrid button:hover{background:rgba(0,0,0,.06);transform:scale(1.12) rotate(-4deg)}
+.sgrid img,.sgrid svg{width:100%;height:100%;object-fit:contain}
+.sgrid .rm{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:#1b1a19;color:#fff;font-size:11px;display:none;place-items:center}
+.sgrid button:hover .rm{display:grid}
+.sgrid .up{border:1.5px dashed rgba(0,0,0,.22);font-size:22px;color:rgba(0,0,0,.45)}
+.sempty{margin:-6px 2px 14px;font-size:13px;color:rgba(0,0,0,.5)}
+
+/* stickers on the board */
+.sticky.stkr{--w:110px;background:none;box-shadow:none!important;padding:0;min-height:0!important;width:var(--w)}
+.sticky.stkr::after,.sticky.stkr .tape,.sticky.stkr .txt{display:none}
+.sticky.stkr .art{width:100%;aspect-ratio:1;display:grid;place-items:center;transform:scaleX(var(--flip,1));
+  filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 8px 10px rgba(0,0,0,.3));transition:filter .2s}
+.sticky.stkr.lift .art,.sticky.stkr.drag .art{filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 16px 16px rgba(0,0,0,.35))}
+.sticky.stkr .art img,.sticky.stkr .art svg{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.sticky.stkr .art .em{font-size:calc(var(--w) * .78);line-height:1}
+.sticky.stkr>.av{width:20px;height:20px;left:-4px;bottom:-4px;font-size:9px;opacity:0;transition:opacity .15s}
+.sticky.stkr:hover>.av,.sticky.stkr.sel>.av{opacity:1}
+.sticky.stkr.sel{outline:2px dashed rgba(0,0,0,.3);outline-offset:6px;border-radius:12px}
+.sticky.stkr .rsz{right:-6px;bottom:-6px}
+.sticky.stkr .rsz::after{border-color:rgba(0,0,0,.55)}
+
+/* enlarge: XL size and the focus view */
+.s-xl{grid-column:1/-1;grid-row:span 3}
+#focus{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,10,14,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:fin .18s ease-out}
+#focus[hidden]{display:none}
+@keyframes fin{from{opacity:0}}
+#focus .fw{position:relative;width:var(--fw);height:var(--fh);transform:none!important;animation:fpop .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes fpop{from{transform:scale(.94)!important;opacity:.4}}
+#focus .fw:hover{transform:none}
+#focus .fbar{position:fixed;top:16px;right:18px;display:flex;gap:8px;z-index:2}
+#focus .fbar button,#focus .fnav{border:0;height:42px;min-width:42px;padding:0 14px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(255,255,255,.14);color:#fff;font:600 14px var(--ui);cursor:pointer}
+#focus .fbar button:hover,#focus .fnav:hover{background:rgba(255,255,255,.26)}
+#focus .fbar button.on svg{fill:#ff4d6a;stroke:#ff4d6a}
+#focus svg{width:19px;height:19px}
+#focus .fnav{position:fixed;top:50%;margin-top:-21px;padding:0}
+#focus .fprev{left:18px}#focus .fnext{right:18px}
+#focus .fcap{position:fixed;left:0;right:0;bottom:18px;text-align:center;color:rgba(255,255,255,.75);font-size:13.5px}
+#focus .fcap b{color:#fff}
+
+/* add panel */
+dialog.addd{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
+.addp{display:flex;flex-direction:column}
+.addp .ahd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 4px}
+.addp .ahd h2{margin:0;font:600 23px/1.1 var(--serif);letter-spacing:-.01em}
+.addp .ahd button{border:0;background:none;padding:6px;color:#777;display:grid;cursor:pointer}
+.addp .ahd svg{width:19px;height:19px}
+.addp .abody{padding:12px 20px 0}
+.addp .drop{position:relative;border:1.5px dashed rgba(0,0,0,.18);border-radius:16px;background:rgba(0,0,0,.025);transition:border-color .15s,background .15s}
+.addp .drop.over{border-color:#1b1a19;background:rgba(0,0,0,.05)}
+.addp textarea{display:block;width:100%;min-height:96px;border:0!important;background:none!important;resize:vertical;padding:16px 16px 6px;font-size:16px;outline:0}
+.addp .dfoot{display:flex;align-items:center;gap:8px;padding:6px 10px 10px 14px;font-size:13px;color:rgba(0,0,0,.5)}
+.addp .dfoot label{margin:0 0 0 auto;display:inline-flex;align-items:center;gap:6px;color:#1b1a19;font-weight:600;font-size:13.5px;padding:7px 12px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
+.addp .dfoot label svg{width:16px;height:16px}
+.addp .dfoot input{display:none}
+.addp .apv{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:200px;overflow:auto}
+.addp .apv:empty{display:none}
+.addp .apr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.035);font-size:14px}
+.addp .apr i{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 11px var(--ui);font-style:normal;background-size:cover;background-position:center}
+.addp .apr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addp .apr small{color:rgba(0,0,0,.5);flex:none}
+.addp .srcs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 2px}
+.addp .srcs span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:99px;background:rgba(0,0,0,.045);font-size:12.5px;font-weight:600;color:rgba(0,0,0,.7)}
+.addp .srcs i{width:8px;height:8px;border-radius:50%}
+.addp .afoot{display:flex;align-items:center;gap:10px;padding:16px 20px 18px;margin-top:10px;border-top:1px solid rgba(0,0,0,.07)}
+.addp .afoot select{width:auto!important;max-width:220px;padding:8px 10px!important;font-size:14px!important}
+.addp .afoot .afsp{flex:1}
+.addp .afoot button{border:0;background:none;padding:9px 16px;border-radius:99px;font-weight:600;color:rgba(0,0,0,.55);cursor:pointer}
+.addp .afoot button[type=submit]{background:#1b1a19;color:#fff}
+.addp .afoot button[type=submit]:disabled{opacity:.35;cursor:default}

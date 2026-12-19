@@ -86,7 +86,7 @@ const favCount=it=>(it.fav||0)+(it.liked?1:0);
 function zone(it){
   const k=it.kind,st=it.style,z=it.size,hl=it.hl.length&&k!='substack';
   let r=[.12,.8,.22,.62];
-  if(k=='film'&&st=='still')r=z=='s'?[.12,.62,.32,.52]:[.1,.72,.24,.42];
+  if(k=='film'&&st=='still')r=z=='s'?[.12,.62,.32,.52]:[.1,.72,.3,.46];
   else if(k=='spotify'&&st=='cover')r=z=='w'?[.08,.36,.14,.86]:z=='t'?[.12,.66,.15,.42]:z=='l'?[.12,.88,.12,.5]:[.15,.85,.2,.72];
   else if(k=='substack'&&st=='post')r=z=='s'?[.15,.85,.4,.6]:z=='w'?[.65,.92,.2,.78]:[.12,.88,.32,.62];
   else if(k=='youtube')r=st=='feed'?(z=='w'?[.08,.5,.32,.6]:[.1,.9,.16,.66]):[.1,.9,.32,.66];
@@ -122,7 +122,7 @@ function bubble(it,p,D){
 }
 function overlay(it){
   const v=voc(it),c=it.c,n=favCount(it);
-  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button>${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>comment</span></button>`:''}</div>`;
+  let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button><button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>comment</span></button>`:''}</div>`;
   const lh=it.hl[it.hl.length-1];
   if(lh&&it.kind!='substack')h+=`<div class="hlr"><span class="clamp3"><mark class="hl" data-hl="${esc(lh.id)}" style="--hl:${HL[lh.color]}">${esc(lh.q)}</mark></span></div>`;
   const P=pinsFor(it),ts=P.filter(p=>p.k=='time'),D=ts.length?Math.max(...ts.map(p=>p.c.t))*1.15+5:1;
@@ -170,9 +170,10 @@ function render(){
   bc.toggle('edit',!!S.edit);bc.toggle('show-mine',S.show=='mine');bc.toggle('show-none',S.show=='none');
   bc.toggle('v-home',V.who=='home');bc.toggle('v-you',mine);bc.toggle('v-other',!mine&&V.who!='home');
   document.querySelectorAll('[data-show]').forEach(b=>b.classList.toggle('on',b.dataset.show==S.show));
-  $('#editbtn').textContent=S.edit?'done':'arrange';
+  $('#editbtn .sl').textContent=S.edit?'Done':'Arrange';
   $('#editbtn').classList.toggle('on',!!S.edit);
   $('#homebtn').classList.toggle('on',V.who=='home');
+  renderSide();
   $('#who').innerHTML=`${V.who=='home'?'':avatar(V.who)}<span>${esc(possessive(V.who))}</span>${ico('<path d="M6 9l6 6 6-6"/>',2.2)}`;
   document.title=V.who=='home'?'Clipboard':possessive(V.who).replace(/^./,c=>c.toUpperCase());
   {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}}

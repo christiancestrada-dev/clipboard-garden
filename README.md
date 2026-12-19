@@ -102,3 +102,15 @@ Signed in, everything comes from Firebase (project `clipboard-2a092`) and syncs 
 In arrange mode each piece has a **finish** menu (Polaroid, stamp, torn, taped, pinned, sticker,
 arch, cutout, riso, grain, vintage, mono). It is stored as `fx` on the item; the styles live in
 `css/finish.css`, and the list in `FINISHES` in `js/config.js`.
+
+## Sidebar, stickers, focus
+
+- `js/side.js` + `css/side.css`: the left sidebar (labels from 1500px wide, an icon rail
+  below that, a bottom tab bar on phones), the friends list and the "more" menu.
+- `js/stickers.js`: stickers are stickies with an `art` field (`pack`, `emoji` or an uploaded
+  `img`). The drawn pack lives in `PACK`. Saved and uploaded stickers live in `S.stickerLib`,
+  which syncs to your account.
+- `js/focus.js`: the enlarge button in a piece's pill opens it full screen; arrows step through.
+  Arrange mode also has a full-width (XL) size.
+- Class names are global: `.lb`, `.sp`, `.si` and `.pv` already belong to the media cards, so
+  check `css/widgets.css` before naming a new class.

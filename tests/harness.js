@@ -9,8 +9,8 @@ const pe=(el,t,x,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x
 const submit=()=>$('#dr form').requestSubmit();
 (async()=>{try{
  await W(1500);
- ok($('header .mark').textContent=='clipboard','title');
- ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').length==5&&$$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.querySelector('.av')),'own sticky avatars '+$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length);
+ ok($('#side .brand .sl').textContent=='clipboard','title');
+ ok($$('.sticky:not(.stkr)').filter(s=>getComputedStyle(s).display!='none').length==5&&$$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.querySelector('.av')),'own sticky avatars '+$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length);
  // pins + bubble
  const pin=$('[data-id=blonde] .cpin');pin.click();await W(50);
  ok($('[data-id=blonde] .bub'),'bubble opens');
@@ -59,7 +59,7 @@ const submit=()=>$('#dr form').requestSubmit();
  ok(!$('#dr.on'),'esc closes drawer');
  // stickies
  window.scrollTo(0,1400);$('#stickybtn').click();await W(50);
- const n=$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length;ok(n==6,'new sticky '+n);
+ const n=$$('.sticky:not(.stkr)').filter(s=>getComputedStyle(s).display!='none').length;ok(n==6,'new sticky '+n);
  const ns=$$('.sticky').pop();ns.querySelector('.txt').innerText='hello';
  pe(document.body,'pointerdown',5,5);await W(50);
  ok(st().stickies.some(s=>s.text=='hello'),'sticky text saved');
@@ -114,7 +114,7 @@ const submit=()=>$('#dr form').requestSubmit();
  $('#who').click();await W(30);ok($('#people.on')&&$$('#people [data-go]').length==9&&$('#people').textContent.includes('today’s clipboard'),'switcher lists '+$$('#people [data-go]').length);
  $('#people [data-go=maya]').click();await W(80);
  ok($('#who').textContent.includes('maya’s clipboard')&&$('[data-id=spirited]')?.isConnected,'maya board');
- ok(getComputedStyle($('#stickybtn')).display=='none'&&getComputedStyle($('#editbtn')).display=='none','own-only buttons hidden');
+ ok($('#stickybtn').offsetParent===null&&$('#editbtn').offsetParent===null,'own-only buttons hidden');
  ok(getComputedStyle($('[data-sid=f1]')).display!='none'&&getComputedStyle($('[data-sid=n1]')).display=='none','stickies scoped to board');
  ok($('[data-sid=f1] .av').getAttribute('style').includes('cafe'),'friend sticky avatar (maya pfp)');
  $('[data-id=sos] [data-act=talk]').click();await W(350);$('#dr textarea').value='good pick';submit();await W(60);
@@ -255,6 +255,40 @@ const submit=()=>$('#dr form').requestSubmit();
   $('#editbtn').click();await W(30);
   location.hash='#/leo';await W(120);ok(!$('[data-id=dsotm] select[data-act=fx]'),'no finish picker on friends');
  }catch(e){log('THROW fx',e.message)}
+ // sidebar, stickers, add panel, focus, XL
+ try{
+  location.hash='#/home';await W(120);
+  $('#mebtn').click();await W(120);ok(V.who=='you'&&$('#mebtn').classList.contains('on'),'sidebar: your clipboard');
+  $('#friends [data-go=maya]').click();await W(120);ok(V.who=='maya'&&$('#friends [data-go=maya]').classList.contains('on'),'sidebar: friend');
+  ok($('#stkrbtn').offsetParent===null,'stickers hidden on friend board');
+  $('#homebtn').click();await W(120);ok(V.who=='home','sidebar: today');
+  location.hash='#/you';await W(120);
+  ok($('[data-sid=k1] .art svg'),'seed sticker renders');
+  const n0=S.stickies.length;
+  $('#stkrbtn').click();await W(40);ok($('#spop.on')&&$$('#spop [data-sk=pack]').length>=16,'sticker picker opens');
+  $('#spop [data-sk=pack][data-v=heart]').click();await W(60);
+  const sk=S.stickies[S.stickies.length-1];
+  ok(S.stickies.length==n0+1&&sk.art?.v=='heart'&&sk.anchor,'sticker placed on a piece');
+  ok($('[data-sid="'+sk.id+'"].stkr.sel .stools [data-sact=keep]'),'sticker toolbar');
+  const w0=sk.w;$('[data-sid="'+sk.id+'"] [data-sact=grow]').click();await W(30);ok(sk.w>w0,'sticker grows');
+  $('[data-sid="'+sk.id+'"] [data-sact=keep]').click();await W(30);ok((S.stickerLib||[]).some(a=>a.v=='heart'),'sticker saved to library');
+  $('#stkrbtn').click();await W(40);ok($('#spop [data-sk=lib]'),'library shows saved sticker');document.body.click();await W(30);
+  $('#addbtn').click();await W(60);ok(dlg.open&&dlg.classList.contains('addd'),'add panel opens');
+  ok($('#addgo').disabled,'add disabled when empty');
+  $('#addurl').value='https://open.spotify.com/album/3mH6qwIy9crq0I9YQbOuDf\nsome thought';$('#addurl').dispatchEvent(new Event('input'));await W(30);
+  ok($$('#apv .apr').length==2&&$('#apv').textContent.includes('Spotify')&&$('#apv').textContent.includes('Note'),'add preview detects kinds');
+  ok($('#addgo').textContent=='Add 2'&&!$('#addgo').disabled,'add button counts');
+  const bsel=$('#addto');const bid=bsel.options[1].value;bsel.value=bid;
+  const c0=S.items.length;$('#addf').requestSubmit();await W(120);
+  ok(S.items.length==c0+2&&!dlg.open,'add panel adds');
+  ok(boardById(bid).items.includes(S.items.find(i=>i.kind=='note'&&i.desc=='some thought').id),'add panel puts it on the board');
+  $('[data-id=wanderer] [data-act=zoom]').click();await W(60);ok(!$('#focus').hidden&&$('#focus .fw[data-id=wanderer]'),'focus opens');
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await W(40);ok($('#focus .fw')&&!$('#focus .fw[data-id=wanderer]'),'focus arrow steps');
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(40);ok($('#focus').hidden,'focus closes');
+  $('#editbtn').click();await W(40);$('[data-id=wanderer] [data-act=size][data-v=xl]').click();await W(60);
+  ok($('[data-id=wanderer]').classList.contains('s-xl')&&$('[data-id=wanderer]').offsetWidth>grid.clientWidth*.95,'XL spans the row');
+  $('#editbtn').click();await W(30);
+ }catch(e){log('THROW new',e.message,e.stack.split('\n')[1])}
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
  log('DONE');
 })();

@@ -167,14 +167,20 @@ const SEED=[
   {id:'seurat',fx:'torn',by:'leo',d:4,kind:'image',size:'w',style:'photo',title:"A Sunday on La Grande Jatte, 1884",img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg/960px-Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg",fav:13,favBy:["priya"],c:[{id:'z79',by:'priya',at:hr(90),text:"all dots. every single one",likes:6}]}
 ];
 const SEED_STICKIES=[
+  {id:'k1',by:'you',anchor:'pastlives',fx:.9,fy:.36,art:{t:'pack',v:'ten'},w:96,rot:10},
+  {id:'k2',by:'you',anchor:'wanderer',fx:.82,fy:.12,art:{t:'pack',v:'sparkle'},w:70,rot:-8},
+  {id:'k3',by:'you',anchor:'damn',fx:.12,fy:.84,art:{t:'pack',v:'crown'},w:84,rot:-14},
+  {id:'k4',by:'maya',anchor:'spirited',fx:.9,fy:.45,art:{t:'emoji',v:'🌸'},w:80,rot:8},
+  {id:'k5',by:'leo',anchor:'dsotm',fx:.86,fy:.16,art:{t:'pack',v:'disc'},w:78,rot:0},
+  {id:'k6',by:'jules',anchor:'flowerboy',fx:.8,fy:.6,art:{t:'pack',v:'flower'},w:72,rot:12},
   {id:'n1',by:'you',anchor:'blonde',fx:.66,fy:.5,text:'play on the drive home',color:'yellow',font:'sans',size:'m',rot:-4},
   {id:'n2',by:'you',anchor:'star',fx:.9,fy:.78,text:'favorite music video ever made',color:'pink',font:'hand',size:'m',rot:5},
   {id:'n3',by:'you',anchor:'nihilism',fx:.88,fy:.42,text:'send to theo',color:'blue',font:'mono',size:'s',rot:-3},
-  {id:'n4',by:'you',anchor:'perfectdays',fx:.88,fy:.34,text:'that last shot',color:'green',font:'serif',size:'m',rot:3},
+  {id:'n4',by:'you',anchor:'perfectdays',fx:.6,fy:.36,text:'that last shot',color:'green',font:'serif',size:'s',rot:3},
   {id:'n5',by:'you',anchor:'pastlives',fx:.42,fy:.22,text:'rewatch in spring',color:'white',font:'sans',size:'s',rot:-2},
   {id:'f1',by:'maya',anchor:'spirited',fx:.8,fy:.4,text:'rewatch with ana',color:'pink',font:'hand',size:'m',rot:4},
   {id:'f2',by:'theo',anchor:'tpab',fx:.78,fy:.16,text:'vinyl someday',color:'blue',font:'sans',size:'s',rot:-5},
-  {id:'f3',by:'sam',anchor:'aftersun',fx:.78,fy:.36,text:'bring tissues',color:'yellow',font:'serif',size:'m',rot:3},
+  {id:'f3',by:'sam',anchor:'aftersun',fx:.56,fy:.38,text:'bring tissues',color:'yellow',font:'serif',size:'s',rot:3},
   {id:'f4',by:'priya',anchor:'ctrl',fx:.66,fy:.28,text:'on repeat',color:'lilac',font:'mono',size:'s',rot:-3},
   {id:'f5',by:'leo',anchor:'okc',fx:.3,fy:.28,text:'play loud',color:'yellow',font:'sans',size:'s',rot:-4},
   {id:'f6',by:'ana',anchor:'parasol',fx:.68,fy:.7,text:'my favorite monet',color:'pink',font:'serif',size:'m',rot:3},
@@ -198,6 +204,7 @@ if(!S||!Array.isArray(S.items)){
 S.theme=S.theme||structuredClone(PRESETS[0]);S.theme.grain??=.45;S.themes=S.themes||{};S.pfp=S.pfp!==false;
 S.stickies=S.stickies||[];S.show=S.show||'all';
 // One-time: give saved demo boards the sample finishes added later.
+if(!S.stkrSeeded){const have=new Set(S.stickies.map(x=>x.id));SEED_STICKIES.filter(x=>x.art&&!have.has(x.id)).forEach(x=>S.stickies.push(structuredClone(x)));S.stkrSeeded=true}
 if(!S.fxSeeded){const f=new Map(SEED.filter(i=>i.fx).map(i=>[i.id,i.fx]));S.items.forEach(i=>{if(!i.fx&&f.has(i.id))i.fx=f.get(i.id)});S.fxSeeded=true}
 {
   const mid=new Date();mid.setHours(0,0,0,0);

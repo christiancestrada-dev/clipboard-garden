@@ -37,7 +37,7 @@ const KINDS={
 const FINISHES=[['','Plain'],['polaroid','Polaroid'],['stamp','Stamp'],['torn','Torn'],['taped','Taped'],['pinned','Pinned'],['sticker','Sticker'],['arch','Arch'],['cutout','Cutout'],['riso','Riso'],['grain','Grain'],['vintage','Vintage'],['mono','Mono']];
 const STYLE_NAMES={embed:'Embed',feed:'Feed',photo:'Photo',player:'Player',cover:'Cover',post:'Post',still:'Still',card:'Card',print:'Print',note:'Note',quote:'Quote'};
 const SP_TYPE={track:'Song',album:'Album',playlist:'Playlist',episode:'Episode',show:'Podcast',artist:'Artist'};
-const SIZES=[['s','Small square','<rect x="8" y="8" width="8" height="8" rx="1.5"/>'],['w','Wide','<rect x="3" y="8" width="18" height="8" rx="1.5"/>'],['t','Tall','<rect x="8" y="3" width="8" height="18" rx="1.5"/>'],['l','Large','<rect x="3" y="3" width="18" height="18" rx="1.5"/>']];
+const SIZES=[['s','Small square','<rect x="8" y="8" width="8" height="8" rx="1.5"/>'],['w','Wide','<rect x="3" y="8" width="18" height="8" rx="1.5"/>'],['t','Tall','<rect x="8" y="3" width="8" height="18" rx="1.5"/>'],['l','Large','<rect x="3" y="3" width="18" height="18" rx="1.5"/>'],['xl','Full width','<rect x="2" y="4" width="20" height="16" rx="2"/>']];
 
 /* how each site talks */
 const BASE={th:'gen',like:'heart',head:n=>n==1?'1 comment':`${n} comments`,ph:'Add a comment…',btn:'Post',at:0,time:'ago',acc:'#e5484d'};

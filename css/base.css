@@ -22,11 +22,9 @@ header .hr{display:flex;justify-content:flex-end;align-items:flex-end;gap:10px}
 .lgp small{display:block;font:600 12px var(--ui);letter-spacing:.03em;color:var(--ink);opacity:.9;margin:0 0 5px 10px;text-shadow:0 1px 6px rgba(0,0,0,.2)}
 :root.lite .lgp small{text-shadow:none;opacity:.7}
 .v-home .hlr{top:24px}
-#homebtn{width:36px;height:36px;padding:0;justify-content:center;border-radius:11px;opacity:1}
-#homebtn svg{width:19px;height:19px}
 #who{font:600 22px/1.1 var(--serif);letter-spacing:-.01em;padding:7px 14px;border-radius:12px;opacity:1;gap:8px}
 #who svg{width:15px;height:15px;opacity:.6}
-.v-other .clipg,.v-other #stickybtn,.v-other #addbtn,.v-other #editbtn,.v-home #stickybtn,.v-home #editbtn{display:none}
+.v-other .clipg,.v-home #stickybtn,.v-home #stkrbtn,.v-home #editbtn{display:none}
 #people{width:250px;padding:6px}
 #people button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 8px;border-radius:9px;font:500 14.5px var(--ui);color:var(--ink);text-align:left}
 #people button:hover{background:rgba(127,127,127,.18)}
@@ -71,7 +69,6 @@ header button.on{opacity:1;background:var(--ink);color:var(--inkop)}
 #fpop button small{opacity:.5}
 #fpop hr{border:0;border-top:1px solid rgba(0,0,0,.1);margin:5px 4px}
 @media(max-width:900px){header{grid-template-columns:1fr auto}header .hc{grid-column:1/-1;grid-row:2;justify-self:center}header .hr{grid-column:2;grid-row:1;flex-wrap:wrap}}
-header .stb i{width:12px;height:12px;background:#fff27a;transform:rotate(-6deg);box-shadow:0 1px 2px rgba(0,0,0,.3)}
 
 #board{position:relative;padding:0 max(20px,3vw) 90px}
 #view{--cols:4;--cell:240px}
