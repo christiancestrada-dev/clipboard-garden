@@ -8,7 +8,8 @@ function route(){
   const next=h=='home'||ORDER.includes(h)?h:'you';
   const b=seg=='b'&&next!='home'?boardById(bid):null;
   const board=b&&b.by==next&&(next=='you'||!b.private)?b.id:null;
-  if(next!==V.who||board!==V.board){stopPv();playing.clear();openBub=null;compose=null;selSticky=null;if(openId)closeDrawer();V.who=next;V.board=board;S.filter='all';scrollTo(0,0)}
+  const tab=seg=='friends'&&next=='you'?'friends':null;
+  if(next!==V.who||board!==V.board||tab!==V.tab){V.tab=tab;stopPv();playing.clear();openBub=null;compose=null;selSticky=null;if(openId)closeDrawer();V.who=next;V.board=board;S.filter='all';scrollTo(0,0)}
   closePops();applyTheme();render();
 }
 addEventListener('hashchange',route);
@@ -45,10 +46,10 @@ $('#editbtn').onclick=()=>{if(V.who!='you')return;stopPv();S.edit=!S.edit;if(S.e
 const itemOf=el=>{const w=el.closest('.w');return w&&S.items.find(x=>x.id==w.dataset.id)};
 
 document.addEventListener('pointerdown',e=>{
-  if(selSticky&&!e.target.closest('.sticky')&&!e.target.closest('#stickybtn,#spop')){endEdit();selSticky=null;renderStickies()}
+  if(selSticky&&!e.target.closest('.sticky')&&!e.target.closest('#stickybtn')){endEdit();selSticky=null;renderStickies()}
 });
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.pop,#themebtn,#who,#fbtn,#morebtn,#stkrbtn,[data-act=save]'))closePops();
+  if(!e.target.closest('.pop,#themebtn,#who,#fbtn,#morebtn,[data-act=save]'))closePops();
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();e.stopPropagation();go(g.dataset.go);return}
   if(compose){
     const w=e.target.closest('.w');

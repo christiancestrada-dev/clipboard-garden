@@ -105,7 +105,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
         likeShadow.set(path, liked);
         ops.push(updateDoc(doc(db, path), { likedBy: liked ? arrayUnion(me.uid) : arrayRemove(me.uid) }));
       }
-      if (prefsDirty()) ops.push(updateDoc(doc(db, 'users', me.uid), { theme: S.theme, stickers: S.stickerLib || [] }));
+      if (prefsDirty()) ops.push(updateDoc(doc(db, 'users', me.uid), { theme: S.theme }));
       const res = await Promise.allSettled(ops);
       const bad = res.find(r => r.status == 'rejected');
       if (bad) { console.warn('sync', bad.reason); toast("Couldn't save a change. Check your connection."); }
@@ -118,7 +118,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     return cur && 'likedBy' in cur ? { ...full, likedBy: cur.likedBy } : full;
   }
   let themeShadow = '';
-  const prefsDirty = () => { const j = J([S.theme, S.stickerLib || []]); if (j === themeShadow) return false; themeShadow = j; return true; };
+  const prefsDirty = () => { const j = J(S.theme); if (j === themeShadow) return false; themeShadow = j; return true; };
 
   /* ---------- reading ---------- */
   function listen(col, q, key = col) {
@@ -208,7 +208,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     window.cloudOn = true;
     document.body.classList.add('signed-in');
     const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS)) || {}; } catch { return {}; } })();
-    S.theme = me.theme || S.theme; S.stickerLib = me.stickers || []; themeShadow = J([S.theme, S.stickerLib]);
+    S.theme = me.theme || S.theme; themeShadow = J(S.theme);
     S.themes = prefs.themes || {}; S.pfp = prefs.pfp !== false; S.show = prefs.show || 'all';
     S.items = []; S.stickies = []; S.boards = [];
     unsubs.push(onSnapshot(collection(db, 'users'), snap => {

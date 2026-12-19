@@ -168,9 +168,8 @@ function render(){
   if(!mine)S.edit=false;
   const bc=document.body.classList;
   bc.toggle('edit',!!S.edit);bc.toggle('show-mine',S.show=='mine');bc.toggle('show-none',S.show=='none');
-  bc.toggle('v-home',V.who=='home');bc.toggle('v-you',mine);bc.toggle('v-other',!mine&&V.who!='home');
+  bc.toggle('v-home',V.who=='home');bc.toggle('v-you',mine);bc.toggle('v-other',!mine&&V.who!='home');bc.toggle('v-friends',V.tab=='friends');
   document.querySelectorAll('[data-show]').forEach(b=>b.classList.toggle('on',b.dataset.show==S.show));
-  $('#editbtn .sl').textContent=S.edit?'Done':'Arrange';
   $('#editbtn').classList.toggle('on',!!S.edit);
   $('#homebtn').classList.toggle('on',V.who=='home');
   renderSide();

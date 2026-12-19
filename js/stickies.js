@@ -9,14 +9,7 @@ function liftFor(id){
   stEls.forEach((el,sid)=>{const s=S.stickies.find(x=>x.id==sid);el.classList.toggle('lift',!!id&&s?.anchor==id&&!el.classList.contains('drag'))});
 }
 let selSticky=null;
-function stickerTools(s){
-  const b=(k,t,icon)=>`<button class="t" data-sact="${k}" type="button" title="${t}" aria-label="${t}">${icon}</button>`;
-  return `<div class="stools glass">${b('shrink','Smaller','<small style="font-size:11px">−</small>')}${b('grow','Bigger','<span style="font-size:17px">+</span>')}
-    <span class="sep"></span>${b('rotl','Turn left',ico('<path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 1 1 6 16"/>'))}${b('rotr','Turn right',ico('<path d="M20 4v6h-6"/><path d="M19.5 10A8 8 0 1 0 18 16"/>'))}${b('flip','Flip',ico('<path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5"/>'))}
-    <span class="sep"></span>${b('keep','Save to your stickers',ico('<path d="M6 4h12v17l-6-4-6 4z"/>'))}${b('del','Remove',ico(I.trash))}</div>`;
-}
 function stickyTools(s){
-  if(s.art)return stickerTools(s);
   return `<div class="stools glass">${Object.entries(STK_COLORS).map(([k,c])=>`<button class="sw2${s.color==k?' on':''}" data-sact="color" data-v="${k}" style="background:${c}" type="button" aria-label="${k}"></button>`).join('')}
     <span class="sep"></span>${[['sans','Aa',''],['serif','Aa','font-family:var(--serif);font-style:italic'],['mono','Aa','font-family:ui-monospace,monospace;font-weight:400'],['hand','Aa','font-family:var(--hand);font-size:18px']].map(([k,l,st])=>`<button class="t${s.font==k?' on':''}" data-sact="font" data-v="${k}" style="${st}" type="button" title="${k}">${l}</button>`).join('')}
     <span class="sep"></span>${['s','m','l'].map(k=>`<button class="t${s.size==k?' on':''}" data-sact="size" data-v="${k}" type="button">${k.toUpperCase()}</button>`).join('')}
@@ -28,14 +21,13 @@ function renderStickies(){
   for(const [id,el] of stEls)if(!ids.has(id)){el.remove();stEls.delete(id)}
   S.stickies.forEach(s=>{
     let el=stEls.get(s.id);
-    if(!el){el=document.createElement('div');el.dataset.sid=s.id;el.innerHTML=(s.art?'<div class="art"></div>':'<i class="tape"></i><div class="txt"></div>')+'<div class="stw"></div><i class="rsz" aria-hidden="true"></i>'+avatar(s.by||'you');stEls.set(s.id,el);stk.append(el)}
-    el.className=`sticky${s.art?' stkr':''} f-${s.font} z-${s.size}${selSticky==s.id?' sel':''}${el.classList.contains('editing')?' editing':''}${(s.by||'you')!='you'?' ro':''}`;
-    if(s.art){const k=s.art.t+':'+s.art.v.length+':'+s.art.v.slice(0,40);if(el._art!==k){el.querySelector('.art').innerHTML=artHTML(s.art);el._art=k}el.style.setProperty('--flip',s.flip?-1:1)}
+    if(!el){el=document.createElement('div');el.dataset.sid=s.id;el.innerHTML='<i class="tape"></i><div class="txt"></div>'+'<div class="stw"></div><i class="rsz" aria-hidden="true"></i>'+avatar(s.by||'you');stEls.set(s.id,el);stk.append(el)}
+    el.className=`sticky f-${s.font} z-${s.size}${selSticky==s.id?' sel':''}${el.classList.contains('editing')?' editing':''}${(s.by||'you')!='you'?' ro':''}`;
     el.style.setProperty('--sc',STK_COLORS[s.color]||STK_COLORS.yellow);
     el.style.setProperty('--rot',(s.rot||0)+'deg');
     el.style.setProperty('--fs',s.fs||1);
     if(s.w)el.style.setProperty('--w',s.w+'px');else el.style.removeProperty('--w');
-    el.style.minHeight=s.h&&!s.art?s.h+'px':'';
+    el.style.minHeight=s.h?s.h+'px':'';
     const t=el.querySelector('.txt');if(t&&!el.classList.contains('editing')&&t.textContent!==s.text)t.textContent=s.text||'';
     el.querySelector('.stw').innerHTML=selSticky==s.id?stickyTools(s):'';
     const fa=face(s.by||'you'),av=el.querySelector(':scope>.av');if(av){av.className='av'+fa.cls;av.setAttribute('style',fa.style);av.innerHTML=fa.txt}
@@ -91,8 +83,6 @@ stk.addEventListener('pointerdown',e=>{
   el.setPointerCapture(e.pointerId);
 });
 stk.addEventListener('pointermove',e=>{
-  if(srz&&srz.s.art){const {el,s,k}=srz,d=Math.max(e.clientX-srz.sx,e.clientY-srz.sy)/k,w=Math.round(Math.min(Math.max(srz.w0+d,40),360));
-    s.w=w;el.style.setProperty('--w',w+'px');el._x=srz.x0+(w-srz.w0)*k/2;el._y=srz.y0+(w-srz.w0)*k/2;el.style.left=el._x+'px';el.style.top=el._y+'px';return}
   if(srz){const {el,s,k}=srz,w=Math.round(Math.min(Math.max(srz.w0+(e.clientX-srz.sx)/k,96),420)),h=Math.round(Math.min(Math.max(srz.h0+(e.clientY-srz.sy)/k,72),420));
     s.w=w;s.h=h;el.style.setProperty('--w',w+'px');el.style.minHeight=h+'px';
     el._x=srz.x0+(w-srz.w0)*k/2;el._y=srz.y0+(el.offsetHeight-srz.h0)*k/2;el.style.left=el._x+'px';el.style.top=el._y+'px';return}
@@ -109,7 +99,7 @@ stk.addEventListener('pointerup',()=>{
   const {el,id,moved}=sdrag;sdrag=null;
   const s=S.stickies.find(x=>x.id==id);if(!s)return;
   if(moved){el.classList.remove('drag');if(anchorAt(s,el._x,el._y)===false){layoutStickies();renderStickies();return}const i=S.stickies.indexOf(s);S.stickies.splice(i,1);S.stickies.push(s);stk.append(el);save();renderStickies()}
-  else{selectSticky(id);if(!s.art)editSticky(stEls.get(id))}
+  else{selectSticky(id);editSticky(stEls.get(id))}
 });
 stk.addEventListener('click',e=>{
   const b=e.target.closest('[data-sact]');if(!b)return;
@@ -122,13 +112,7 @@ stk.addEventListener('click',e=>{
     case 'size':s.size=v;delete s.w;delete s.h;break;
     case 'fs':s.fs=Math.round(Math.min(2.4,Math.max(.6,(s.fs||1)+(+v)*.15))*100)/100;break;
     case 'tilt':s.rot=s.rot>=6?-6:(s.rot||0)+3;break;
-    case 'rotl':s.rot=((s.rot||0)-15)%360;break;
-    case 'rotr':s.rot=((s.rot||0)+15)%360;break;
-    case 'flip':s.flip=!s.flip;break;
-    case 'grow':s.w=Math.min(360,Math.round((s.w||110)*1.2));break;
-    case 'shrink':s.w=Math.max(40,Math.round((s.w||110)/1.2));break;
-    case 'keep':saveStickerArt(s);return;
-    case 'del':{const i=S.stickies.indexOf(s);S.stickies.splice(i,1);selSticky=null;toast(s.art?'Sticker removed':'Sticky removed',()=>{S.stickies.splice(i,0,s);renderStickies();save()});break}
+    case 'del':{const i=S.stickies.indexOf(s);S.stickies.splice(i,1);selSticky=null;toast('Sticky removed',()=>{S.stickies.splice(i,0,s);renderStickies();save()});break}
   }
   save();renderStickies();
 });

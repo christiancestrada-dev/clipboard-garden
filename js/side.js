@@ -2,13 +2,10 @@
 
 function renderSide(){
   const me=$('#mebtn');
-  const fa=face('you'),cls=`av${fa.cls}`;
-  const html=`<i class="${cls}" style="${fa.style}">${fa.txt}</i><span class="sl">${esc(NAMES.you||'Your clipboard')}</span>`;
+  const fa=face('you'),html=`<i class="av${fa.cls}" style="${fa.style}">${fa.txt}</i>`;
   if(me._h!==html){me.innerHTML=html;me._h=html}
   me.classList.toggle('on',V.who=='you');
-  const today=w=>S.items.some(i=>ownerOf(i)==w&&dayKey(i.at)==dayKey(Date.now()));
-  const fr=ORDER.filter(w=>w!='you').map(w=>`<button class="nv${V.who==w?' on':''}" data-go="${w}" type="button" title="${esc(possessive(w))}">${avatar(w)}<span class="sl">${esc(NAMES[w]||w)}</span>${today(w)?'<i class="dot" title="Posted today"></i>':''}</button>`).join('');
-  const f=$('#friends');if(f._h!==fr){f.innerHTML=fr;f._h=fr}
+  const e=$('#editbtn'),t=S.edit?'Done arranging':'Arrange';e.dataset.tip=t;e.setAttribute('aria-label',t);
 }
 
 $('#mebtn').onclick=()=>go('you');

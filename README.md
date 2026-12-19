@@ -103,13 +103,10 @@ In arrange mode each piece has a **finish** menu (Polaroid, stamp, torn, taped, 
 arch, cutout, riso, grain, vintage, mono). It is stored as `fx` on the item; the styles live in
 `css/finish.css`, and the list in `FINISHES` in `js/config.js`.
 
-## Sidebar, stickers, focus
+## Sidebar, friends, focus
 
-- `js/side.js` + `css/side.css`: the left sidebar (labels from 1500px wide, an icon rail
-  below that, a bottom tab bar on phones), the friends list and the "more" menu.
-- `js/stickers.js`: stickers are stickies with an `art` field (`pack`, `emoji` or an uploaded
-  `img`). The drawn pack lives in `PACK`. Saved and uploaded stickers live in `S.stickerLib`,
-  which syncs to your account.
+- `js/side.js` + `css/side.css`: the left icon sidebar (labels show on hover; a bottom tab bar
+  on phones) and the "more" menu. Your friends and their boards are at `#/you/friends`.
 - `js/focus.js`: the enlarge button in a piece's pill opens it full screen; arrows step through.
   Arrange mode also has a full-width (XL) size.
 - Class names are global: `.lb`, `.sp`, `.si` and `.pv` already belong to the media cards, so

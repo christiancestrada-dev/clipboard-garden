@@ -69,3 +69,22 @@ dialog .danger{color:#d23b3b!important}
   .bcard{width:164px}
   .bcov{height:118px}
 }
+
+/* profile tabs and the friends view */
+.flink{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(127,127,127,.6)}
+.flink:hover{text-decoration-color:currentColor}
+.ptabs{display:flex;gap:26px;margin:-4px 2px 18px;border-bottom:1px solid rgba(127,127,127,.3)}
+.ptabs a{padding:8px 0 10px;margin-bottom:-1px;font:600 13px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);opacity:.55;text-decoration:none;border-bottom:2px solid transparent}
+.ptabs a:hover{opacity:.85}
+.ptabs a.on{opacity:1;border-color:var(--ink)}
+.v-friends #view,.v-friends #stk{display:none}
+.frl{display:flex;flex-direction:column;gap:26px;padding-bottom:40px}
+.frh{display:inline-flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;margin:0 2px 10px;border-radius:99px;padding-right:12px}
+.frh .av{width:46px;height:46px;font-size:17px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.frh b{display:block;font:600 19px/1.15 var(--serif)}
+.frh small{font:500 12.5px var(--ui);opacity:.65}
+.frh:hover b{text-decoration:underline;text-underline-offset:3px}
+.bstrip.sm .bcard{width:156px}
+.bstrip.sm .bcov{height:110px;border-radius:13px}
+.bstrip.sm .bcard b{font-size:13.5px;margin-top:4px}
+.frnone{margin:0 2px;font:500 13px var(--ui);opacity:.55}

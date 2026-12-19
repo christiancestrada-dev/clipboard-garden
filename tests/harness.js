@@ -9,8 +9,8 @@ const pe=(el,t,x,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x
 const submit=()=>$('#dr form').requestSubmit();
 (async()=>{try{
  await W(1500);
- ok($('#side .brand .sl').textContent=='clipboard','title');
- ok($$('.sticky:not(.stkr)').filter(s=>getComputedStyle(s).display!='none').length==5&&$$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.querySelector('.av')),'own sticky avatars '+$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length);
+ ok($('#markbtn').dataset.tip=='clipboard'&&!$('#side .sl'),'title, icon-only sidebar');
+ ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').length==5&&$$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.querySelector('.av')),'own sticky avatars '+$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length);
  // pins + bubble
  const pin=$('[data-id=blonde] .cpin');pin.click();await W(50);
  ok($('[data-id=blonde] .bub'),'bubble opens');
@@ -59,7 +59,7 @@ const submit=()=>$('#dr form').requestSubmit();
  ok(!$('#dr.on'),'esc closes drawer');
  // stickies
  window.scrollTo(0,1400);$('#stickybtn').click();await W(50);
- const n=$$('.sticky:not(.stkr)').filter(s=>getComputedStyle(s).display!='none').length;ok(n==6,'new sticky '+n);
+ const n=$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length;ok(n==6,'new sticky '+n);
  const ns=$$('.sticky').pop();ns.querySelector('.txt').innerText='hello';
  pe(document.body,'pointerdown',5,5);await W(50);
  ok(st().stickies.some(s=>s.text=='hello'),'sticky text saved');
@@ -259,20 +259,12 @@ const submit=()=>$('#dr form').requestSubmit();
  try{
   location.hash='#/home';await W(120);
   $('#mebtn').click();await W(120);ok(V.who=='you'&&$('#mebtn').classList.contains('on'),'sidebar: your clipboard');
-  $('#friends [data-go=maya]').click();await W(120);ok(V.who=='maya'&&$('#friends [data-go=maya]').classList.contains('on'),'sidebar: friend');
-  ok($('#stkrbtn').offsetParent===null,'stickers hidden on friend board');
+  ok(!$('#friends'),'no friends list in sidebar');
+  $('.flink').click();await W(150);ok(V.tab=='friends'&&$$('.frr').length==ORDER.length-1&&getComputedStyle($('#view')).display=='none','friends view lists friends');
+  ok($('.frr .bcard[href^="#/maya/b/"]'),'friends view shows their boards');
+  $('.frh[href="#/maya"]').click();await W(150);ok(V.who=='maya'&&!V.tab&&$('.bstrip .bcard'),'friend profile opens with boards');
   $('#homebtn').click();await W(120);ok(V.who=='home','sidebar: today');
   location.hash='#/you';await W(120);
-  ok($('[data-sid=k1] .art svg'),'seed sticker renders');
-  const n0=S.stickies.length;
-  $('#stkrbtn').click();await W(40);ok($('#spop.on')&&$$('#spop [data-sk=pack]').length>=16,'sticker picker opens');
-  $('#spop [data-sk=pack][data-v=heart]').click();await W(60);
-  const sk=S.stickies[S.stickies.length-1];
-  ok(S.stickies.length==n0+1&&sk.art?.v=='heart'&&sk.anchor,'sticker placed on a piece');
-  ok($('[data-sid="'+sk.id+'"].stkr.sel .stools [data-sact=keep]'),'sticker toolbar');
-  const w0=sk.w;$('[data-sid="'+sk.id+'"] [data-sact=grow]').click();await W(30);ok(sk.w>w0,'sticker grows');
-  $('[data-sid="'+sk.id+'"] [data-sact=keep]').click();await W(30);ok((S.stickerLib||[]).some(a=>a.v=='heart'),'sticker saved to library');
-  $('#stkrbtn').click();await W(40);ok($('#spop [data-sk=lib]'),'library shows saved sticker');document.body.click();await W(30);
   $('#addbtn').click();await W(60);ok(dlg.open&&dlg.classList.contains('addd'),'add panel opens');
   ok($('#addgo').disabled,'add disabled when empty');
   $('#addurl').value='https://open.spotify.com/album/3mH6qwIy9crq0I9YQbOuDf\nsome thought';$('#addurl').dispatchEvent(new Event('input'));await W(30);

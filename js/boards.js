@@ -62,8 +62,19 @@ function profilePanel() {
     </div>`;
   }
   const bs = boardsOf(who), n = S.items.filter(i => ownerOf(i) == who).length;
-  const card = b => `<a class="bcard" href="#/${esc(who)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
-  return `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${n} pieces · ${bs.length} board${bs.length == 1 ? '' : 's'}</p></div></div>
+  const card = (b, w = who) => `<a class="bcard" href="#/${esc(w)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
+  const friends = ORDER.filter(w => w != 'you');
+  const pl = (k, s) => `${k} ${s}${k == 1 ? '' : 's'}`;
+  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div></div>`
+    + (mine ? `<nav class="ptabs"><a href="#/you" class="${V.tab ? '' : 'on'}">boards</a><a href="#/you/friends" class="${V.tab == 'friends' ? 'on' : ''}">friends</a></nav>` : '');
+  if (mine && V.tab == 'friends') {
+    return head + `<div class="frl">${friends.map(w => {
+      const fb = boardsOf(w), fn = S.items.filter(i => ownerOf(i) == w).length;
+      return `<section class="frr"><a class="frh" href="#/${esc(w)}">${avatar(w)}<div><b>${esc(NAMES[w] || w)}</b><small>${pl(fn, 'piece')} · ${pl(fb.length, 'board')}</small></div></a>
+        ${fb.length ? `<div class="bstrip sm">${fb.map(b => card(b, w)).join('')}</div>` : '<p class="frnone">no boards yet</p>'}</section>`;
+    }).join('') || '<p class="frnone">no friends yet</p>'}</div>`;
+  }
+  return head + `
     ${bs.length || mine ? `<div class="bstrip">${bs.map(card).join('')}${mine ? `<button class="bcard bnew" data-act="boardnew" type="button"><div class="bcov">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</div><b>new board</b><small>&nbsp;</small></button>` : ''}</div>` : ''}
     <h2 class="allh">all pieces</h2>`;
 }

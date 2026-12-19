@@ -24,7 +24,7 @@ header .hr{display:flex;justify-content:flex-end;align-items:flex-end;gap:10px}
 .v-home .hlr{top:24px}
 #who{font:600 22px/1.1 var(--serif);letter-spacing:-.01em;padding:7px 14px;border-radius:12px;opacity:1;gap:8px}
 #who svg{width:15px;height:15px;opacity:.6}
-.v-other .clipg,.v-home #stickybtn,.v-home #stkrbtn,.v-home #editbtn{display:none}
+.v-other .clipg,.v-home #stickybtn,.v-home #editbtn{display:none}
 #people{width:250px;padding:6px}
 #people button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 8px;border-radius:9px;font:500 14.5px var(--ui);color:var(--ink);text-align:left}
 #people button:hover{background:rgba(127,127,127,.18)}
