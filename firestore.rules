@@ -50,7 +50,7 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.handle is string
         && request.resource.data.handle.matches('^[a-z0-9_]{2,20}$')
-        && !(request.resource.data.handle in ['you', 'home', 'admin'])
+        && !(request.resource.data.handle in ['you', 'home', 'admin', 'maya', 'jules', 'theo', 'ana', 'sam', 'priya', 'leo'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.handle)).data.uid == uid;
       allow update: if signedIn() && uid == me()

@@ -306,6 +306,10 @@ const submit=()=>$('#dr form').requestSubmit();
    ok(!$('.grid.capped')&&!$('.capadd'),'no reserved caption gap');
    ok($('[data-id=blonde] .soc .nb')&&!$('[data-id=blonde] .capadd'),'note button in actions');}
   location.hash='#/maya/all';await W(150);ok(!$('[data-id=spirited] .soc .nb'),'no note button on friends');
+  // ---- demo friends ----
+  location.hash='#/maya';await W(150);ok($('#who .demotag')&&$('.phead h1 .demotag'),'demo profile is labeled');
+  location.hash='#/you';await W(150);ok(!$('#who .demotag'),'your clipboard is not a demo');
+  {const d=demoState();ok(d.items.length>40&&d.items.every(i=>i.by!='you'&&i.at&&!i.c.some(c=>c.by=='you'))&&d.boards.length>10&&d.boards.every(b=>b.by!='you'&&b.onProfile),'demo state for accounts has only the friends');}
   // ---- books ----
   ok(parse('https://www.goodreads.com/book/show/28921.The_Remains_of_the_Day')?.kind=='book'&&parse('978-0-571-25869-4')?.kind=='book'&&parse('https://openlibrary.org/works/OL59048W')?.kind=='book'&&parse('https://app.thestorygraph.com/books/abc')?.kind=='book','book links and ISBNs parse');
   ok(slugTitle('https://www.goodreads.com/book/show/28921.The_Remains_of_the_Day')=='The Remains of the Day'&&bookTitle('Piranesi by Susanna Clarke | Goodreads').sub=='Susanna Clarke','book title fallbacks');

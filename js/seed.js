@@ -267,6 +267,25 @@ const FORDER=['spotify','youtube','substack','film','book','applemusic','soundcl
 const FLABEL={spotify:'Spotify',youtube:'YouTube',substack:'Substack',film:'Letterboxd',book:'Books',applemusic:'Apple Music',soundcloud:'SoundCloud',vimeo:'Vimeo',instagram:'Instagram',tiktok:'TikTok',x:'X',image:'Photos',note:'Notes',link:'Other'};
 const FCOL={spotify:'#1ed760',youtube:'#ff0033',substack:'#ff6719',film:'#00e054',book:'#b5651d',applemusic:'#fa2d48',soundcloud:'#ff5500',vimeo:'#17a5e6',instagram:'#d62976',tiktok:'#111',x:'#111',image:'#8a7cff',note:'#e8c547',link:'#9a9a9a'};
 S.filter=S.filter=='all'||FORDER.includes(S.filter)?S.filter:'all';
+// The sample friends are demos: labeled as such everywhere a name shows, and
+// added as friends to every real account (see cloud.js).
+const DEMO=new Set(Object.keys(PEOPLE).filter(p=>p!='you'));
+const demoTag=w=>DEMO.has(w)?'<span class="demotag">Demo</span>':'';
+// Fresh demo pieces, stickies and boards for a signed-in account: the friends'
+// seed, dated relative to now, with nothing attributed to the account's owner.
+function demoState(){
+  const mid=new Date();mid.setHours(0,0,0,0);const now=Date.now();let k=0;
+  const items=structuredClone(SEED.filter(i=>i.by!='you')).map(i=>{
+    const c=CAPTIONS[i.id],l=LOOKS[i.id];
+    if(c){i.note=c[0];if(c[1])i.tags=c[1]}
+    if(l){if(l[0])i.fx=l[0];else delete i.fx;if(l[1])i.bg=l[1]}
+    i.at=i.d==0?now-(30+k++*23)*6e4:+mid-(i.d??1)*864e5+(9+hash(i.id)%12)*36e5;delete i.d;
+    i.liked=false;i.c=(i.c||[]).filter(x=>x.by!='you');i.hl=(i.hl||[]).filter(x=>(x.by||'you')!='you');
+    const n=i.c.length;i.c.forEach((x,j)=>{x.at=Math.min(now-(n-j+1)*9e4,i.at+(j+1)*(i.at>+mid?3e5:36e5))});
+    return i;
+  });
+  return {items,stickies:structuredClone(SEED_STICKIES.filter(s=>s.by&&s.by!='you')),boards:structuredClone(SEED_BOARDS.filter(b=>b.by!='you')).map(b=>({...b,onProfile:true,private:false}))};
+}
 const possessive=w=>w=='you'?'Your clipboard':w=='home'?'Today’s clipboard':`${w}’s clipboard`;
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 function dayLabel(t){

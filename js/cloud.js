@@ -28,6 +28,12 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
   let me = null;           // { uid, handle, name, ... }
+  // Demo friends ride along with every account: their look is captured here before
+  // the real people replace PEOPLE, and their pieces are rebuilt fresh on sign-in.
+  // They live only in this browser and are never written to the database.
+  const DEMO_LOOK = Object.fromEntries([...DEMO].map(h => [h, { color: PEOPLE[h], pfp: PFP[h], theme: FRIEND_THEMES[h] }]));
+  let demo = { items: [], stickies: [], boards: [] };
+  const isDemo = it => DEMO.has(ownerOf(it));
   const users = new Map(); // uid -> profile
   const raw = { items: new Map(), comments: new Map(), highlights: new Map(), stickies: new Map(), boardsPub: new Map(), boardsMine: new Map() };
   const rawOf = col => col == 'boards' ? { get: id => raw.boardsMine.get(id) || raw.boardsPub.get(id), has: id => raw.boardsMine.has(id) || raw.boardsPub.has(id) } : raw[col];
@@ -56,6 +62,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     const d = new Map();
     let ord = 0;
     S.items.forEach(it => {
+      if (isDemo(it)) return;
       if (ownerOf(it) == 'you') d.set('items/' + it.id, { ...clean(it), ord: ord++ });
       it.c.forEach(c => { if (c.by == 'you') d.set('comments/' + c.id, { ...clean(c), item: it.id }); });
       it.hl.forEach(h => { if (h.by == 'you') d.set('highlights/' + h.id, { ...clean(h), item: it.id }); });
@@ -68,6 +75,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   function desiredLikes() {
     const d = new Map();
     S.items.forEach(it => {
+      if (isDemo(it)) return;
       if (it.liked != null) d.set('items/' + it.id, !!it.liked);
       it.c.forEach(c => d.set('comments/' + c.id, !!c.l));
     });
@@ -164,9 +172,10 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
       return it;
     }).sort((a, b) => a.by == b.by ? a._ord - b._ord : a.by < b.by ? -1 : 1);
     items.forEach(i => delete i._ord);
-    S.items = items;
-    S.stickies = [...raw.stickies.values()].map(d => ({ ...clean(d), by: handleOf(d.uid) }));
-    S.boards = [...new Map([...raw.boardsPub, ...raw.boardsMine]).values()].map(d => ({ ...clean(d), by: handleOf(d.uid), private: !!d.private, onProfile: d.onProfile !== false, items: d.items || [] }));
+    const live = x => DEMO.has(x.by);
+    S.items = [...items, ...demo.items.filter(live)];
+    S.stickies = [...raw.stickies.values()].map(d => ({ ...clean(d), by: handleOf(d.uid) })).concat(demo.stickies.filter(live));
+    S.boards = [...new Map([...raw.boardsPub, ...raw.boardsMine]).values()].map(d => ({ ...clean(d), by: handleOf(d.uid), private: !!d.private, onProfile: d.onProfile !== false, items: d.items || [] })).concat(demo.boards.filter(live));
     firstLoad = false;
     lastWant = new Set(desired().keys());
     if (!loaded) { loaded = true; pending = false; clearTimeout(syncTimer); }
@@ -188,6 +197,14 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
       if (u.photo) PFP[h] = [u.photo, '50% 50%', 'cover'];
       if (h != 'you') { ORDER.push(h); if (u.theme) FRIEND_THEMES[h] = u.theme; }
     });
+    // every account is friends with the demos, unless a real person holds that handle
+    for (const h of Object.keys(DEMO_LOOK)) {
+      if (h in PEOPLE) { DEMO.delete(h); continue; }
+      DEMO.add(h);
+      const l = DEMO_LOOK[h];
+      PEOPLE[h] = l.color; if (l.pfp) PFP[h] = l.pfp; if (l.theme) FRIEND_THEMES[h] = l.theme;
+      ORDER.push(h);
+    }
     HANDLES.you = me.handle;
   }
 
@@ -210,6 +227,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     S.theme = me.theme || S.theme; themeShadow = J(S.theme);
     S.themes = prefs.themes || {}; S.pfp = prefs.pfp !== false; S.show = prefs.show || 'all';
     S.items = []; S.stickies = []; S.boards = [];
+    demo = demoState();
     unsubs.push(onSnapshot(collection(db, 'users'), snap => {
       snap.forEach(d => users.set(d.id, d.data()));
       if (users.has(me.uid)) me = { ...me, ...users.get(me.uid) };
@@ -265,6 +283,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   async function createProfile(user, name, handle) {
     handle = handle.trim().toLowerCase();
     if (!/^[a-z0-9_]{2,20}$/.test(handle) || ['you', 'home', 'admin'].includes(handle)) throw { message: 'Usernames are 2–20 letters, numbers or _.' };
+    if (handle in DEMO_LOOK) throw { message: 'That username is taken.' };
     const taken = await getDoc(doc(db, 'usernames', handle));
     if (taken.exists() && taken.data().uid != user.uid) throw { message: 'That username is taken.' };
     const colors = ['#e0684b', '#4f7fe0', '#2f9a6f', '#b45cc6', '#d29a2c', '#d94f80', '#3aa3bb', '#7a6ee0'];

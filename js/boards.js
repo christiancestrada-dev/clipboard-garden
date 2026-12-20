@@ -59,7 +59,7 @@ function profilePanel() {
     const b = V.board ? boardById(V.board) : allBoard(who);
     const n = boardItems(b).length;
     return `<div class="bhead">
-      <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span></button>
+      <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span>${demoTag(who)}</button>
       <h1>${esc(b.name)}</h1>${b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : ''}
       <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile && !b.all ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview && V.board ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button>` : ''}${!mine && V.board ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
     </div>`;
@@ -68,12 +68,12 @@ function profilePanel() {
   const card = (b, w = who) => b.all ? `<a class="bcard ball" href="#/${esc(w)}/all">${boardCover(b)}<b>All pieces</b><small>${boardItems(b).length}</small></a>` : `<a class="bcard" href="#/${esc(w)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
   const friends = ORDER.filter(w => w != 'you');
   const pl = (k, s) => `${k} ${s}${k == 1 ? '' : 's'}`;
-  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>`
+  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}${demoTag(who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>`
     + (mine && !V.preview ? `<nav class="ptabs"><a href="#/you" class="${V.tab ? '' : 'on'}">Boards</a><a href="#/you/friends" class="${V.tab == 'friends' ? 'on' : ''}">Friends</a></nav>` : '');
   if (mine && !V.preview && V.tab == 'friends') {
     return head + `<div class="frl">${friends.map(w => {
       const fb = boardsOf(w), fn = S.items.filter(i => ownerOf(i) == w).length;
-      return `<section class="frr"><a class="frh" href="#/${esc(w)}">${avatar(w)}<div><b>${esc(NAMES[w] || w)}</b><small>${pl(fn, 'piece')} · ${pl(fb.length, 'board')}</small></div></a>
+      return `<section class="frr"><a class="frh" href="#/${esc(w)}">${avatar(w)}<div><b>${esc(NAMES[w] || w)}${demoTag(w)}</b><small>${pl(fn, 'piece')} · ${pl(fb.length, 'board')}</small></div></a>
         ${fb.length ? `<div class="bstrip sm">${fb.map(b => card(b, w)).join('')}</div>` : '<p class="frnone">no boards yet</p>'}</section>`;
     }).join('') || '<p class="frnone">no friends yet</p>'}</div>`;
   }
