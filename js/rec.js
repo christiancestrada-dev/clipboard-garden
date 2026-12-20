@@ -33,6 +33,7 @@ function recLink(it, msg, from, x) {
   }
   if (msg) o.m = msg.slice(0, 400);
   if (from) o.f = from.slice(0, 40);
+  o.ts = Date.now();
   if (x) { const c = {}; for (const k of X_KEYS) if (x[k]) c[k] = String(x[k]).slice(0, 120); if (Object.keys(c).length) o.x = c; }
   const h = ownerOf(it);
   if (h != 'you' && ORDER.includes(h)) o.h = h;
@@ -47,7 +48,7 @@ function readRec(code) {
     if (o.x && typeof o.x == 'object') for (const k of X_KEYS) if (typeof o.x[k] == 'string') x[k] = o.x[k];
     if (x.r) x.r = String(Math.max(0, Math.min(5, Math.round(+x.r * 2) / 2)) || '');
     if (x.at && it.kind != 'spotify' && toSec(x.at)) it.start = toSec(x.at);
-    return { it, msg: o.m || '', from: o.f || '', h: ORDER.includes(o.h) ? o.h : '', x };
+    return { it, msg: o.m || '', from: o.f || '', h: ORDER.includes(o.h) ? o.h : '', x, ts: +o.ts > 0 ? +o.ts : 0 };
   } catch { return null; }
 }
 
@@ -119,6 +120,19 @@ function recExtraHTML(it, x) {
   return out.join('');
 }
 
+// the sender's comment: a plain message card, extras along its foot
+function recNote(it, msg, who, x, ts) {
+  const extra = recExtraHTML(it, x);
+  if (!msg && !extra && !who) return '';
+  const film = recGroup(it.kind) == 'film' && (x.r || x.lk);
+  const av = recData.h ? avatar(recData.h, 'rfa') : `<span class="rfa">${esc((who || '?')[0].toUpperCase())}</span>`;
+  const when = ts ? new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  return `<article class="rnote">
+    <header>${av}<b>${esc(who || 'Someone')}</b><span>${film ? 'reviewed this' : 'sent you this'}</span>${when ? `<time>${esc(when)}</time>` : ''}</header>
+    ${msg ? `<p class="rmsg">${esc(msg)}</p>` : ''}${extra}
+  </article>`;
+}
+
 /* ---------- the page ---------- */
 const MUSIC = ['spotify', 'applemusic', 'soundcloud'];
 function recArt(it, playing) {
@@ -141,11 +155,9 @@ function renderRec(playing) {
     <main class="rin">
       ${recArt(it, playing)}
       <section class="rtext">
-        <p class="rk">${recGroup(it.kind) == 'film' && (x.r || x.lk) ? (who ? `${esc(who)}’s review` : 'A review') : who ? `A rec from ${esc(who)}` : 'A rec'}</p>
-        ${msg ? `<blockquote>${esc(msg)}</blockquote>` : ''}
         <h1>${esc(it.title || K.label)}</h1>
         <p class="rsub">${[it.sub, it.year, it.cat].filter(Boolean).map(esc).join(' · ') || esc(K.label)}</p>
-        ${recExtraHTML(it, x)}
+        ${recNote(it, msg, who, x, recData.ts)}
         <div class="racts">
           ${embedSrc(it) && !playing ? `<button type="button" data-r="play">${ico('<path d="M8 5.5v13l10.5-6.5z"/>', 0)}Play here</button>` : ''}
           ${src ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${ico(OPEN_ICO)}Open in ${esc(src)}</a>` : ''}
