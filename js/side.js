@@ -18,7 +18,7 @@ $('#morebtn').onclick=e=>{
     `<button data-go="home" type="button">Today’s clipboard</button><button data-go="you" type="button">Your clipboard</button>`+
     (innerWidth<=700?`<button type="button" data-more="sticky">New sticky note</button><button type="button" data-more="arrange">Arrange</button><button type="button" data-more="theme">Theme</button>`:'')+
     `<button type="button" data-more="people">Switch clipboard…</button>`+
-    (cloud?`<hr>`+(signed?`<button data-cloud="invite" type="button">Invite a friend</button><button data-cloud="signout" type="button">Sign out</button>`:`<button data-cloud="open" type="button">Sign in</button>`):'');
+    (cloud?`<hr>`+(signed?`<button data-cloud="signout" type="button">Sign out</button>`:`<button data-cloud="open" type="button">Sign in</button>`):'');
   morePop.classList.add('on');place(morePop,e.currentTarget);e.currentTarget.classList.add('on');
 };
 morePop.addEventListener('click',e=>{

@@ -2,13 +2,10 @@ rules_version = '2';
 
 // Clipboard: who can read and write what.
 //
-// Members are signed-in people with a profile in /users. Joining needs an invite
-// code: either a code a member created in /invites, or the owner's master code,
-// which is only stored here as a SHA-256 hash.
+// Members are signed-in people with a profile in /users. Anyone can sign up.
 //
 // users/{uid}        profile: handle, name, photo, color, theme      read: members
 // usernames/{handle} handle -> uid, keeps handles unique             get: signed in
-// invites/{code}     codes members hand out                          get: signed in
 // items/{id}         a clipboard piece; likedBy = uids who liked it   read: members
 // comments/{id}      comment on an item (pins, moments, replies)      read: members
 // highlights/{id}    highlighted quote on an item                     read: members
@@ -26,12 +23,6 @@ service cloud.firestore {
     function me() { return request.auth.uid; }
     function member() { return signedIn() && exists(/databases/$(database)/documents/users/$(me())); }
     function myHandle() { return get(/databases/$(database)/documents/users/$(me())).data.handle; }
-
-    function inviteOk(code) {
-      return code is string && code.size() > 3 && code.size() < 64 && (
-        exists(/databases/$(database)/documents/invites/$(code)) ||
-        hashing.sha256(code).toHexString().lower() == '316307fd8cb30446755ba6a6f728b87b4f0c0894d866cfb9facfa128a15a5a29');
-    }
 
     // New docs carry the author's uid and handle; owners can't hand a doc to someone else.
     function ownsNew() {
@@ -61,12 +52,10 @@ service cloud.firestore {
         && request.resource.data.handle.matches('^[a-z0-9_]{2,20}$')
         && !(request.resource.data.handle in ['you', 'home', 'admin'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && inviteOk(request.resource.data.invite)
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.handle)).data.uid == uid;
       allow update: if signedIn() && uid == me()
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.handle == resource.data.handle
-        && request.resource.data.invite == resource.data.invite
         && request.resource.data.name is string && request.resource.data.name.size() <= 40;
       allow delete: if false;
     }
@@ -78,14 +67,6 @@ service cloud.firestore {
         && request.resource.data.uid == me()
         && getAfter(/databases/$(database)/documents/users/$(me())).data.handle == handle;
       allow update, delete: if false;
-    }
-
-    match /invites/{code} {
-      allow get: if signedIn();
-      allow list: if false;
-      allow create: if member() && request.resource.data.uid == me() && code.matches('^[a-z0-9]{6,16}$');
-      allow update: if false;
-      allow delete: if signedIn() && resource.data.uid == me();
     }
 
     match /items/{id} {

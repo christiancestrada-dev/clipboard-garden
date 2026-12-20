@@ -199,7 +199,6 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     if (!snap || !snap.exists()) {
       localStorage.removeItem(SIGNED_FLAG); ready();
       openAuth('profile');
-      const inv = sessionStorage.getItem('clip-invite'); if (inv && $('#a-inv')) $('#a-inv').value = inv;
       if ($('#a-name') && user.displayName) $('#a-name').value = user.displayName;
       return;
     }
@@ -233,25 +232,23 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   });
 
   /* ---------- sign in / create account ---------- */
-  const inviteFromUrl = new URLSearchParams(location.search).get('invite') || '';
   const err = m => { const e = $('#autherr'); if (e) { e.textContent = m; e.hidden = !m; } };
   const msg = e => ({
     'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.',
     'auth/user-not-found': 'No account with that email.', 'auth/email-already-in-use': 'That email already has an account. Sign in instead.',
     'auth/weak-password': 'Use at least 6 characters.', 'auth/invalid-email': "That email doesn't look right.",
-    'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'permission-denied': "That invite code didn't work."
+    'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'permission-denied': "Couldn't save your profile. Try again."
   })[e?.code] ?? (e?.message || 'Something went wrong.');
 
   const G = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 10z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>`;
   function openAuth(mode = 'signin') {
     closePops();
-    const inv = `<label for="a-inv">Invite code</label><input id="a-inv" autocomplete="off" value="${esc(inviteFromUrl)}" required>`;
     const prof = `<label for="a-name">Name</label><input id="a-name" maxlength="40" autocomplete="name" required>
       <label for="a-handle">Username</label><input id="a-handle" maxlength="20" autocapitalize="off" autocomplete="username" pattern="[a-z0-9_]{2,20}" required>`;
     const body = mode == 'profile'
-      ? `<h2>Finish your account</h2>${inv}${prof}<div class="row"><button type="button" data-auth="signout">Sign out</button><span style="flex:1"></span><button type="submit">Join</button></div>`
+      ? `<h2>Finish your account</h2>${prof}<div class="row"><button type="button" data-auth="signout">Sign out</button><span style="flex:1"></span><button type="submit">Join</button></div>`
       : mode == 'create'
-      ? `<h2>Create an account</h2>${inv}<button type="button" class="gbtn" data-auth="google">${G}Continue with Google</button><div class="or"><span>or</span></div>${prof}
+      ? `<h2>Create an account</h2><button type="button" class="gbtn" data-auth="google">${G}Continue with Google</button><div class="or"><span>or</span></div>${prof}
          <label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required>
          <label for="a-pass">Password</label><input id="a-pass" type="password" minlength="6" autocomplete="new-password" required>
          <div class="row"><button type="button" data-auth="signin">I have an account</button><span style="flex:1"></span><button type="submit">Create account</button></div>`
@@ -265,14 +262,14 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     dlg.querySelector('input')?.focus();
   }
 
-  async function createProfile(user, invite, name, handle) {
+  async function createProfile(user, name, handle) {
     handle = handle.trim().toLowerCase();
     if (!/^[a-z0-9_]{2,20}$/.test(handle) || ['you', 'home', 'admin'].includes(handle)) throw { message: 'Usernames are 2–20 letters, numbers or _.' };
     const taken = await getDoc(doc(db, 'usernames', handle));
     if (taken.exists() && taken.data().uid != user.uid) throw { message: 'That username is taken.' };
     const colors = ['#e0684b', '#4f7fe0', '#2f9a6f', '#b45cc6', '#d29a2c', '#d94f80', '#3aa3bb', '#7a6ee0'];
     const b = writeBatch(db);
-    b.set(doc(db, 'users', user.uid), { uid: user.uid, handle, name: name.trim().slice(0, 40), invite: invite.trim(),
+    b.set(doc(db, 'users', user.uid), { uid: user.uid, handle, name: name.trim().slice(0, 40),
       photo: user.photoURL || null, color: colors[hash(user.uid) % colors.length], at: Date.now() });
     b.set(doc(db, 'usernames', handle), { uid: user.uid });
     await b.commit();
@@ -289,10 +286,6 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
       return;
     }
     if (k == 'google') {
-      const form = $('#authf'), creating = form.dataset.mode == 'create';
-      const inv = $('#a-inv')?.value || '';
-      if (creating && !inv.trim()) return err('Enter your invite code first.');
-      if (creating) sessionStorage.setItem('clip-invite', inv.trim());
       try { await signInWithPopup(auth, new GoogleAuthProvider()); dlg.close(); }
       catch (x) { if (x.code == 'auth/popup-blocked') return signInWithRedirect(auth, new GoogleAuthProvider()); err(msg(x)); }
     }
@@ -313,34 +306,21 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
         let user;
         try {
           ({ user } = await createUserWithEmailAndPassword(auth, v('a-email'), $('#a-pass').value));
-          const vals = [v('a-inv'), v('a-name'), v('a-handle')];
+          const vals = [v('a-name'), v('a-handle')];
           try { await createProfile(user, ...vals); }
-          catch (x) { openAuth('profile'); $('#a-inv').value = vals[0]; $('#a-name').value = vals[1]; $('#a-handle').value = vals[2]; return err(msg(x)); }
+          catch (x) { openAuth('profile'); $('#a-name').value = vals[0]; $('#a-handle').value = vals[1]; return err(msg(x)); }
         } finally { creating = false; }
         dlg.close(); start(user, true);
       } else if (mode == 'profile') {
-        await createProfile(auth.currentUser, v('a-inv'), v('a-name'), v('a-handle'));
-        sessionStorage.removeItem('clip-invite');
+        await createProfile(auth.currentUser, v('a-name'), v('a-handle'));
         dlg.close(); start(auth.currentUser, true);
       }
     } catch (x) { err(msg(x)); }
     finally { btn.disabled = false; }
   }, true);
 
-  async function invite() {
-    closePops();
-    const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
-    try {
-      await setDoc(doc(db, 'invites', code), { uid: me.uid, at: Date.now() });
-      const link = location.origin + location.pathname + '?invite=' + code;
-      try { await navigator.clipboard.writeText(link); toast('Invite link copied'); } catch { prompt('Send this invite link:', link); }
-    } catch (x) { toast("Couldn't make an invite."); }
-  }
-
   window.cloudAuth = {
     open: openAuth,
-    invite,
     signout: async () => { await signOut(auth); localStorage.removeItem(SIGNED_FLAG); location.hash = ''; location.reload(); }
   };
-  if (inviteFromUrl && !localStorage.getItem(SIGNED_FLAG)) setTimeout(() => { if (!auth.currentUser) openAuth('create'); }, 600);
 }

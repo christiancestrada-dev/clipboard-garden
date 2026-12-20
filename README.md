@@ -94,9 +94,7 @@ Signed in, everything comes from Firebase (project `clipboard-2a092`) and syncs 
 - `js/firebase-config.js` holds the public web config. Set it to `null` to run demo-only.
 - `firestore.rules` decides who can read and write what. Deploy changes with
   `npx firebase-tools deploy --only firestore:rules`.
-- Joining needs an invite code. Members make one from the people menu (**invite a friend**),
-  which copies a link like `https://garden-board-phi.vercel.app/?invite=abc123`.
-  The owner's master code is only stored in the rules as a SHA-256 hash.
+- Anyone can create an account (Google or email). There are no invite codes.
 
 ## Finishes
 
