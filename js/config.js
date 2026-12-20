@@ -15,7 +15,7 @@ const PFP={
   leo:['https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Hiroshige%2C_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake%2C_1857.jpg/960px-Hiroshige%2C_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake%2C_1857.jpg','50% 22%','200%']
 };
 const usePfp=by=>S?.pfp!==false&&PFP[by];
-const face=by=>{const c=PEOPLE[by]||`hsl(${hash(by)%360} 45% 42%)`,p=usePfp(by);return p?{style:`--pc:${c};background:${c} url('${p[0]}') ${p[1]}/${p[2]} no-repeat`,txt:'',cls:' pfp'}:{style:`background:${c}`,txt:esc(String(by||'?').replace(/^@/,'')[0].toUpperCase()),cls:''}};
+const face=by=>{const c=PEOPLE[by]||`hsl(${hash(by)%360} 45% 42%)`,p=usePfp(by);return p?{style:`--pc:${c};background:${c} url('${opt(p[0],256)}') ${p[1]}/${p[2]} no-repeat`,txt:'',cls:' pfp'}:{style:`background:${c}`,txt:esc(String(by||'?').replace(/^@/,'')[0].toUpperCase()),cls:''}};
 const avatar=(by,cls='av')=>{const f=face(by);return `<span class="${cls}${f.cls}" style="${f.style}">${f.txt}</span>`};
 
 /* ---------- media kinds ---------- */

@@ -18,7 +18,7 @@ const num=n=>n>=1e4?(n/1e3).toFixed(0)+'K':Number(n).toLocaleString('en-US');
 
 /* ---------- widgets ---------- */
 const ext=it=>it.url?`href="${esc(it.url)}" target="_blank" rel="noopener"`:'';
-const img=(src,cls='cover',extra='')=>src?`<img class="${cls}" src="${esc(src)}" alt="" draggable="false" loading="lazy" ${extra}>`:'';
+const img=(src,cls='cover',extra='')=>src?`<img class="${cls}" src="${esc(opt(src,imgW))}"${opt(src,imgW)!==src?` data-orig="${esc(src)}"`:''} alt="" draggable="false" loading="lazy" decoding="async" ${extra}>`:'';
 const ytImg=(it,cls='cover')=>it.img?img(safe(it.img),cls):img(ytThumb(it.eid),cls,`data-fb="${esc(ytFallback(it.eid))}"`);
 const ytAv=n=>`<span class="av" style="background:hsl(${hash(n)%360} 45% 42%)">${esc((String(n||'?')[0]||'?').toUpperCase())}</span>`;
 const ytPlayBtn=`<svg class="ytplay" viewBox="0 0 68 48" aria-hidden="true"><path class="bg" d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z"/><path d="M45 24 27 14v20" fill="#fff"/></svg>`;
@@ -73,7 +73,8 @@ const R={
     return `<div class="nt"><p>${esc(it.desc||it.title)}</p></div>`;
   }
 };
-function inner(it){
+function inner(it,big){
+  imgW=big?1280:it.size=='w'||it.size=='l'?960:640;
   if(R[it.kind])return R[it.kind](it);
   if(it.style=='photo')return `<a class="fill" ${ext(it)}>${img(pic(it))}</a>`;
   return `<div class="emb">${frame(it)}</div>`;
@@ -232,7 +233,7 @@ function render(){
 
 /* image fallbacks */
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName=='IMG'&&i.dataset.fb&&i.naturalWidth<=120&&i.src!=i.dataset.fb)i.src=i.dataset.fb},true);
-document.addEventListener('error',e=>{const i=e.target;if(i.tagName!='IMG')return;if(i.dataset.fb&&i.src!=i.dataset.fb)i.src=i.dataset.fb;else i.classList.add('broken')},true);
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!='IMG')return;if(i.dataset.orig&&i.src!=i.dataset.orig){i.src=i.dataset.orig;return}if(i.dataset.fb&&i.src!=i.dataset.fb)i.src=i.dataset.fb;else i.classList.add('broken')},true);
 
 /* ---------- YouTube hover preview ---------- */
 function startPv(w,it){
@@ -259,7 +260,7 @@ grid.addEventListener('pointerover',e=>{
   stopPv();
   const it=S.items.find(x=>x.id==w.dataset.id);
   if(!it||!it.eid||playing.has(it.id))return;
-  pv={el:w,t:setTimeout(()=>startPv(w,it),300)};
+  pv={el:w,t:setTimeout(()=>startPv(w,it),550)};  // a pause, so sweeping across the board doesn't spin up players
 });
 grid.addEventListener('pointerout',e=>{if(pv&&!pv.el.contains(e.relatedTarget))stopPv()});
 document.addEventListener('pointerover',e=>{

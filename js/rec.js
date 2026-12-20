@@ -86,7 +86,7 @@ function readRecObj(o) {
 function openRecDlg(it) {
   const p = pic(it);
   dlg.innerHTML = `<form id="recf" class="recf">
-    <div class="recp">${p ? `<img src="${esc(p)}" alt="">` : `<i>${esc((it.title || '?')[0])}</i>`}<div><b>${esc(it.title || KINDS[it.kind].label)}</b><small>${esc(it.sub || KINDS[it.kind].label)}</small></div></div>
+    <div class="recp">${p ? `<img src="${esc(opt(p, 256))}" alt="">` : `<i>${esc((it.title || '?')[0])}</i>`}<div><b>${esc(it.title || KINDS[it.kind].label)}</b><small>${esc(it.sub || KINDS[it.kind].label)}</small></div></div>
     <label for="r-msg">Why you're sending it</label>
     <textarea id="r-msg" rows="3" maxlength="400" placeholder="Play this one loud">${esc(ownerOf(it) == 'you' ? it.note || '' : '')}</textarea>
     ${recFields(it)}
@@ -212,14 +212,14 @@ function recArt(it, playing) {
   }
   if (!p) return `<div class="rart type"><span>${esc(it.title || it.desc || '')}</span></div>`;
   const shape = MUSIC.includes(it.kind) ? 'sq' : ['youtube', 'vimeo', 'film', 'substack', 'link'].includes(it.kind) ? 'wide' : 'free';
-  return `<div class="rart ${shape}">${MUSIC.includes(it.kind) ? '<i class="disc"></i>' : ''}<img src="${esc(p)}" alt="">${src ? `<button class="rplay" type="button" data-r="play" aria-label="Play">${ico('<path d="M8 5.5v13l10.5-6.5z"/>', 0)}</button>` : ''}</div>`;
+  return `<div class="rart ${shape}">${MUSIC.includes(it.kind) ? '<i class="disc"></i>' : ''}<img src="${esc(opt(p, 1280))}"${opt(p, 1280) !== p ? ` data-orig="${esc(p)}"` : ''} alt="">${src ? `<button class="rplay" type="button" data-r="play" aria-label="Play">${ico('<path d="M8 5.5v13l10.5-6.5z"/>', 0)}</button>` : ''}</div>`;
 }
 function renderRec(playing) {
   const { it, msg, from, x } = recData, K = KINDS[it.kind], p = safe(it.img), src = srcName(it);
   const who = from || (recData.h ? NAMES[recData.h] || recData.h : '');
   recEl.className = (p ? 'hasart' : '') + (playing ? ' playing' : '');
   recEl.style.setProperty('--tint', it.tint || '#2a2622');
-  recEl.innerHTML = `${p ? `<div class="rwash" style="background-image:url('${esc(p).replace(/'/g, '%27')}')"></div>` : ''}<div class="rgrain"></div>
+  recEl.innerHTML = `${p ? `<div class="rwash" style="background-image:url('${esc(opt(p, 256)).replace(/'/g, '%27')}')"></div>` : ''}<div class="rgrain"></div>
     <button class="rx" type="button" data-r="close" aria-label="Close">${ico('<path d="M6 6l12 12M18 6 6 18"/>', 2)}</button>
     <main class="rin">
       ${recArt(it, playing)}

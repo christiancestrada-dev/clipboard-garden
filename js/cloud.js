@@ -6,15 +6,9 @@
 // of the code doesn't need to know about accounts; this file maps 'you' <-> your handle.
 
 import { FIREBASE_CONFIG } from './firebase-config.js';
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
-import {
-  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
-  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut
-} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
-import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc,
-  deleteDoc, updateDoc, collection, query, where, onSnapshot, writeBatch, arrayUnion, arrayRemove
-} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
+// The Firebase SDK (~500 KB) loads only for people who are signed in or start signing
+// in. Signed-out visitors, the demo, never download it.
+const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/';
 
 const ready = () => document.documentElement.classList.remove('booting');
 const SIGNED_FLAG = 'clip-signed-in', PREFS = 'clip-prefs';
@@ -23,6 +17,16 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   ready();
 } else {
   document.body.classList.add('cloud-ready');
+  const PENDING = 'clip-auth-pending';
+  let booting = null;
+  const boot = () => booting ||= (async () => {
+  const [{ initializeApp }, {
+    getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+    createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut
+  }, {
+    initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc,
+    deleteDoc, updateDoc, collection, query, where, onSnapshot, writeBatch, arrayUnion, arrayRemove
+  }] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(SDK + f)));
   const app = initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
   const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
@@ -245,8 +249,8 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   window.cloudPrefs = () => { try { localStorage.setItem(PREFS, J({ themes: S.themes, pfp: S.pfp, show: S.show })); } catch {} };
 
   onAuthStateChanged(auth, user => {
-    if (user) start(user);
-    else { localStorage.removeItem(SIGNED_FLAG); ready(); }
+    if (user) { sessionStorage.removeItem(PENDING); start(user); }
+    else { localStorage.removeItem(SIGNED_FLAG); sessionStorage.removeItem(PENDING); ready(); }
   });
 
   /* ---------- sign in / create account ---------- */
@@ -342,4 +346,16 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     open: openAuth,
     signout: async () => { await signOut(auth); localStorage.removeItem(SIGNED_FLAG); location.hash = ''; location.reload(); }
   };
+  })();
+
+  // Signed in before (or mid sign-in, e.g. back from Google): start now. Otherwise
+  // the Sign in button loads the SDK on first use.
+  if (localStorage.getItem(SIGNED_FLAG) || sessionStorage.getItem(PENDING)) boot();
+  else {
+    ready();
+    window.cloudAuth = {
+      open: m => { sessionStorage.setItem(PENDING, '1'); boot().then(() => window.cloudAuth.open(m)); },
+      signout: () => {}
+    };
+  }
 }

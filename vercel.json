@@ -1,3 +1,63 @@
 {
-  "rewrites": [{ "source": "/r/:id", "destination": "/api/r?id=:id" }]
+  "rewrites": [
+    {
+      "source": "/r/:id",
+      "destination": "/api/r?id=:id"
+    }
+  ],
+  "images": {
+    "sizes": [
+      256,
+      640,
+      960,
+      1280
+    ],
+    "formats": [
+      "image/avif",
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2592000,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "upload.wikimedia.org"
+      },
+      {
+        "protocol": "https",
+        "hostname": "thumb.wikimedia.org"
+      },
+      {
+        "protocol": "https",
+        "hostname": "**.substackcdn.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "substackcdn.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "a.ltrbxd.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "**.ltrbxd.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "i.ytimg.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "**.spotifycdn.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "i.scdn.co"
+      },
+      {
+        "protocol": "https",
+        "hostname": "**.mzstatic.com"
+      }
+    ]
+  }
 }

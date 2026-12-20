@@ -68,14 +68,14 @@ function slideHTML(it){
 function fill(s,on){
   const it=reelItem(s.dataset.id);if(!it)return;
   const body=s.querySelector('.body');
-  if(on&&!body.firstChild){body.innerHTML=inner(it);s.querySelector('.rpins').innerHTML=pinsHTML(it)}
+  if(on&&!body.firstChild){body.innerHTML=inner(it,true);s.querySelector('.rpins').innerHTML=pinsHTML(it)}
   if(!on&&body.firstChild&&!playing.has(it.id)){body.innerHTML='';s.querySelector('.rpins').innerHTML=''}
 }
 function refresh(id,{rail=true,pins=false,body=false}={}){
   const s=slideOf(id),it=reelItem(id);if(!s||!it)return;
   if(rail)s.querySelector('.rail').innerHTML=railHTML(it);
   if(pins&&s.querySelector('.body').firstChild)s.querySelector('.rpins').innerHTML=pinsHTML(it);
-  if(body)s.querySelector('.body').innerHTML=inner(it);
+  if(body)s.querySelector('.body').innerHTML=inner(it,true);
 }
 
 /* comments sheet */
@@ -148,7 +148,7 @@ focusEl.addEventListener('click',e=>{
     if(e.target.closest('[data-act=play]')){
       e.preventDefault();e.stopPropagation();
       const s=e.target.closest('.rs'),it=s&&reelItem(s.dataset.id);
-      if(it){it.start=it.start||0;playing.add(it.id);s.querySelector('.body').innerHTML=inner(it)}
+      if(it){it.start=it.start||0;playing.add(it.id);s.querySelector('.body').innerHTML=inner(it,true)}
     }else if(rBub&&!e.target.closest('.rbub')){rBub=null;refresh(focusId,{rail:false,pins:true})}
     else if(e.target.matches('.rs,.rstage'))closeFocus();
     return;

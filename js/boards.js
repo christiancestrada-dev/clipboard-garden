@@ -45,7 +45,7 @@ const savedIn = it => S.boards.filter(b => b.by == 'you' && b.items.includes(it.
 
 function boardCover(b) {
   const pics = boardItems(b).map(pic).filter(Boolean).slice(0, 3);
-  const cell = (src, cls) => `<div class="bc ${cls}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" draggable="false">` : ''}</div>`;
+  const cell = (src, cls) => `<div class="bc ${cls}">${src ? `<img src="${esc(opt(src, 640))}"${opt(src, 640) !== src ? ` data-orig="${esc(src)}"` : ''} alt="" loading="lazy" decoding="async" draggable="false">` : ''}</div>`;
   // one, two or three pictures: full bleed, side by side, or one big plus two small
   return `<div class="bcov n${Math.max(1, pics.length)}">${pics.length ? pics.map((p, i) => cell(p, 'abc'[i])).join('') : cell('', 'a')}</div>`;
 }
