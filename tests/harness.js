@@ -306,6 +306,17 @@ const submit=()=>$('#dr form').requestSubmit();
    ok(!$('.grid.capped')&&!$('.capadd'),'no reserved caption gap');
    ok($('[data-id=blonde] .soc .nb')&&!$('[data-id=blonde] .capadd'),'note button in actions');}
   location.hash='#/maya/all';await W(150);ok(!$('[data-id=spirited] .soc .nb'),'no note button on friends');
+  // ---- books ----
+  ok(parse('https://www.goodreads.com/book/show/28921.The_Remains_of_the_Day')?.kind=='book'&&parse('978-0-571-25869-4')?.kind=='book'&&parse('https://openlibrary.org/works/OL59048W')?.kind=='book'&&parse('https://app.thestorygraph.com/books/abc')?.kind=='book','book links and ISBNs parse');
+  ok(slugTitle('https://www.goodreads.com/book/show/28921.The_Remains_of_the_Day')=='The Remains of the Day'&&bookTitle('Piranesi by Susanna Clarke | Goodreads').sub=='Susanna Clarke','book title fallbacks');
+  location.hash='#/you/all';await W(150);
+  {const w=$('[data-id=remains]');ok(w&&w.querySelector('.gr h3').textContent.includes('Remains')&&w.querySelector('.grst.read')&&$$('[data-id=remains] .grs .f').length==5,'shelf book shows status and stars');}
+  location.hash='#/maya/all';await W(150);
+  {const w=$('[data-id=normalpeople]');ok(w&&w.querySelector('.bk .bobj img')&&w.querySelector('.bkst').textContent.includes('63%')&&w.classList.contains('fx-taped')&&w.classList.contains('has-mat'),'cover book with progress and look');}
+  ok(['kiss','terrace'].every(id=>$(`[data-id=${id}]`).className.includes('fx-'))&&$('[data-id=kiss]').classList.contains('fx-grain'),'friend demo looks');
+  {const it=S.items.find(i=>i.id=='remains');openRecDlg(it);await W(30);ok($('#recf #r-q')&&$('#recf label[for=r-w]').textContent=='Finished','book rec extras');dlg.close();
+   const c=recLink(it,'read it',"Jo",{r:'5',w:'2026-12-01',q:'what dignity is'}).split('#/rec/')[1];location.hash='#/rec/'+c;await W(150);
+   ok($('#rec .rdiary').textContent.includes('Finished')&&$('#rec .rq mark').textContent=='what dignity is','book rec page');}
   location.hash='#/you/all';await W(150);
   {const it=S.items.find(i=>i.id=='blonde');$('[data-id=blonde] [data-act=rec]').click();await W(40);
    ok($('#recf .rmore #r-tr'),'music extras in rec dialog');dlg.close();

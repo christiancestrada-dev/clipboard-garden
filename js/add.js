@@ -46,7 +46,7 @@ async function fetchMeta(it){
       if(x&&it.kind=='substack')Object.assign(d,{cat:x.site,sub:x.author,likes:x.likes});
       if(x&&(it.kind=='link'||it.kind=='applemusic'))d.sub=x.site;
       if(x&&it.kind=='film')d.sub=String(x.director||'').replace(/^Directed by\s*/i,'');
-    }
+    }else if(it.kind=='book')Object.assign(d,await bookMeta(it.url));
   }catch{}
   const cur=S.items.find(x=>x.id==it.id);if(!cur)return;
   if(cur.kind=='substack'&&d.title)d.title=d.title.replace(/\s*[|\-–]\s*[^|]*Substack$/,'').replace(/\s*\|\s*by .*$/,'');
@@ -55,10 +55,10 @@ async function fetchMeta(it){
     const m=d.title.match(/^(.*?)\s*\((\d{4})\)/);if(m){d.title=m[1];d.year=m[2]}
     delete d.date;
   }
-  for(const k of['title','sub','desc','image','logo','date','cat','year'])if(d[k]&&!(cur.edited||{})[k])cur[k]=String(d[k]).slice(0,500);
+  for(const k of['title','sub','desc','image','logo','date','cat','year','pages'])if(d[k]&&!(cur.edited||{})[k])cur[k]=String(d[k]).slice(0,500);
   if(typeof d.likes=='number'&&!cur.likes)cur.likes=d.likes;
   cur.loading=false;
-  if(cur.kind=='spotify'&&pic(cur)&&!cur.tint)cur.tint=await tintOf(pic(cur));
+  if((cur.kind=='spotify'||cur.kind=='book')&&pic(cur)&&!cur.tint)cur.tint=await tintOf(pic(cur));
   render();
 }
 
@@ -163,9 +163,11 @@ function openEdit(it,focus){
   ${note?f('desc','Text',it.desc||it.title,1):f('title',photo?'Caption':'Title',it.title)}
   ${K.who?f('sub',K.who,it.sub):''}
   ${it.kind=='substack'?f('cat','Publication',it.cat):''}
-  ${it.kind=='film'?f('year','Year',it.year):''}
-  ${note||photo||['spotify','youtube'].includes(it.kind)?'':f('desc','Description',it.desc,1)}
-  ${note?'':f('image',it.kind=='spotify'?'Cover image URL':'Image URL',it.img||'')+`<input id="e-file" type="file" accept="image/*" style="margin-top:6px">`}
+  ${it.kind=='film'||it.kind=='book'?f('year','Year',it.year):''}
+  ${it.kind=='book'?`<label for="e-status">Status</label><select id="e-status"><option value="">None</option>${Object.entries(BOOK_STATUS).map(([k,n])=>`<option value="${k}"${it.status==k?' selected':''}>${n}</option>`).join('')}</select>
+  <div class="rtwo"><div>${f('progress','Progress %',it.progress||'')}</div><div>${f('rating','Stars (0–5)',it.rating||'')}</div><div>${f('pages','Pages',it.pages||'')}</div></div>`:''}
+  ${note||photo||['spotify','youtube','book'].includes(it.kind)?'':f('desc','Description',it.desc,1)}
+  ${note?'':f('image',it.kind=='spotify'||it.kind=='book'?'Cover image URL':'Image URL',it.img||'')+`<input id="e-file" type="file" accept="image/*" style="margin-top:6px">`}
   <label for="e-note">Why I love it</label><textarea id="e-note" rows="2" maxlength="240" placeholder="A line for whoever opens this">${esc(it.note||'')}</textarea>
   <label for="e-tags">Tags</label><input id="e-tags" list="e-taglist" autocomplete="off" placeholder="rainy-day, comfort, 2026" value="${esc(tagsOf(it).join(', '))}"><datalist id="e-taglist">${allTags().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
   <div class="row"><button type="button" data-act="close">Cancel</button><button type="submit">Save</button></div></form>`;

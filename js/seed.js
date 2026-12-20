@@ -164,10 +164,22 @@ const SEED=[
   {id:'br2049',by:'leo',d:2,kind:'film',size:'w',style:'still',url:'https://letterboxd.com/film/blade-runner-2049/',title:"Blade Runner 2049",year:'2017',sub:"Denis Villeneuve",desc:"Thirty years after the events of the first film, a new blade runner, LAPD Officer K, unearths a long-buried secret that has the potential to plunge what's left of society into chaos.",image:"https://a.ltrbxd.com/resized/sm/upload/aj/h8/ku/9n/blade-runner-2049-1200-1200-675-675-crop-000000.jpg?v=5263a1d801",fav:15,favBy:["theo", "sam"],c:[{id:'z75',by:'theo',at:hr(45),text:"deakins does not miss",likes:1},{id:'z76',by:'sam',at:hr(44),text:"the orange vegas scenes",likes:1}]},
   {id:'fallen',fx:'vintage',by:'leo',d:5,kind:'film',size:'s',style:'still',url:'https://letterboxd.com/film/fallen-angels/',title:"Fallen Angels",year:'1995',sub:"Wong Kar-Wai",desc:"An assassin goes through obstacles as he attempts to escape his violent lifestyle despite the opposition of his partner, who is secretly attracted to him.",image:"https://a.ltrbxd.com/resized/sm/upload/mr/p7/cy/5h/fallen-angels-1200-1200-675-675-crop-000000.jpg?v=b79bc8eb91",fav:12,favBy:["maya"],c:[{id:'z77',by:'maya',at:hr(110),text:"the motorcycle tunnel ending",likes:3}]},
   {id:'shower',fx:'stamp',by:'leo',d:3,kind:'image',size:'t',style:'print',title:"Sudden Shower over Shin-Ōhashi, 1857",img:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Hiroshige%2C_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake%2C_1857.jpg/960px-Hiroshige%2C_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake%2C_1857.jpg",fav:11,favBy:["ana"],c:[{id:'z78',by:'ana',at:hr(70),text:"van gogh painted his own copy of this",likes:2}]},
-  {id:'seurat',fx:'torn',by:'leo',d:4,kind:'image',size:'w',style:'photo',title:"A Sunday on La Grande Jatte, 1884",img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg/960px-Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg",fav:13,favBy:["priya"],c:[{id:'z79',by:'priya',at:hr(90),text:"all dots. every single one",likes:6}]}
+  {id:'seurat',fx:'torn',by:'leo',d:4,kind:'image',size:'w',style:'photo',title:"A Sunday on La Grande Jatte, 1884",img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg/960px-Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte_--_1884_-_Google_Art_Project.jpg",fav:13,favBy:["priya"],c:[{id:'z79',by:'priya',at:hr(90),text:"all dots. every single one",likes:6}]},
+  // books: details and covers from Open Library
+  {id:'remains',by:'you',d:4,kind:'book',size:'t',style:'shelf',url:'https://openlibrary.org/works/OL59048W',title:'The Remains of the Day',sub:'Kazuo Ishiguro',year:'1989',pages:'253',img:'https://covers.openlibrary.org/b/id/95742-L.jpg',status:'read',rating:5,bg:'cream',c:[],hl:[]},
+  {id:'normalpeople',by:'maya',d:0,kind:'book',size:'t',style:'cover',url:'https://openlibrary.org/works/OL20150260W',title:'Normal People',sub:'Sally Rooney',year:'2018',pages:'304',img:'https://covers.openlibrary.org/b/id/8794265-L.jpg',status:'reading',progress:63,fx:'taped',bg:'blush',c:[],hl:[]},
+  {id:'overstory',by:'theo',d:1,kind:'book',size:'t',style:'shelf',url:'https://openlibrary.org/works/OL19074847W',title:'The Overstory',sub:'Richard Powers',year:'2018',pages:'531',img:'https://covers.openlibrary.org/b/id/8758252-L.jpg',status:'reading',progress:41,c:[],hl:[]},
+  {id:'sweetgrass',by:'jules',d:2,kind:'book',size:'t',style:'cover',url:'https://openlibrary.org/works/OL16819897W',title:'Braiding Sweetgrass',sub:'Robin Wall Kimmerer',year:'2013',pages:'409',img:'https://covers.openlibrary.org/b/id/7281575-L.jpg',status:'read',rating:4.5,fx:'polaroid',bg:'sage',c:[],hl:[]},
+  {id:'bluets',by:'ana',d:1,kind:'book',size:'s',style:'cover',url:'https://openlibrary.org/works/OL5814581W',title:'Bluets',sub:'Maggie Nelson',year:'2009',pages:'112',img:'https://covers.openlibrary.org/b/id/8457107-L.jpg',status:'read',rating:5,fx:'grain',bg:'kraft',c:[],hl:[]},
+  {id:'hmart',by:'sam',d:3,kind:'book',size:'t',style:'shelf',url:'https://openlibrary.org/works/OL22448002W',title:'Crying in H Mart',sub:'Michelle Zauner',year:'2021',pages:'256',img:'https://covers.openlibrary.org/b/id/10462708-L.jpg',status:'read',rating:4,c:[],hl:[]},
+  {id:'piranesi',by:'priya',d:0,kind:'book',size:'t',style:'cover',url:'https://openlibrary.org/works/OL20893680W',title:'Piranesi',sub:'Susanna Clarke',year:'2020',pages:'272',img:'https://covers.openlibrary.org/b/id/10226290-L.jpg',status:'read',rating:4.5,fx:'pinned',bg:'dots',c:[],hl:[]},
+  {id:'klara',by:'leo',d:2,kind:'book',size:'t',style:'cover',url:'https://openlibrary.org/works/OL20883297W',title:'Klara and the Sun',sub:'Kazuo Ishiguro',year:'2021',pages:'330',img:'https://covers.openlibrary.org/b/id/10648686-L.jpg',status:'want',fx:'stamp',bg:'ink',c:[],hl:[]},
 ];
 // Demo captions: the owner's line on why it's there, plus a few tags.
 const CAPTIONS={
+  remains:['Stevens, and the bit on the pier.',['rereads']],normalpeople:['Reading it on the train, slowly on purpose.'],
+  overstory:['Halfway and I look at trees differently now.'],bluets:['Read it in one sitting, twice.'],
+  hmart:['Called my mom after.',['family']],piranesi:['The house is beautiful and the house is kind.'],
   blonde:['Ivy at 2am, every time.',['night-drives']],star:['Watch the train windows.',['music-videos']],
   wanderer:['My wallpaper since freshman year.'],pastlives:['Called my mom after.',['crying']],
   doorknobs:['Sent this to the whole group chat.'],mood:['Every frame could be a poster.'],
@@ -181,6 +193,17 @@ const CAPTIONS={
   okc:['Let Down on the night bus.',['night-drives']],budapest:['Symmetry all the way down.'],br2049:['Watched it twice in one week.'],temeraire:['That sky.']
 };
 SEED.forEach(i=>{const c=CAPTIONS[i.id];if(c){i.note??=c[0];if(c[1])i.tags??=c[1]}});
+// Demo looks: each friend stacks finishes and backgrounds in their own way.
+const LOOKS={
+  kiss:['polaroid taped grain','blush'],terrace:['arch','cream'],chungking:['vintage grain'],mayanote:['taped','butter'],lostin:['','blush'],
+  hunters:['stamp mono','cream'],parasite:['mono grain'],rulers:['cutout'],mbdtf:['','ink'],
+  eternal:['polaroid vintage grain','sage'],whiplash:['riso'],flowerboy:['sticker','butter'],swimming:['','sky'],
+  pearl:['arch','kraft'],rainyday:['torn taped'],parasol:['polaroid pinned','cream'],sunrise:['grain'],cmbyn:['','kraft'],
+  columbus:['mono','grid'],loneliness:['riso'],discovery:['cutout'],aftersun:['polaroid vintage','cream'],
+  impression:['taped','dots'],walk:['pinned','lined'],sunflowers:['stamp pinned'],vectors:['riso grain'],
+  shower:['stamp','ink'],seurat:['torn grain'],fallen:['vintage'],dsotm:['cutout','ink'],temeraire:['polaroid taped','cream']
+};
+
 const SEED_STICKIES=[
   {id:'n1',by:'you',anchor:'blonde',fx:.66,fy:.5,text:'play on the drive home',color:'yellow',font:'sans',size:'m',rot:-4},
   {id:'n2',by:'you',anchor:'star',fx:.9,fy:.78,text:'favorite music video ever made',color:'pink',font:'hand',size:'m',rot:5},
@@ -216,6 +239,9 @@ S.stickies=S.stickies||[];S.show=S.show||'all';
 // One-time: give saved demo boards the sample finishes added later.
 S.stickies=S.stickies.filter(x=>!x.art);delete S.stickerLib;delete S.stkrSeeded;
 if(!S.capSeeded){S.items.forEach(i=>{const c=CAPTIONS[i.id];if(c&&!i.note){i.note=c[0];if(c[1]&&!(i.tags||[]).length)i.tags=c[1]}});S.capSeeded=true}
+// One-time: new demo books, and the friends' demo looks.
+if(!S.bookSeeded){const have=new Set(S.items.map(i=>i.id));SEED.filter(i=>i.kind=='book'&&!have.has(i.id)).forEach(i=>{const n=structuredClone(i),c=CAPTIONS[i.id];if(c){n.note=c[0];if(c[1])n.tags=c[1]}S.items.push(n)});S.bookSeeded=true}
+if(!S.lookSeeded){S.items.forEach(i=>{const l=LOOKS[i.id];if(!l||(i.by||'you')=='you')return;if(l[0])i.fx=l[0];else delete i.fx;if(l[1])i.bg=l[1]});S.lookSeeded=true}
 if(!S.fxSeeded){const f=new Map(SEED.filter(i=>i.fx).map(i=>[i.id,i.fx]));S.items.forEach(i=>{if(!i.fx&&f.has(i.id))i.fx=f.get(i.id)});S.fxSeeded=true}
 {
   const mid=new Date();mid.setHours(0,0,0,0);
@@ -237,9 +263,9 @@ let openId=null,tab='comments',replyTo=null,pendingPin=null,openBub=null,compose
 const ORDER=['you',...Object.keys(PEOPLE).filter(p=>p!='you')];
 const V={who:'you',board:null,tab:null,all:false};
 const ownerOf=it=>it.by||'you';
-const FORDER=['spotify','youtube','substack','film','applemusic','soundcloud','vimeo','instagram','tiktok','x','image','note','link'];
-const FLABEL={spotify:'Spotify',youtube:'YouTube',substack:'Substack',film:'Letterboxd',applemusic:'Apple Music',soundcloud:'SoundCloud',vimeo:'Vimeo',instagram:'Instagram',tiktok:'TikTok',x:'X',image:'Photos',note:'Notes',link:'Other'};
-const FCOL={spotify:'#1ed760',youtube:'#ff0033',substack:'#ff6719',film:'#00e054',applemusic:'#fa2d48',soundcloud:'#ff5500',vimeo:'#17a5e6',instagram:'#d62976',tiktok:'#111',x:'#111',image:'#8a7cff',note:'#e8c547',link:'#9a9a9a'};
+const FORDER=['spotify','youtube','substack','film','book','applemusic','soundcloud','vimeo','instagram','tiktok','x','image','note','link'];
+const FLABEL={spotify:'Spotify',youtube:'YouTube',substack:'Substack',film:'Letterboxd',book:'Books',applemusic:'Apple Music',soundcloud:'SoundCloud',vimeo:'Vimeo',instagram:'Instagram',tiktok:'TikTok',x:'X',image:'Photos',note:'Notes',link:'Other'};
+const FCOL={spotify:'#1ed760',youtube:'#ff0033',substack:'#ff6719',film:'#00e054',book:'#b5651d',applemusic:'#fa2d48',soundcloud:'#ff5500',vimeo:'#17a5e6',instagram:'#d62976',tiktok:'#111',x:'#111',image:'#8a7cff',note:'#e8c547',link:'#9a9a9a'};
 S.filter=S.filter=='all'||FORDER.includes(S.filter)?S.filter:'all';
 const possessive=w=>w=='you'?'Your clipboard':w=='home'?'Today’s clipboard':`${w}’s clipboard`;
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};

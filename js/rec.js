@@ -18,10 +18,13 @@ const unb64u = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g
 // moment for music, a start time for video, place and date for photos, a pulled
 // line for writing. Each is a short string in the link (x).
 const FILM = ['film'], VIDEO = ['youtube', 'vimeo', 'tiktok', 'instagram'], WORDS = ['substack', 'link', 'x'];
-const recGroup = k => FILM.includes(k) ? 'film' : ['spotify', 'applemusic', 'soundcloud'].includes(k) ? 'music' : VIDEO.includes(k) ? 'video' : k == 'image' ? 'photo' : WORDS.includes(k) ? 'words' : '';
+const recGroup = k => FILM.includes(k) ? 'film' : k == 'book' ? 'book' : ['spotify', 'applemusic', 'soundcloud'].includes(k) ? 'music' : VIDEO.includes(k) ? 'video' : k == 'image' ? 'photo' : WORDS.includes(k) ? 'words' : '';
 const X_KEYS = ['r', 'w', 'lk', 'rw', 'tr', 'at', 'pl', 'dt', 'q'];
 const toSec = t => { const m = String(t || '').trim().match(/^(?:(\d+):)?(\d{1,2})(?::(\d{2}))?$/); if (!m) return 0; return m[3] != null ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] : (+m[1] || 0) * 60 + +m[2]; };
 const stars = r => [1, 2, 3, 4, 5].map(i => `<i class="${r >= i ? 'f' : r >= i - .5 ? 'h' : ''}">★</i>`).join('');
+// films and books share the diary line; only the words differ
+const DIARY = { film: { on: 'Watched', re: 'Rewatch', did: 'Rewatched', verb: 'reviewed this' }, book: { on: 'Finished', re: 'Reread', did: 'Reread', verb: 'reviewed this' } };
+const diaryG = g => g == 'film' || g == 'book';
 const fmtDate = d => { const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
 
 function recObj(it, msg, from, x) {
@@ -138,15 +141,17 @@ function recFields(it) {
   const rv = ownerOf(it) == 'you' && it.rv ? it.rv : null, pv = k => rv?.[k] || '';
   const g = recGroup(it.kind), f = (id, label, ph, type = 'text', v = pv(id)) => `<label for="r-${id}">${label}</label><input id="r-${id}" type="${type}" maxlength="120" placeholder="${ph}" value="${esc(v)}">`;
   const body = {
+    book: '',
     film: `<label>Rating</label><div class="rrate"><span class="rstars" data-r="${+pv('r') || 0}">${starBtns(+pv('r') || 0)}</span><button type="button" id="r-lk" class="rlk${pv('lk') ? ' on' : ''}" aria-label="Liked">♥</button></div>
       <div class="rtwo"><div>${f('w', 'Watched', '', 'date', pv('w') || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}</div><label class="rchk"><input id="r-rw" type="checkbox"${pv('rw') ? ' checked' : ''}> Rewatch</label></div>`,
     music: `<div class="rtwo"><div>${f('tr', 'Listen for', 'Self Control')}</div><div>${f('at', 'At', '2:41')}</div></div>`,
     video: f('at', 'Start at', '1:24'),
     photo: `<div class="rtwo"><div>${f('pl', 'Where', 'Kyoto')}</div><div>${f('dt', 'When', 'Summer 2025')}</div></div>`,
     words: `<label for="r-q">A line from it</label><textarea id="r-q" rows="2" maxlength="120" placeholder="The sentence that got you">${esc(pv('q'))}</textarea>`,
-  }[g];
-  const sum = { film: 'Rating, date, rewatch', music: 'A track, a moment', video: 'Start time', photo: 'Where and when', words: 'A line from it' }[g];
-  return body ? `<details class="rmore"${g == 'film' || rv ? ' open' : ''}><summary>${sum}</summary>${body}</details>` : '';
+  }[g == 'book' ? 'film' : g];
+  const bodyB = g == 'book' ? body.replace("'Watched'", "'Finished'").replace('> Rewatch<', '> Reread<').replace(/Watched<\/label>/, 'Finished</label>') + `<label for="r-q">A line from it</label><textarea id="r-q" rows="2" maxlength="120" placeholder="The sentence that got you">${esc(pv('q'))}</textarea>` : body;
+  const sum = { book: 'Rating, date, a line', film: 'Rating, date, rewatch', music: 'A track, a moment', video: 'Start time', photo: 'Where and when', words: 'A line from it' }[g];
+  return bodyB ? `<details class="rmore"${diaryG(g) || rv ? ' open' : ''}><summary>${sum}</summary>${bodyB}</details>` : '';
 }
 function recExtras() {
   const v = id => ($('#r-' + id)?.value || '').trim(), x = {};
@@ -160,7 +165,8 @@ function recExtras() {
 }
 function recExtraHTML(it, x) {
   const g = recGroup(it.kind), out = [];
-  if (g == 'film' && (x.r || x.lk || x.rw || x.w)) out.push(`<p class="rdiary">${x.r ? `<span class="rst">${stars(+x.r)}</span>` : ''}${x.lk ? '<span class="rhrt">♥</span>' : ''}${x.rw ? '<span class="rrw" title="Rewatch">↻</span>' : ''}${x.w ? `<span>${x.rw ? 'Rewatched' : 'Watched'} ${esc(fmtDate(x.w))}</span>` : ''}</p>`);
+  if (diaryG(g) && (x.r || x.lk || x.rw || x.w)) out.push(`<p class="rdiary">${x.r ? `<span class="rst">${stars(+x.r)}</span>` : ''}${x.lk ? '<span class="rhrt">♥</span>' : ''}${x.rw ? `<span class="rrw" title="${DIARY[g].re}">↻</span>` : ''}${x.w ? `<span>${x.rw ? DIARY[g].did : DIARY[g].on} ${esc(fmtDate(x.w))}</span>` : ''}</p>`);
+  if (g == 'book' && x.q) out.push(`<p class="rq"><mark>${esc(x.q)}</mark></p>`);
   if (g == 'music' && (x.tr || x.at)) out.push(`<p class="rlisten"><span class="rbars"><i></i><i></i><i></i><i></i></span>${x.tr ? `Listen for <b>${esc(x.tr)}</b>` : 'Listen'}${x.at ? ` at <b>${esc(x.at)}</b>` : ''}</p>`);
   if (g == 'video' && x.at && toSec(x.at)) out.push(`<p class="rlisten">Starts at <b>${esc(x.at)}</b></p>`);
   if (g == 'photo' && (x.pl || x.dt)) out.push(`<p class="rwhere">${[x.pl, x.dt].filter(Boolean).map(esc).join(', ')}</p>`);
@@ -173,7 +179,7 @@ function rvLine(it) {
   const x = it.rv; if (!x) return '';
   const g = recGroup(it.kind), who = x.by && x.by != 'you' ? `<span class="rvby">${esc(x.by)}</span>` : '';
   let h = '';
-  if (g == 'film' && (x.r || x.lk || x.w)) h = `${x.r ? `<span class="rst">${stars(+x.r)}</span>` : ''}${x.lk ? '<span class="rhrt">♥</span>' : ''}${x.w ? `<span>${x.rw ? 'Rewatched' : 'Watched'} ${esc(fmtDate(x.w))}</span>` : ''}`;
+  if (diaryG(g) && (x.r || x.lk || x.w)) h = `${x.r ? `<span class="rst">${stars(+x.r)}</span>` : ''}${x.lk ? '<span class="rhrt">♥</span>' : ''}${x.w ? `<span>${x.rw ? DIARY[g].did : DIARY[g].on} ${esc(fmtDate(x.w))}</span>` : ''}`;
   else if (g == 'music' && (x.tr || x.at)) h = `<span>${x.tr ? `Listen for <b>${esc(x.tr)}</b>` : 'Listen'}${x.at ? ` at <b>${esc(x.at)}</b>` : ''}</span>`;
   else if (g == 'video' && x.at) h = `<span>From <b>${esc(x.at)}</b></span>`;
   else if (g == 'photo' && (x.pl || x.dt)) h = `<span>${[x.pl, x.dt].filter(Boolean).map(esc).join(', ')}</span>`;
@@ -187,7 +193,7 @@ function rvLine(it) {
 function recNote(it, msg, who, x, ts) {
   const extra = recExtraHTML(it, x);
   if (!msg && !extra && !who) return '';
-  const film = recGroup(it.kind) == 'film' && (x.r || x.lk);
+  const film = diaryG(recGroup(it.kind)) && (x.r || x.lk);
   const av = recData.h ? avatar(recData.h, 'rfa') : `<span class="rfa">${esc((who || '?')[0].toUpperCase())}</span>`;
   const when = ts ? new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
   return `<article class="rnote">

@@ -167,6 +167,11 @@ document.addEventListener('submit',async e=>{
     const it=S.items.find(x=>x.id==e.target.dataset.id);if(!it)return dlg.close();
     it.edited=it.edited||{};
     for(const k of['title','sub','desc','cat','year']){const f=$('#e-'+k);if(f&&f.value!==String(it[k]??'')){it[k]=f.value.trim();it.edited[k]=1}}
+    if(it.kind=='book'){
+      const st=$('#e-status')?.value;if(st)it.status=st;else delete it.status;
+      const num=(id,lo,hi,step)=>{const v=parseFloat($('#e-'+id)?.value);return isNaN(v)?null:Math.max(lo,Math.min(hi,Math.round(v/step)*step))};
+      for(const [k,lo,hi,step] of [['progress',0,100,1],['rating',0,5,.5],['pages',1,9999,1]]){const v=num(k,lo,hi,step);if(v)it[k]=v;else delete it[k]}
+    }
     {const n=$('#e-note');if(n){const v=n.value.trim().slice(0,240);if(v)it.note=v;else delete it.note}
      const t=$('#e-tags');if(t){const v=parseTags(t.value);if(v.length)it.tags=v;else delete it.tags}}
     const before=pic(it),u=$('#e-image'),file=$('#e-file')?.files[0];

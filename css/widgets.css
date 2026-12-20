@@ -129,3 +129,54 @@
 
 .k-instagram,.k-x,.k-tiktok,.k-applemusic,.k-soundcloud,.k-vimeo{--rad:12px}
 .emb{position:absolute;inset:0;background:#fff}
+
+/* ---------- books ---------- */
+/* cover: the book itself, standing on the color of its cover */
+.bk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12%;padding:12% 10% 14%;box-sizing:border-box;background:radial-gradient(120% 90% at 50% 30%,color-mix(in srgb,var(--tint,#6b5a48) 70%,#fff),var(--tint,#6b5a48));color:#fff;text-decoration:none;overflow:hidden}
+.bobj{position:relative;height:min(78%,calc(100cqw * 1.05));aspect-ratio:2/3;flex:none;transform:perspective(900px) rotateY(-14deg);transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.w:hover .bobj{transform:perspective(900px) rotateY(-4deg) translateY(-3px)}
+.bobj .bc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px 4px 4px 2px;box-shadow:0 2px 3px rgba(0,0,0,.25),18px 26px 34px -14px rgba(0,0,0,.55)}
+.bobj .bsp{position:absolute;left:0;top:0;bottom:0;width:7%;border-radius:2px 0 0 2px;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.2) 45%,rgba(0,0,0,.12));pointer-events:none}
+.bobj .bpg{position:absolute;top:1.5%;bottom:1.5%;right:-4.5%;width:5%;border-radius:0 3px 3px 0;background:repeating-linear-gradient(90deg,#f3efe6 0 1px,#d9d2c4 1px 2px);transform:skewY(-2deg);z-index:-1;box-shadow:2px 2px 6px rgba(0,0,0,.25)}
+.bc.blank{display:flex;flex-direction:column;justify-content:space-between;padding:14% 12%;box-sizing:border-box;background:#2b2620;color:#f3ead8}
+.bc.blank b{font:500 clamp(13px,9cqw,22px)/1.15 var(--serif)}
+.bc.blank span{font-size:11px;opacity:.7}
+.bkt{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;max-width:100%;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.bkt b{font:500 15px/1.2 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bkt span{font-size:12px;opacity:.85}
+.bks,.grs{color:rgba(255,255,255,.35);letter-spacing:1px;font-size:13px}
+.bks i,.grs i{font-style:normal}
+.bks .f{color:#fff}
+.bks .h{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.35) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bkst{margin-bottom:5px;padding:3px 9px;border-radius:11px;background:rgba(255,255,255,.9);color:#1b1a19;font:600 11px var(--ui);text-shadow:none}
+.s-s .bkt{display:none}
+.s-s .bk{padding:10%}
+.s-s .bobj{height:86%}
+.s-w .bk,.s-l .bk{flex-direction:row;justify-content:center;gap:8%;padding:8% 9%}
+.s-w .bobj{height:84%}
+.s-w .bkt{align-items:flex-start;text-align:left;max-width:45%}
+.s-w .bkt b{font-size:20px}
+
+/* shelf: a reading-log card */
+.gr{position:absolute;inset:0;display:flex;gap:14px;padding:16px;box-sizing:border-box;background:#f4f1ea;color:#382110;text-decoration:none;font-family:Georgia,'Times New Roman',serif}
+.grc{flex:none;width:38%;max-width:150px;align-self:flex-start;aspect-ratio:2/3;position:relative}
+.grc .bc{width:100%;height:100%;object-fit:cover;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.grt{min-width:0;display:flex;flex-direction:column;gap:5px}
+.grt h3{margin:0;font:700 17px/1.2 Georgia,serif;color:#382110}
+.grt .by{margin:0;font-size:13px;color:#555}
+.grt .by b{font-weight:400;color:#382110;text-decoration:underline;text-decoration-color:rgba(0,0,0,.2)}
+.grs{color:#d6d0c4;font-size:16px}
+.grs .f{color:#e87400}
+.grs .h{background:linear-gradient(90deg,#e87400 50%,#d6d0c4 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grst{align-self:flex-start;margin-top:2px;padding:5px 10px;border-radius:3px;background:#409d69;color:#fff;font:600 12px var(--ui)}
+.grst.want{background:#fff;color:#409d69;border:1px solid #409d69}
+.grst.read{background:#e9e4d8;color:#382110}
+.grp{height:6px;border-radius:3px;background:#e2dccd;overflow:hidden;margin-top:4px}
+.grp i{display:block;height:100%;background:#409d69}
+.grt small{font:12px var(--ui);color:#777}
+.grm{margin-top:auto}
+.s-t .gr{flex-direction:column}
+.s-t .grc{width:52%;max-width:none}
+.s-s .gr{padding:10px}
+.s-s .grt{display:none}
+.s-s .grc{width:100%;max-width:none;height:100%;aspect-ratio:auto}

@@ -30,6 +30,7 @@ const KINDS={
   instagram:{label:'Instagram',size:'t',styles:['player']},
   x:{label:'X',size:'t',styles:['player']},
   tiktok:{label:'TikTok',size:'t',styles:['player']},
+  book:{label:'Book',size:'t',styles:['cover','shelf'],who:'Author'},
   link:{label:'Link',size:'s',styles:['card','photo']},
   image:{label:'Photo',size:'s',styles:['photo','print']},
   note:{label:'Note',size:'s',styles:['note','quote']}
@@ -75,6 +76,8 @@ const HL={yellow:'#ffe86b',pink:'#ffb8d9',green:'#bff3a8',blue:'#b4dcff',orange:
 const STK_COLORS={yellow:'#fff27a',pink:'#ffc6de',blue:'#c3e3ff',green:'#cdf2b6',orange:'#ffd3a5',lilac:'#e2d4ff',white:'#fbfbf6'};
 
 function parse(raw){
+  const isbn=String(raw).trim().replace(/^isbn:?\s*/i,'').replace(/-/g,'');
+  if(/^(97[89]\d{10}|\d{9}[\dXx])$/.test(isbn))return{url:'https://openlibrary.org/isbn/'+isbn,host:'openlibrary.org',kind:'book'};
   let u;try{u=new URL(String(raw).trim())}catch{return null}
   if(!/^https?:$/.test(u.protocol))return null;
   const h=u.hostname.replace(/^(www|m|mobile)\./,''),path=u.pathname;
@@ -92,6 +95,7 @@ function parse(raw){
   if(h.endsWith('tiktok.com')&&(m=path.match(/\/video\/(\d+)/)))return{...o,kind:'tiktok',id:m[1]};
   if(h.endsWith('substack.com')||path.startsWith('/p/'))return{...o,kind:'substack'};
   if(h.endsWith('letterboxd.com')||h.endsWith('imdb.com'))return{...o,kind:'film'};
+  if(h.endsWith('goodreads.com')&&path.includes('/book/')||h.endsWith('thestorygraph.com')&&path.includes('/books/')||h=='openlibrary.org'&&/^\/(works|books|isbn)\//.test(path)||h=='bookshop.org'&&path.includes('/books/')||h.startsWith('books.google.'))return{...o,kind:'book'};
   if(/\.(png|jpe?g|gif|webp|avif)$/i.test(path))return{...o,kind:'image'};
   return{...o,kind:'link'};
 }
