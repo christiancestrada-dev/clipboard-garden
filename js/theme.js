@@ -9,7 +9,7 @@ function place(pop,btn){
   if(innerWidth<=700){pop.style.bottom='74px';pop.style.left=Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,r.left+r.width/2-pop.offsetWidth/2))+'px';return}
   pop.style.left=r.right+12+'px';pop.style.top=Math.max(12,Math.min(r.top-8,innerHeight-pop.offsetHeight-12))+'px';
 }
-function closePops(){theme.classList.remove('on');$('#more')?.classList.remove('on');$('#morebtn')?.classList.remove('on');$('#bpop')?.classList.remove('on');$('#fpop')?.classList.remove('on');$('#themebtn').classList.remove('on');$('#people')?.classList.remove('on');$('#who')?.classList.remove('on')}
+function closePops(){theme.classList.remove('on');$('#more')?.classList.remove('on');$('#morebtn')?.classList.remove('on');$('#bpop')?.classList.remove('on');$('#fpop')?.classList.remove('on');$('#fxpop')?.classList.remove('on');$('#themebtn').classList.remove('on');$('#people')?.classList.remove('on');$('#who')?.classList.remove('on')}
 function drawWheel(c){
   const x=c.getContext('2d'),r=c.width/2;
   const g=x.createConicGradient(-Math.PI/2,r,r);

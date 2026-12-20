@@ -42,6 +42,26 @@ $('#filters').onclick=e=>{
   const r=b.getBoundingClientRect();fpop.style.top=r.bottom+8+'px';fpop.style.left=Math.min(innerWidth-242,Math.max(12,r.left+r.width/2-115))+'px';fpop.style.right='auto';
   fpop.classList.add('on');
 };
+// finishes: one chip per finish, grouped; picking one swaps out others in its group
+const fxpop=$('#fxpop');let fxFor=null;
+const FX_NAME=Object.fromEntries(FINISHES);
+function fxPopHTML(it){
+  return FX_GROUPS.map(([g,l])=>`<div class="fxg"><b>${g}</b><div>${l.map(f=>`<button type="button" data-fx="${f}" class="${fxList(it).includes(f)?'on':''}">${FX_NAME[f]}</button>`).join('')}</div></div>`).join('')
+    +`<button type="button" class="fxclr" data-fx=""${fxList(it).length?'':' disabled'}>Clear all</button>`;
+}
+function openFxPop(it,b){
+  const on=fxpop.classList.contains('on')&&fxFor==it.id;closePops();if(on)return;
+  fxFor=it.id;fxpop.innerHTML=fxPopHTML(it);
+  const r=b.getBoundingClientRect();fxpop.classList.add('on');
+  const h=fxpop.offsetHeight,top=r.bottom+8+h>innerHeight?Math.max(12,r.top-8-h):r.bottom+8;
+  fxpop.style.top=top+'px';fxpop.style.left=Math.min(innerWidth-fxpop.offsetWidth-12,Math.max(12,r.left+r.width/2-fxpop.offsetWidth/2))+'px';fxpop.style.right='auto';
+}
+fxpop.onclick=e=>{
+  e.stopPropagation();
+  const b=e.target.closest('[data-fx]'),it=S.items.find(i=>i.id==fxFor);if(!b||!it)return;
+  if(b.dataset.fx)toggleFx(it,b.dataset.fx);else delete it.fx;
+  render();fxpop.innerHTML=fxPopHTML(it);
+};
 fpop.onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;S.filter=b.dataset.filter;openBub=null;closePops();render()};
 $('#showseg').onclick=e=>{const b=e.target.closest('[data-show]');if(!b)return;S.show=b.dataset.show;openBub=null;if(S.show=='none'){endEdit();selSticky=null;renderStickies()}render()};
 $('#stickybtn').onclick=e=>{e.stopPropagation();if(V.who!='you')return;if(S.show=='none'){S.show='all';render()}newSticky()};
@@ -99,6 +119,7 @@ document.addEventListener('click',e=>{
     case 'boardcopy':{e.preventDefault();const b=boardById(a.dataset.b);if(!b)break;const nb={id:'b-'+uid(),by:'you',name:b.name,desc:b.desc||'',private:false,onProfile:true,items:[...b.items],from:b.by};S.boards.push(nb);render();toast(`Saved “${b.name}” to your boards`,()=>{S.boards.splice(S.boards.indexOf(nb),1);render()});break}
     case 'del':if(it){const i=S.items.indexOf(it);S.items.splice(i,1);playing.delete(it.id);if(openId==it.id)closeDrawer();render();toast('Removed',()=>{S.items.splice(i,0,it);render()})}break;
     case 'close':dlg.close();break;
+    case 'fxmenu':e.preventDefault();e.stopPropagation();if(it)openFxPop(it,a);break;
     case 'rec':e.preventDefault();e.stopPropagation();if(it)openRecDlg(it);break;
     case 'save':e.preventDefault();e.stopPropagation();if(it)openSavePicker(it,a);break;
     case 'boardnew':e.preventDefault();pendingSave=null;openBoardDialog();break;
@@ -112,7 +133,6 @@ document.addEventListener('keydown',e=>{
   if(e.key=='Escape'&&!dlg.open&&!e.target.closest?.('.sticky')){if(openBub){openBub=null;render()}else if(openId)closeDrawer();closePops()}
 });
 document.addEventListener('change',e=>{
-  if(e.target.dataset.act=='fx'){const it=itemOf(e.target);if(it){if(e.target.value)it.fx=e.target.value;else delete it.fx;render()}}
   if(e.target.dataset.act=='style'){const it=itemOf(e.target);if(it){it.style=e.target.value;playing.delete(it.id);render()}}
 });
 document.addEventListener('submit',async e=>{

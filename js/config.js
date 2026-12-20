@@ -34,6 +34,17 @@ const KINDS={
   image:{label:'Photo',size:'s',styles:['photo','print']},
   note:{label:'Note',size:'s',styles:['note','quote']}
 };
+// Finishes stack, one from each group: a frame, a way it hangs, a tone, a texture.
+// it.fx is a space-separated list, e.g. "polaroid taped vintage grain".
+const FX_GROUPS=[['Frame',['polaroid','stamp','torn','sticker','arch','cutout']],['Hang',['taped','pinned']],['Tone',['riso','vintage','mono']],['Texture',['grain']]];
+const fxList=it=>String(it.fx||'').split(/\s+/).filter(f=>FX_GROUPS.some(([,g])=>g.includes(f)));
+const fxClass=it=>fxList(it).map(f=>' fx-'+f).join('');
+function toggleFx(it,f){
+  const g=FX_GROUPS.find(([,l])=>l.includes(f))?.[1];if(!g)return;
+  const had=fxList(it).includes(f),next=fxList(it).filter(x=>!g.includes(x));
+  if(!had)next.push(f);
+  if(next.length)it.fx=next.join(' ');else delete it.fx;
+}
 const FINISHES=[['','Plain'],['polaroid','Polaroid'],['stamp','Stamp'],['torn','Torn'],['taped','Taped'],['pinned','Pinned'],['sticker','Sticker'],['arch','Arch'],['cutout','Cutout'],['riso','Riso'],['grain','Grain'],['vintage','Vintage'],['mono','Mono']];
 const STYLE_NAMES={embed:'Embed',feed:'Feed',photo:'Photo',player:'Player',cover:'Cover',post:'Post',still:'Still',card:'Card',print:'Print',note:'Note',quote:'Quote'};
 const SP_TYPE={track:'Song',album:'Album',playlist:'Playlist',episode:'Episode',show:'Podcast',artist:'Artist'};

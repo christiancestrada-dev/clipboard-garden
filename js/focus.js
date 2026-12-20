@@ -61,7 +61,7 @@ function capHTML(it){
 }
 function slideHTML(it){
   return `<section class="rs" data-id="${esc(it.id)}"><div class="rstage">
-    <div class="w fw k-${it.kind} s-${it.size} st-${it.style}${it.fx?' fx-'+it.fx:''}" data-id="${esc(it.id)}" style="--r:0deg"><div class="body"></div><div class="rpins"></div></div>
+    <div class="w fw k-${it.kind} s-${it.size} st-${it.style}${fxClass(it)}" data-id="${esc(it.id)}" style="--r:0deg"><div class="body"></div><div class="rpins"></div></div>
     <div class="rail">${railHTML(it)}</div></div><div class="rcap">${capHTML(it)}</div></section>`;
 }
 // Only slides near the screen hold their embed; far ones are emptied.

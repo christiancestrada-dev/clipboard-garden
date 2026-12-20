@@ -157,7 +157,7 @@ function tools(it){
   const st=styles(it);
   return SIZES.map(([k,n,p])=>`<button data-act="size" data-v="${k}" class="${it.size==k?'on':''}" title="${n}" aria-label="${n}" type="button">${ico(p)}</button>`).join('')
   +(st.length>1?`<select data-act="style" aria-label="Widget type">${st.map(s=>`<option value="${s}"${it.style==s?' selected':''}>${STYLE_NAMES[s]}</option>`).join('')}</select>`:'')
-  +`<select data-act="fx" aria-label="Finish" title="Finish">${FINISHES.map(([v,n])=>`<option value="${v}"${(it.fx||'')==v?' selected':''}>${n}</option>`).join('')}</select>`
+  +`<button data-act="fxmenu" class="fxb" type="button" aria-label="Finishes" title="Finishes">${ico('<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/>')}${fxList(it).length?`<small>${fxList(it).length}</small>`:''}</button>`
   +`<button data-act="edit" title="Edit" aria-label="Edit" type="button">${ico('<path d="M5 19l1.2-4.6L15.5 5l3.5 3.5-9.4 9.3z"/>')}</button>`
   +`<button data-act="del" title="Remove" aria-label="Remove" type="button">${ico(I.x)}</button>`;
 }
@@ -206,14 +206,14 @@ function render(){
     g.items.forEach((it,i)=>{
       const st=styles(it);if(!st.includes(it.style))it.style=st[0];
       let el=els.get(it.id);
-      if(!el){el=document.createElement('div');el.dataset.id=it.id;el.innerHTML='<div class="body"></div><div class="ov"></div><div class="tools glass"></div><div class="capt"></div>';els.set(it.id,el)}
+      if(!el){el=document.createElement('div');el.dataset.id=it.id;el.innerHTML='<div class="body"></div><div class="ov"></div><div class="tools glass"></div><div class="capt"></div><i class="fxa"></i>';els.set(it.id,el)}
       const sig=JSON.stringify([it.style,it.size,it.title,it.sub,it.desc,it.cat,it.image,it.img,it.logo,it.url,it.tint,it.date,it.year,it.start,playing.has(it.id),it.kind=='substack'?[it.liked,it.c.length,it.hl]:0]);
       if(el._sig!==sig){if(pv&&pv.el===el)stopPv();el.children[0].innerHTML=inner(it);el._sig=sig}
       const osig=JSON.stringify([S.pfp,it.c,it.hl,it.liked,it.fav,openBub?.item==it.id?openBub.c:0,V.who=='home'||ownerOf(it)!=V.who,savedIn(it).length>0,compose?.item==it.id?[compose.x,compose.y]:0]);
       if(el._osig!==osig){const kb=[...el.children[1].querySelectorAll('.burst')];el.children[1].innerHTML=overlay(it);kb.forEach(b=>el.children[1].append(b));el._osig=osig}
       el.children[2].innerHTML=S.edit?tools(it):'';
       {const c=caption(it);if(el.children[3]._h!==c){el.children[3].innerHTML=c;el.children[3]._h=c}}
-      el.className=`w${el.children[3]._h?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${it.fx?' fx-'+it.fx:''}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;
+      el.className=`w${el.children[3]._h?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${fxClass(it)}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;
       el.style.setProperty('--r',((hash(it.id)%25)-12)/10+'deg');
       el.draggable=!!S.edit;
       if(gr.children[i]!==el)gr.insertBefore(el,gr.children[i]||null);

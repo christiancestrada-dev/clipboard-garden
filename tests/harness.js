@@ -246,14 +246,22 @@ const submit=()=>$('#dr form').requestSubmit();
   location.hash='#/you';await W(120);
   ok($('[data-id=wanderer]').classList.contains('fx-polaroid'),'seeded finish applied');
   $('#editbtn').click();await W(40);
-  const fs=$('[data-id=star] select[data-act=fx]');ok(fs&&fs.options.length==FINISHES.length,'finish picker in arrange mode');
-  fs.value='stamp';fs.dispatchEvent(new Event('change',{bubbles:true}));await W(40);
-  ok($('[data-id=star]').classList.contains('fx-stamp'),'finish picker sets class');
-  ok(S.items.find(i=>i.id=='star').fx=='stamp','finish saved on item');
-  const f2=$('[data-id=star] select[data-act=fx]');f2.value='';f2.dispatchEvent(new Event('change',{bubbles:true}));await W(40);
-  ok(!$('[data-id=star]').className.includes('fx-')&&!('fx' in S.items.find(i=>i.id=='star')),'plain clears finish');
+  $('[data-id=star] [data-act=fxmenu]').click();await W(40);
+  ok($('#fxpop.on')&&$$('#fxpop [data-fx]').length==FX_GROUPS.flatMap(g=>g[1]).length+1,'finish picker in arrange mode');
+  const fx=f=>{$(`#fxpop [data-fx="${f}"]`).click()};
+  fx('polaroid');await W(30);fx('taped');await W(30);fx('vintage');await W(30);fx('grain');await W(30);
+  {const w=$('[data-id=star]'),it=S.items.find(i=>i.id=='star');
+   ok(['polaroid','taped','vintage','grain'].every(f=>w.classList.contains('fx-'+f)),'finishes stack');
+   ok(it.fx=='polaroid taped vintage grain','stacked finishes saved');
+   ok(getComputedStyle(w.querySelector('.fxa'),'::before').content!='none'&&getComputedStyle(w,'::after').content!='none','tape and polaroid both draw');
+   fx('stamp');await W(30);ok(w.classList.contains('fx-stamp')&&!w.classList.contains('fx-polaroid'),'one frame at a time');
+   fx('stamp');await W(30);ok(!w.classList.contains('fx-stamp')&&w.classList.contains('fx-taped'),'tap again removes one');
+   ok($('#fxpop .fxg button.on'),'picker stays open and current');
+   $('#fxpop .fxclr').click();await W(30);
+   ok(!w.className.includes('fx-')&&!('fx' in it),'clear all removes finishes');}
+  document.body.click();await W(20);
   $('#editbtn').click();await W(30);
-  location.hash='#/leo';await W(120);ok(!$('[data-id=dsotm] select[data-act=fx]'),'no finish picker on friends');
+  location.hash='#/leo';await W(120);ok(!$('[data-id=dsotm] [data-act=fxmenu]'),'no finish picker on friends');
  }catch(e){log('THROW fx',e.message)}
  // sidebar, stickers, add panel, focus, XL
  try{
