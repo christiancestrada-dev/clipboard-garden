@@ -4,6 +4,8 @@
 $('#addbtn').onclick=openAdd;
 function go(who){location.hash='#/'+who}
 function route(){
+  if(location.hash.startsWith('#/rec/')){openRec(location.hash.slice(6));return}
+  closeRec();
   const [h,seg,bid]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');
   const next=h=='home'||ORDER.includes(h)?h:'you';
   const b=seg=='b'&&next!='home'?boardById(bid):null;
@@ -96,6 +98,7 @@ document.addEventListener('click',e=>{
     case 'boardcopy':{e.preventDefault();const b=boardById(a.dataset.b);if(!b)break;const nb={id:'b-'+uid(),by:'you',name:b.name,desc:b.desc||'',private:false,onProfile:true,items:[...b.items],from:b.by};S.boards.push(nb);render();toast(`Saved “${b.name}” to your boards`,()=>{S.boards.splice(S.boards.indexOf(nb),1);render()});break}
     case 'del':if(it){const i=S.items.indexOf(it);S.items.splice(i,1);playing.delete(it.id);if(openId==it.id)closeDrawer();render();toast('Removed',()=>{S.items.splice(i,0,it);render()})}break;
     case 'close':dlg.close();break;
+    case 'rec':e.preventDefault();e.stopPropagation();if(it)openRecDlg(it);break;
     case 'save':e.preventDefault();e.stopPropagation();if(it)openSavePicker(it,a);break;
     case 'boardnew':e.preventDefault();pendingSave=null;openBoardDialog();break;
     case 'boardedit':e.preventDefault();openBoardDialog(boardById(a.dataset.b));break;

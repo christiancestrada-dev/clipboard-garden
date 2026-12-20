@@ -112,6 +112,6 @@
 .stools svg{width:15px;height:15px}
 
 /* save and enlarge appear on hover; touch screens always show them */
-.soc .sv,.soc .zm,.soc .nb{display:none}
-.w:hover .soc :is(.sv,.zm,.nb),.soc:focus-within :is(.sv,.zm,.nb){display:flex}
-@media(hover:none){.soc :is(.sv,.zm,.nb){display:flex}}
+.soc .sv,.soc .zm,.soc .nb,.soc .snd{display:none}
+.w:hover .soc :is(.sv,.zm,.nb,.snd),.soc:focus-within :is(.sv,.zm,.nb,.snd){display:flex}
+@media(hover:none){.soc :is(.sv,.zm,.nb,.snd){display:flex}}

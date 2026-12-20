@@ -44,6 +44,7 @@ function railHTML(it){
     <button type="button" data-f="like" class="${it.liked?'on':''}" aria-label="Like">${ico(FI.heart)}<small>${n?num(n):''}</small></button>
     <button type="button" data-f="talk" class="${sheetOn?'on':''}" aria-label="Comments">${ico(FI.bubble)}<small>${it.c.length||''}</small></button>
     <button type="button" data-f="save" class="${savedIn(it).length?'on':''}" aria-label="Save to a board">${ico(FI.save)}<small>Save</small></button>
+    <button type="button" data-f="rec" aria-label="Send as a rec">${ico(I.share)}<small>Send</small></button>
     <button type="button" data-f="pins" class="${pinsShown()?'':'off'}" aria-label="${pinsShown()?'Hide':'Show'} pins">${ico(pinsShown()?FI.pinOn:FI.pinOff)}<small>Pins</small></button>
     ${src?`<a href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="Open in ${esc(src)}">${ico(OPEN_ICO)}<small>${esc(src)}</small></a>`:''}`;
 }
@@ -164,6 +165,7 @@ focusEl.addEventListener('click',e=>{
     case 'talk':if(it){if(it.id!=focusId)setActive(it.id);setSheet(!sheetOn)}break;
     case 'sheet':setSheet(false);break;
     case 'save':if(it)openSavePicker(it,b);break;
+    case 'rec':if(it)openRecDlg(it);break;
     case 'pins':
       S.reelPins=!pinsShown();rBub=null;focusEl.classList.toggle('nopins',!pinsShown());
       focusEl.querySelectorAll('.rs').forEach(x=>refresh(x.dataset.id));save();break;

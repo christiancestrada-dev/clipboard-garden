@@ -16,14 +16,17 @@ body.visitor header:hover #filters,body.visitor #filters:focus-within,body.visit
 body.previewing #pvexit{display:flex}
 @media(max-width:700px){#pvexit{bottom:80px}}
 
-/* captions: a line on why, under the piece */
-.capt{position:absolute;left:4px;right:4px;top:calc(100% + 5px);z-index:2;display:flex;flex-direction:column;gap:3px;color:var(--ink);pointer-events:none}
-.capt>*{pointer-events:auto}
-.capn{margin:0;font:italic 400 15px/1.3 var(--serif);white-space:nowrap;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.12)}
+/* captions: hidden until you hover the piece, then a paper tag hangs off its bottom edge */
+.capt{position:absolute;left:12px;top:calc(100% - 16px);z-index:7;max-width:min(300px,calc(100% - 24px));display:flex;flex-direction:column;gap:3px;padding:9px 12px 8px;background:#fffdf8;color:#1b1a19;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 12px 24px -12px rgba(0,0,0,.45);transform:rotate(-1deg) translateY(6px);opacity:0;visibility:hidden;transition:opacity .16s,transform .2s,visibility 0s .2s;pointer-events:none}
+.capt:empty{display:none}
+.w:hover>.capt,.w:focus-within>.capt{opacity:1;visibility:visible;transform:rotate(-1deg);transition:opacity .16s,transform .2s;pointer-events:auto}
+.w.hascap:hover{z-index:6}
+.capn{margin:0;font:italic 400 15px/1.32 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .capn[data-act]{cursor:text}
 .capt-tags{display:flex;flex-wrap:wrap;gap:2px 8px}
-.capt-tags button{border:0;background:none;padding:0;color:inherit;opacity:.68;font:500 12.5px/1.5 var(--ui);cursor:pointer}
+.capt-tags button{border:0;background:none;padding:0;color:inherit;opacity:.6;font:500 12px/1.5 var(--ui);cursor:pointer}
 .capt-tags button:hover,.capt-tags button.on{opacity:1;text-decoration:underline;text-underline-offset:3px}
+@media(hover:none){.capt{display:none}}
 
 /* tag chip in the header */
 #filters .tagx{gap:6px}
@@ -41,7 +44,4 @@ body.previewing #pvexit{display:flex}
 
 #bpop{z-index:65}
 
-/* the caption's strip comes out of the piece's own cell */
-.w.hascap{margin-bottom:var(--caph)}
-.edit .w.hascap{margin-bottom:0}
 .edit .capt{display:none}

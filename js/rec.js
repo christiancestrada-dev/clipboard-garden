@@ -1,0 +1,187 @@
+// Recs: send one piece to someone as a link, with a line on why.
+// The link carries the piece itself (#/rec/<data>), so it opens for anyone,
+// signed in or not, without touching anyone's clipboard. Opening one shows a
+// full-screen page: the cover large over a blurred wash of itself, the note,
+// play in place, open in the source, or add it to your own clipboard.
+
+const recEl = document.createElement('div');
+recEl.id = 'rec';
+recEl.hidden = true;
+document.body.append(recEl);
+let recData = null;
+
+const REC_KEYS = { k: 'kind', u: 'url', t: 'title', s: 'sub', d: 'desc', i: 'img', y: 'year', c: 'cat', e: 'eid', p: 'stype', n: 'tint' };
+const b64u = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+
+// Optional extras, by kind: a Letterboxd-style diary line for films, a track and a
+// moment for music, a start time for video, place and date for photos, a pulled
+// line for writing. Each is a short string in the link (x).
+const FILM = ['film'], VIDEO = ['youtube', 'vimeo', 'tiktok', 'instagram'], WORDS = ['substack', 'link', 'x'];
+const recGroup = k => FILM.includes(k) ? 'film' : ['spotify', 'applemusic', 'soundcloud'].includes(k) ? 'music' : VIDEO.includes(k) ? 'video' : k == 'image' ? 'photo' : WORDS.includes(k) ? 'words' : '';
+const X_KEYS = ['r', 'w', 'lk', 'rw', 'tr', 'at', 'pl', 'dt', 'q'];
+const toSec = t => { const m = String(t || '').trim().match(/^(?:(\d+):)?(\d{1,2})(?::(\d{2}))?$/); if (!m) return 0; return m[3] != null ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] : (+m[1] || 0) * 60 + +m[2]; };
+const stars = r => [1, 2, 3, 4, 5].map(i => `<i class="${r >= i ? 'f' : r >= i - .5 ? 'h' : ''}">★</i>`).join('');
+const fmtDate = d => { const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+
+function recLink(it, msg, from, x) {
+  const o = {};
+  const src = { ...it, img: pic(it), desc: (it.desc || '').slice(0, 280) };
+  for (const [k, f] of Object.entries(REC_KEYS)) {
+    const v = src[f];
+    if (v && !(f == 'img' && /^data:/.test(v))) o[k] = String(v);   // uploaded photos are too big for a link
+  }
+  if (msg) o.m = msg.slice(0, 400);
+  if (from) o.f = from.slice(0, 40);
+  if (x) { const c = {}; for (const k of X_KEYS) if (x[k]) c[k] = String(x[k]).slice(0, 120); if (Object.keys(c).length) o.x = c; }
+  const h = ownerOf(it);
+  if (h != 'you' && ORDER.includes(h)) o.h = h;
+  return location.origin + location.pathname + '#/rec/' + b64u(JSON.stringify(o));
+}
+function readRec(code) {
+  try {
+    const o = JSON.parse(unb64u(code)), it = {};
+    for (const [k, f] of Object.entries(REC_KEYS)) if (typeof o[k] == 'string') it[f] = o[k];
+    if (!KINDS[it.kind] || (it.url && !safe(it.url))) return null;
+    const x = {};
+    if (o.x && typeof o.x == 'object') for (const k of X_KEYS) if (typeof o.x[k] == 'string') x[k] = o.x[k];
+    if (x.r) x.r = String(Math.max(0, Math.min(5, Math.round(+x.r * 2) / 2)) || '');
+    if (x.at && it.kind != 'spotify' && toSec(x.at)) it.start = toSec(x.at);
+    return { it, msg: o.m || '', from: o.f || '', h: ORDER.includes(o.h) ? o.h : '', x };
+  } catch { return null; }
+}
+
+/* ---------- sending ---------- */
+function openRecDlg(it) {
+  const p = pic(it);
+  dlg.innerHTML = `<form id="recf" class="recf">
+    <div class="recp">${p ? `<img src="${esc(p)}" alt="">` : `<i>${esc((it.title || '?')[0])}</i>`}<div><b>${esc(it.title || KINDS[it.kind].label)}</b><small>${esc(it.sub || KINDS[it.kind].label)}</small></div></div>
+    <label for="r-msg">Why you're sending it</label>
+    <textarea id="r-msg" rows="3" maxlength="400" placeholder="Play this one loud">${esc(ownerOf(it) == 'you' ? it.note || '' : '')}</textarea>
+    ${recFields(it)}
+    <label for="r-from">From</label>
+    <input id="r-from" maxlength="40" autocomplete="name" placeholder="Your name" value="${esc(S.recFrom || (NAMES.you && NAMES.you != 'you' ? NAMES.you : ''))}">
+    <div class="row"><button type="button" data-act="close">Cancel</button><button type="button" id="r-view">Preview</button><button type="submit">Copy link</button></div></form>`;
+  dlg.showModal();
+  const msg = $('#r-msg');
+  msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length);
+  const link = () => { S.recFrom = $('#r-from').value.trim(); save(); return recLink(it, msg.value.trim(), S.recFrom, recExtras()); };
+  const st = $('#recf .rstars');
+  if (st) st.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.s, cur = +st.dataset.r || 0;
+    st.dataset.r = cur == i ? i - .5 : cur == i - .5 ? 0 : i;
+    st.innerHTML = starBtns(+st.dataset.r);
+  };
+  const lk = $('#r-lk');
+  if (lk) lk.onclick = () => lk.classList.toggle('on');
+  msg.addEventListener('keydown', e => { if (e.key == 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('#recf').requestSubmit(); } });
+  $('#r-view').onclick = () => window.open(link(), '_blank', 'noopener');
+  $('#recf').onsubmit = async e => {
+    e.preventDefault();
+    const l = link();
+    dlg.close();
+    try { await navigator.clipboard.writeText(l); toast('Link copied'); } catch { prompt('Send this link:', l); }
+  };
+}
+
+const starBtns = r => [1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" class="${r >= i ? 'f' : r >= i - .5 ? 'h' : ''}" aria-label="${i} star${i > 1 ? 's' : ''}">★</button>`).join('');
+function recFields(it) {
+  const g = recGroup(it.kind), f = (id, label, ph, type = 'text', v = '') => `<label for="r-${id}">${label}</label><input id="r-${id}" type="${type}" maxlength="120" placeholder="${ph}" value="${esc(v)}">`;
+  const body = {
+    film: `<label>Rating</label><div class="rrate"><span class="rstars" data-r="0">${starBtns(0)}</span><button type="button" id="r-lk" class="rlk" aria-label="Liked">♥</button></div>
+      <div class="rtwo"><div>${f('w', 'Watched', '', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}</div><label class="rchk"><input id="r-rw" type="checkbox"> Rewatch</label></div>`,
+    music: `<div class="rtwo"><div>${f('tr', 'Listen for', 'Self Control')}</div><div>${f('at', 'At', '2:41')}</div></div>`,
+    video: f('at', 'Start at', '1:24'),
+    photo: `<div class="rtwo"><div>${f('pl', 'Where', 'Kyoto')}</div><div>${f('dt', 'When', 'Summer 2025')}</div></div>`,
+    words: `<label for="r-q">A line from it</label><textarea id="r-q" rows="2" maxlength="120" placeholder="The sentence that got you"></textarea>`,
+  }[g];
+  const sum = { film: 'Rating, date, rewatch', music: 'A track, a moment', video: 'Start time', photo: 'Where and when', words: 'A line from it' }[g];
+  return body ? `<details class="rmore"${g == 'film' ? ' open' : ''}><summary>${sum}</summary>${body}</details>` : '';
+}
+function recExtras() {
+  const v = id => ($('#r-' + id)?.value || '').trim(), x = {};
+  const st = $('#recf .rstars');
+  if (st && +st.dataset.r) x.r = st.dataset.r;
+  if ($('#r-lk.on')) x.lk = '1';
+  if ($('#r-rw')?.checked) x.rw = '1';
+  if (x.r || x.lk || x.rw || v('tr') || v('q')) { if (v('w')) x.w = v('w'); }  // the watched date counts only with something else
+  for (const k of ['tr', 'at', 'pl', 'dt', 'q']) if (v(k)) x[k] = v(k);
+  return x;
+}
+function recExtraHTML(it, x) {
+  const g = recGroup(it.kind), out = [];
+  if (g == 'film' && (x.r || x.lk || x.rw || x.w)) out.push(`<p class="rdiary">${x.r ? `<span class="rst">${stars(+x.r)}</span>` : ''}${x.lk ? '<span class="rhrt">♥</span>' : ''}${x.rw ? '<span class="rrw" title="Rewatch">↻</span>' : ''}${x.w ? `<span>${x.rw ? 'Rewatched' : 'Watched'} ${esc(fmtDate(x.w))}</span>` : ''}</p>`);
+  if (g == 'music' && (x.tr || x.at)) out.push(`<p class="rlisten"><span class="rbars"><i></i><i></i><i></i><i></i></span>${x.tr ? `Listen for <b>${esc(x.tr)}</b>` : 'Listen'}${x.at ? ` at <b>${esc(x.at)}</b>` : ''}</p>`);
+  if (g == 'video' && x.at && toSec(x.at)) out.push(`<p class="rlisten">Starts at <b>${esc(x.at)}</b></p>`);
+  if (g == 'photo' && (x.pl || x.dt)) out.push(`<p class="rwhere">${[x.pl, x.dt].filter(Boolean).map(esc).join(', ')}</p>`);
+  if (g == 'words' && x.q) out.push(`<p class="rq"><mark>${esc(x.q)}</mark></p>`);
+  return out.join('');
+}
+
+/* ---------- the page ---------- */
+const MUSIC = ['spotify', 'applemusic', 'soundcloud'];
+function recArt(it, playing) {
+  const p = safe(it.img), src = embedSrc(it);
+  if (playing && src) {
+    const tall = it.kind == 'spotify' ? 352 : it.kind == 'applemusic' ? 450 : 0;
+    return `<div class="rart live${tall ? '' : ' wide'}"${tall ? ` style="--h:${tall}px"` : ''}><iframe src="${esc(src)}" title="${esc(it.title || '')}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  }
+  if (!p) return `<div class="rart type"><span>${esc(it.title || it.desc || '')}</span></div>`;
+  const shape = MUSIC.includes(it.kind) ? 'sq' : ['youtube', 'vimeo', 'film', 'substack', 'link'].includes(it.kind) ? 'wide' : 'free';
+  return `<div class="rart ${shape}">${MUSIC.includes(it.kind) ? '<i class="disc"></i>' : ''}<img src="${esc(p)}" alt="">${src ? `<button class="rplay" type="button" data-r="play" aria-label="Play">${ico('<path d="M8 5.5v13l10.5-6.5z"/>', 0)}</button>` : ''}</div>`;
+}
+function renderRec(playing) {
+  const { it, msg, from, x } = recData, K = KINDS[it.kind], p = safe(it.img), src = srcName(it);
+  const who = from || (recData.h ? NAMES[recData.h] || recData.h : '');
+  recEl.className = (p ? 'hasart' : '') + (playing ? ' playing' : '');
+  recEl.style.setProperty('--tint', it.tint || '#2a2622');
+  recEl.innerHTML = `${p ? `<div class="rwash" style="background-image:url('${esc(p).replace(/'/g, '%27')}')"></div>` : ''}<div class="rgrain"></div>
+    <button class="rx" type="button" data-r="close" aria-label="Close">${ico('<path d="M6 6l12 12M18 6 6 18"/>', 2)}</button>
+    <main class="rin">
+      ${recArt(it, playing)}
+      <section class="rtext">
+        <p class="rk">${recGroup(it.kind) == 'film' && (x.r || x.lk) ? (who ? `${esc(who)}’s review` : 'A review') : who ? `A rec from ${esc(who)}` : 'A rec'}</p>
+        ${msg ? `<blockquote>${esc(msg)}</blockquote>` : ''}
+        <h1>${esc(it.title || K.label)}</h1>
+        <p class="rsub">${[it.sub, it.year, it.cat].filter(Boolean).map(esc).join(' · ') || esc(K.label)}</p>
+        ${recExtraHTML(it, x)}
+        <div class="racts">
+          ${embedSrc(it) && !playing ? `<button type="button" data-r="play">${ico('<path d="M8 5.5v13l10.5-6.5z"/>', 0)}Play here</button>` : ''}
+          ${src ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${ico(OPEN_ICO)}Open in ${esc(src)}</a>` : ''}
+          <button type="button" data-r="keep">${ico('<path d="M12 5v14M5 12h14"/>', 2)}Add to my clipboard</button>
+        </div>
+      </section>
+    </main>`;
+}
+function openRec(code) {
+  const r = readRec(code);
+  if (!r) { toast('That link is broken'); location.replace('#/home'); return; }
+  recData = r;
+  renderRec(false);
+  recEl.hidden = false;
+  document.body.classList.add('recopen');
+  document.title = (r.it.title || 'A rec') + ' · Clipboard';
+}
+function closeRec() {
+  if (recEl.hidden) return;
+  recEl.hidden = true; recEl.innerHTML = ''; recData = null;
+  document.body.classList.remove('recopen');
+  document.title = 'Clipboard';
+}
+recEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b || !recData) return;
+  if (b.dataset.r == 'close') location.hash = '#/home';
+  else if (b.dataset.r == 'play') renderRec(true);
+  else if (b.dataset.r == 'keep') {
+    const k = recData.it.kind;
+    const it = { ...blank(), id: uid(), ...recData.it, size: KINDS[k].size, style: KINDS[k].styles[0] };
+    location.hash = '#/you';
+    route();
+    insert(it);
+    toast('Added to your clipboard');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key == 'Escape' && !recEl.hidden && !dlg.open) { e.stopImmediatePropagation(); location.hash = '#/home'; }
+}, true);
