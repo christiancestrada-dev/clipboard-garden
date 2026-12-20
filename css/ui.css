@@ -62,3 +62,12 @@ body{overflow-x:hidden}
   .sticky{scale:.74}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Placing a new piece: it follows the pointer through the grid until you click */
+body.placing #view .w *{pointer-events:none}
+body.placing #view{cursor:copy}
+.w.placing{z-index:5;outline:2.5px solid #3b5bff;outline-offset:5px;border-radius:14px;animation:placepulse 1.6s ease-in-out infinite}
+@keyframes placepulse{50%{outline-offset:9px;outline-color:rgba(59,91,255,.45)}}
+#placebar{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:70;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:99px;font:500 14px var(--ui);color:#141414;background:#fff;transition:opacity .2s,transform .2s}
+body.placing #placebar{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#placebar button{border:0;border-radius:99px;padding:7px 16px;background:#3b5bff;color:#fff;font:600 13.5px var(--ui);cursor:pointer}

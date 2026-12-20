@@ -12,7 +12,8 @@ function route(){
   const b=seg=='b'&&next!='home'?boardById(bid):null;
   const board=b&&b.by==next&&(next=='you'||!b.private)?b.id:null;
   const tab=seg=='friends'&&next=='you'?'friends':null;
-  if(next!==V.who||board!==V.board||tab!==V.tab){if(next!='you')V.preview=false;V.tag=null;V.tab=tab;stopPv();playing.clear();openBub=null;compose=null;selSticky=null;if(openId)closeDrawer();V.who=next;V.board=board;S.filter='all';scrollTo(0,0)}
+  const all=seg=='all'&&next!='home';
+  if(next!==V.who||board!==V.board||tab!==V.tab||all!==V.all){V.all=all;if(next!='you')V.preview=false;V.tag=null;V.tab=tab;stopPv();playing.clear();openBub=null;compose=null;selSticky=null;if(openId)closeDrawer();V.who=next;V.board=board;S.filter='all';scrollTo(0,0)}
   closePops();applyTheme();render();
 }
 addEventListener('hashchange',route);
@@ -159,8 +160,7 @@ document.addEventListener('submit',async e=>{
   if(e.target.id=='boardf')return submitBoard(e.target);
   if(e.target.id=='addf'){
     const lines=addLines(),files=addSel.slice();addBoard=$('#addto')?.value||null;dlg.close();
-    lines.reverse().forEach(s=>addText(s));
-    if(files.length)await addFiles(files);
+    await placeAfter(async()=>{lines.reverse().forEach(s=>addText(s));if(files.length)await addFiles(files)});
     addBoard=undefined;
   }
   if(e.target.id=='editf'){
@@ -182,9 +182,9 @@ const typing=t=>t.closest?.('input,textarea,select,[contenteditable="true"]');
 document.addEventListener('paste',e=>{
   if(typing(e.target)||dlg.open)return;addBoard=undefined;
   const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));
-  if(files.length){e.preventDefault();return addFiles(files)}
+  if(files.length){e.preventDefault();return placeAfter(()=>addFiles(files))}
   const s=e.clipboardData?.getData('text');
-  if(s){e.preventDefault();addText(s)}
+  if(s){e.preventDefault();placeAfter(()=>addText(s))}
 });
 
 /* reorder while arranging, drop-in from outside */

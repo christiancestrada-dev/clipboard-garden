@@ -164,15 +164,18 @@ function tools(it){
 }
 
 const els=new Map();
+let placing=null; // see place.js
 let pv=null;
 const secs=new Map();
-function scopeItems(){if(V.board){const b=boardById(V.board);if(b)return boardItems(b)}return S.items.filter(it=>V.who=='home'||ownerOf(it)==V.who)}
+// A profile opens on its boards; only the All pieces board (#/who/all) lists everything.
+const profOnly=()=>V.who!='home'&&!V.board&&!V.all;
+function scopeItems(){if(V.board){const b=boardById(V.board);if(b)return boardItems(b)}if(profOnly())return [];return S.items.filter(it=>V.who=='home'||ownerOf(it)==V.who)}
 function render(){
   const mine=V.who=='you';
   if(!mine)S.edit=false;
   const bc=document.body.classList;
   bc.toggle('edit',!!S.edit);bc.toggle('show-mine',S.show=='mine');bc.toggle('show-none',S.show=='none');
-  bc.toggle('v-home',V.who=='home');bc.toggle('visitor',visitor());bc.toggle('bth',!!(V.board&&boardThemeReady(boardById(V.board))));bc.toggle('v-you',mine);bc.toggle('v-other',!mine&&V.who!='home');bc.toggle('v-friends',V.tab=='friends');bc.toggle('tagged',!!V.tag);bc.toggle('previewing',V.who=='you'&&V.preview);
+  bc.toggle('v-home',V.who=='home');bc.toggle('visitor',visitor());bc.toggle('bth',!!(V.board&&boardThemeReady(boardById(V.board))));bc.toggle('v-you',mine);bc.toggle('v-other',!mine&&V.who!='home');bc.toggle('v-friends',V.tab=='friends');bc.toggle('tagged',!!V.tag);bc.toggle('previewing',V.who=='you'&&V.preview);bc.toggle('v-prof',profOnly());
   document.querySelectorAll('[data-show]').forEach(b=>b.classList.toggle('on',b.dataset.show==S.show));
   $('#editbtn').classList.toggle('on',!!S.edit);
   $('#homebtn').classList.toggle('on',V.who=='home');
@@ -214,7 +217,7 @@ function render(){
       if(el._osig!==osig){const kb=[...el.children[1].querySelectorAll('.burst')];el.children[1].innerHTML=overlay(it);kb.forEach(b=>el.children[1].append(b));el._osig=osig}
       el.children[2].innerHTML=S.edit?tools(it):'';
       {const c=caption(it);if(el.children[3]._h!==c){el.children[3].innerHTML=c;el.children[3]._h=c}}
-      el.className=`w${el.children[3]._h?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${fxClass(it)}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;
+      el.className=`w${el.children[3]._h?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${fxClass(it)}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}${placing?.ids.includes(it.id)?' placing':''}`;
       el.style.setProperty('--r',((hash(it.id)%25)-12)/10+'deg');
       {const bg=bgOf(it);if(bg){el.style.setProperty('--mat',bg.color);el.classList.add('has-mat');if(bg.key)el.classList.add('mat-'+bg.key);if(bg.color=='#1b1a19'||(!bg.key&&lum(bg.color)<.45))el.classList.add('mat-dark')}else el.style.removeProperty('--mat')}
       el.draggable=!!S.edit;
@@ -222,7 +225,7 @@ function render(){
     });
     while(gr.children.length>g.items.length)gr.lastChild.remove();
   });
-  if(!list.length)grid.insertAdjacentHTML('beforeend',`<p class="empty">${mine&&S.filter=='all'?'⌘V':'—'}</p>`);
+  if(!list.length&&!profOnly())grid.insertAdjacentHTML('beforeend',`<p class="empty">${mine&&S.filter=='all'?'⌘V':'—'}</p>`);
   save();
   renderStickies();
 }

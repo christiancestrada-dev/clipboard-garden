@@ -235,7 +235,7 @@ if(!S.fxSeeded){const f=new Map(SEED.filter(i=>i.fx).map(i=>[i.id,i.fx]));S.item
 const playing=new Set();
 let openId=null,tab='comments',replyTo=null,pendingPin=null,openBub=null,compose=null;
 const ORDER=['you',...Object.keys(PEOPLE).filter(p=>p!='you')];
-const V={who:'you',board:null,tab:null};
+const V={who:'you',board:null,tab:null,all:false};
 const ownerOf=it=>it.by||'you';
 const FORDER=['spotify','youtube','substack','film','applemusic','soundcloud','vimeo','instagram','tiktok','x','image','note','link'];
 const FLABEL={spotify:'Spotify',youtube:'YouTube',substack:'Substack',film:'Letterboxd',applemusic:'Apple Music',soundcloud:'SoundCloud',vimeo:'Vimeo',instagram:'Instagram',tiktok:'TikTok',x:'X',image:'Photos',note:'Notes',link:'Other'};

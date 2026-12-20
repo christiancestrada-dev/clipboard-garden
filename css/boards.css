@@ -91,3 +91,8 @@ dialog .danger{color:#d23b3b!important}
 .bstrip.sm .bcov{height:110px;border-radius:9px}
 .bstrip.sm .bcard b{font-size:13.5px;margin-top:4px}
 .frnone{margin:0 2px;font:500 13px var(--ui);opacity:.55}
+
+/* A profile opens on its boards alone; the All pieces board holds everything */
+.bstrip.bmain{flex-wrap:wrap;overflow:visible;row-gap:26px}
+.v-prof #filters,.v-prof #showseg{display:none}
+.ball .bcov{box-shadow:0 0 0 2px var(--ink),0 12px 26px -14px rgba(0,0,0,.5)}

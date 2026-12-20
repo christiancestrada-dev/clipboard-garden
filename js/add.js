@@ -67,6 +67,10 @@ function insert(it,at=0){
   it.by='you';it.at=Date.now();
   if(V.who!='you'&&V.who!='home')toast('Added to your clipboard');
   if(S.filter!='all'&&S.filter!=it.kind)S.filter='all';
+  if(V.tag)V.tag=null;
+  // adding from your profile opens All pieces so the new piece is in view
+  if(V.who=='you'&&!V.board&&!V.all){V.all=true;V.tab=null;location.hash='#/you/all'}
+  if(added)added.push(it.id);
   S.items.splice(Math.max(0,Math.min(at,S.items.length)),0,it);
   {const id=addBoard!==undefined?addBoard:V.board,b=id&&boardById(id);if(b&&b.by=='you'&&!b.items.includes(it.id))b.items.unshift(it.id)}
   render();

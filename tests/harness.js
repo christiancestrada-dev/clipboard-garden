@@ -8,7 +8,7 @@ const st=()=>JSON.parse(localStorage.getItem('garden-v7'));
 const pe=(el,t,x,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:1,pointerType:'mouse'}));
 const submit=()=>$('#dr form').requestSubmit();
 (async()=>{try{
- await W(1500);
+ location.hash='#/you/all';await W(1500);
  ok($('#markbtn').dataset.tip=='clipboard'&&!$('#side .sl'),'title, icon-only sidebar');
  ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').length==5&&$$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.querySelector('.av')),'own sticky avatars '+$$('.sticky').filter(s=>getComputedStyle(s).display!='none').length);
  // pins + bubble
@@ -89,6 +89,12 @@ const submit=()=>$('#dr form').requestSubmit();
  const dt2=new DataTransfer();dt2.setData('text/plain','just a thought');
  document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt2,bubbles:true}));await W(50);
  ok(st().items[0].kind=='note','paste note');
+ {const nid=S.items[0].id;ok(document.body.classList.contains('placing')&&els.get(nid).classList.contains('placing'),'paste enters place mode');
+  const tg=$$('#view .w')[3],tid=tg.dataset.id,r=tg.getBoundingClientRect();
+  pe(tg,'pointermove',r.right-5,r.top+20);await W(40);
+  const ids=S.items.map(i=>i.id);ok(ids.indexOf(nid)==ids.indexOf(tid)+1,'piece follows the pointer');
+  tg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.right-5,clientY:r.top+20}));await W(40);
+  ok(!document.body.classList.contains('placing')&&st().items.findIndex(i=>i.id==nid)==S.items.findIndex(i=>i.id==tid)+1,'click sets it down');}
  // arrange
  $('#editbtn').click();await W(30);
  const t=$('[data-id=blonde] .tools [data-act=size][data-v=s]');t.click();await W(30);
@@ -113,6 +119,8 @@ const submit=()=>$('#dr form').requestSubmit();
  ok(!$('[data-id=mbdtf]')||!$('[data-id=mbdtf]').isConnected,'theo item not on your board');
  $('#who').click();await W(30);ok($('#people.on')&&$$('#people [data-go]').length==9&&$('#people').textContent.includes('Today’s clipboard'),'switcher lists '+$$('#people [data-go]').length);
  $('#people [data-go=maya]').click();await W(80);
+ ok(V.who=='maya'&&!V.all&&!$$('#view .w').length,'switcher opens a profile on its boards');
+ location.hash='#/maya/all';await W(120);
  ok($('#who').textContent.includes('maya’s clipboard')&&$('[data-id=spirited]')?.isConnected,'maya board');
  ok($('#stickybtn').offsetParent===null&&$('#editbtn').offsetParent===null,'own-only buttons hidden');
  ok(getComputedStyle($('[data-sid=f1]')).display!='none'&&getComputedStyle($('[data-sid=n1]')).display=='none','stickies scoped to board');
@@ -140,7 +148,7 @@ const submit=()=>$('#dr form').requestSubmit();
  $('.ownr[data-go=priya]').click();await W(80);ok($('#who').textContent.includes('priya'),'owner chip navigates');
  const dt3=new DataTransfer();dt3.setData('text/plain','note from priya page');document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt3,bubbles:true}));await W(60);
  ok(st().items[0].by=='you'&&$('#toast.on'),'paste on friend board goes to yours');
- location.hash='#/you';await W(80);ok($('#who').textContent.includes('Your'),'hash route');
+ location.hash='#/you/all';await W(80);ok($('#who').textContent.includes('Your'),'hash route');
 
  // ---- content fullness ----
  const all=st().items;
@@ -158,10 +166,10 @@ const submit=()=>$('#dr form').requestSubmit();
  }
 
  // ---- inline comment composer ----
- location.hash='#/theo';await W(120);
+ location.hash='#/theo/all';await W(120);
  ok($('[data-id=parasite] .soc .add')&&!$('[data-id=nothing]'),'comment button on friend item');
- location.hash='#/you';await W(120);ok(!$('[data-id=blonde] .soc .add'),'no comment button on own item');
- location.hash='#/theo';await W(120);
+ location.hash='#/you/all';await W(120);ok(!$('[data-id=blonde] .soc .add'),'no comment button on own item');
+ location.hash='#/theo/all';await W(120);
  $('[data-id=parasite] [data-act=compose]').click();await W(60);
  ok($('[data-id=parasite] [data-cmp] textarea')&&document.activeElement==$('[data-id=parasite] [data-cmp] textarea'),'composer opens focused');
  const w=$('[data-id=parasite]'),wr=w.getBoundingClientRect();
@@ -185,7 +193,7 @@ const submit=()=>$('#dr form').requestSubmit();
  ok($('.hr #fbtn'),'filter in header');
 
  // ---- pfps / lift / themes ----
- location.hash='#/you';await W(120);
+ location.hash='#/you/all';await W(120);
  ok($('#who .av.pfp'),'pfp on by default');
  $('#themebtn').click();await W(40);$('[data-pfp="0"]').click();await W(60);
  ok(!$('#who .av.pfp')&&$('#who .av').textContent=='Y'&&!$('.cpin.pfp'),'pfp toggle off');
@@ -196,7 +204,7 @@ const submit=()=>$('#dr form').requestSubmit();
  location.hash='#/home';await W(120);const bgHome=getComputedStyle(document.documentElement).getPropertyValue('--bgimg');
  ok(bgYou!=bgLeo&&bgLeo!=bgHome&&bgYou!=bgHome,'distinct themes per board');
  location.hash='#/leo';await W(120);ok(getComputedStyle($('.clipg')).display=='none','no theme editing on friend board');
- location.hash='#/you';await W(120);
+ location.hash='#/you/all';await W(120);
  const tile=$('[data-id=star]');tile.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));await W(30);
  ok($('[data-sid=n2]').classList.contains('lift'),'sticky lifts with tile hover');
  $('[data-sid=n2]').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));await W(30);
@@ -205,7 +213,7 @@ const submit=()=>$('#dr form').requestSubmit();
  ok(!$('[data-sid=n2]').classList.contains('lift'),'lift clears');
 
  // ---- sticky resize + ownership ----
- location.hash='#/you';await W(150);
+ location.hash='#/you/all';await W(150);
  {const el=$('[data-sid=n1]');const anc0=st().stickies.find(x=>x.id=='n1').anchor;const tape0=el.querySelector('.tape').offsetWidth,w0=el.offsetWidth;
   const r=el.querySelector('.rsz').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   pe(el.querySelector('.rsz'),'pointerdown',cx,cy);pe(el,'pointermove',cx+60,cy+40);pe(el,'pointerup',cx+60,cy+40);await W(80);
@@ -218,32 +226,34 @@ const submit=()=>$('#dr form').requestSubmit();
   const a=el.getBoundingClientRect(),b=fr.getBoundingClientRect();
   pe(el,'pointerdown',a.left+30,a.top+30);pe(el,'pointermove',a.left+40,a.top+40);pe(el,'pointermove',b.left+b.width/2,b.top+b.height/2);pe(el,'pointerup',b.left+b.width/2,b.top+b.height/2);await W(80);
   {const q=st().stickies.find(x=>x.id=='n1');ok(q.anchor==anc1,"can't stick a note on a friend's piece");}}
- location.hash='#/maya';await W(150);
+ location.hash='#/maya/all';await W(150);
  ok(getComputedStyle($('#stickybtn')).display=='none'||getComputedStyle($('.clipg')).display=='none',"no sticky button on a friend's board");
  ok($$('.sticky').filter(s=>getComputedStyle(s).display!='none').every(s=>s.classList.contains('ro')),"friend's stickies are read-only");
 
  // ---- boards ----
  location.hash='#/maya';await W(200);
- ok($$('#prof .bcard').length==3,'friend profile shows their boards');
+ ok($$('#prof .bcard:not(.ball)').length==3&&$('#prof .ball[href="#/maya/all"]'),'friend profile shows All pieces + their boards');
  location.hash='#/maya/b/b-maya-city';await W(200);
  ok($('#prof h1').textContent=='lonely city films'&&$$('#view .w').length==4,'board page shows only its pieces');
  location.hash='#/you';await W(200);
- ok($$('#prof .bcard:not(.bnew)').length==4&&$('#prof .bnew'),'own profile: all boards + new board');
+ ok($$('#prof .bcard:not(.bnew):not(.ball)').length==4&&$('#prof .bnew')&&$('#prof .ball'),'own profile: All pieces + boards + new board');
+ ok(!$$('#view .w').length,'profile shows boards only, no pieces');
+ location.hash='#/you/all';await W(200);ok($('#prof h1').textContent=='All pieces'&&$$('#view .w').length>10,'All pieces board shows everything');
  {const sv=$('[data-id=blonde] [data-act=save]');sv.click();await W(60);
   const row=[...$$('#bpop [data-bsave]')].find(b=>b.textContent.includes('paintings'));row.click();await W(60);
   ok(st().boards.find(b=>b.id=='b-you-paint').items.includes('blonde'),'save adds piece to a board');
   row.click();await W(60);ok(!st().boards.find(b=>b.id=='b-you-paint').items.includes('blonde'),'save again removes it');document.body.click();}
- $('[data-act=boardnew]').click();await W(60);$('#b-name').value='test board';$('#boardf').requestSubmit();await W(200);
+ location.hash='#/you';await W(150);$('[data-act=boardnew]').click();await W(60);$('#b-name').value='test board';$('#boardf').requestSubmit();await W(200);
  ok(location.hash.startsWith('#/you/b/')&&$('#prof h1').textContent=='test board','create board opens it');
  addText('just a note on this board');await W(100);
  ok($$('#view .w').length==1,'adding while on your board puts it there');
- location.hash='#/you';await W(200);
+ location.hash='#/you/all';await W(200);
  selectSticky('n2');await W(40);const f0=parseFloat(getComputedStyle($('[data-sid=n2] .txt')).fontSize);
  $('[data-sid=n2] [data-sact=fs][data-v="1"]').click();await W(40);
  ok(parseFloat(getComputedStyle($('[data-sid=n2] .txt')).fontSize)>f0,'sticky text gets bigger');
  // finishes
  try{
-  location.hash='#/you';await W(120);
+  location.hash='#/you/all';await W(120);
   ok($('[data-id=wanderer]').classList.contains('fx-polaroid'),'seeded finish applied');
   $('#editbtn').click();await W(40);
   $('[data-id=star] [data-act=fxmenu]').click();await W(40);
@@ -267,7 +277,7 @@ const submit=()=>$('#dr form').requestSubmit();
    ok(!w.className.includes('fx-')&&!('fx' in it)&&!it.bg&&!w.classList.contains('has-mat'),'clear all removes finishes and background');}
   document.body.click();await W(20);
   $('#editbtn').click();await W(30);
-  location.hash='#/leo';await W(120);ok(!$('[data-id=dsotm] [data-act=fxmenu]'),'no finish picker on friends');
+  location.hash='#/leo/all';await W(120);ok(!$('[data-id=dsotm] [data-act=fxmenu]'),'no finish picker on friends');
  }catch(e){log('THROW fx',e.message)}
  // sidebar, stickers, add panel, focus, XL
  try{
@@ -278,7 +288,7 @@ const submit=()=>$('#dr form').requestSubmit();
   ok($('.frr .bcard[href^="#/maya/b/"]'),'friends view shows their boards');
   location.hash=$('.frh[href="#/maya"]').getAttribute('href');await W(150);ok(V.who=='maya'&&!V.tab&&$('.bstrip .bcard'),'friend profile opens with boards');
   $('#homebtn').click();await W(120);ok(V.who=='home','sidebar: today');
-  location.hash='#/you';await W(120);
+  location.hash='#/you/all';await W(120);
   $('#addbtn').click();await W(60);ok(dlg.open&&dlg.classList.contains('addd'),'add panel opens');
   ok($('#addgo').disabled,'add disabled when empty');
   $('#addurl').value='https://open.spotify.com/album/3mH6qwIy9crq0I9YQbOuDf\nsome thought';$('#addurl').dispatchEvent(new Event('input'));await W(30);
@@ -288,20 +298,20 @@ const submit=()=>$('#dr form').requestSubmit();
   const c0=S.items.length;$('#addf').requestSubmit();await W(120);
   ok(S.items.length==c0+2&&!dlg.open,'add panel adds');
   ok(boardById(bid).items.includes(S.items.find(i=>i.kind=='note'&&i.desc=='some thought').id),'add panel puts it on the board');
-  location.hash='#/you';await W(150);
+  location.hash='#/you/all';await W(150);
   {const w=$('[data-id=blonde]'),c=w.querySelector('.capt');
    ok(w.classList.contains('hascap')&&c.textContent.includes('Ivy'),'demo caption is there');
    ok(getComputedStyle(c).visibility=='hidden','caption hidden until hover');
    ok(getComputedStyle(w).marginBottom=='0px','caption takes no space');
    ok(!$('.grid.capped')&&!$('.capadd'),'no reserved caption gap');
    ok($('[data-id=blonde] .soc .nb')&&!$('[data-id=blonde] .capadd'),'note button in actions');}
-  location.hash='#/maya';await W(150);ok(!$('[data-id=spirited] .soc .nb'),'no note button on friends');
-  location.hash='#/you';await W(150);
+  location.hash='#/maya/all';await W(150);ok(!$('[data-id=spirited] .soc .nb'),'no note button on friends');
+  location.hash='#/you/all';await W(150);
   {const it=S.items.find(i=>i.id=='blonde');$('[data-id=blonde] [data-act=rec]').click();await W(40);
    ok($('#recf .rmore #r-tr'),'music extras in rec dialog');dlg.close();
    const fm=S.items.find(i=>i.kind=='film'),fc=recLink(fm,'watch it',"Jo",{r:'4.5',lk:'1',w:'2026-12-18'}).split('#/rec/')[1];
    location.hash='#/rec/'+fc;await W(150);ok($('#rec .rdiary .rst .h')&&$$('#rec .rst .f').length==4&&$('#rec .rhrt')&&$('#rec .rnote header').textContent.includes('reviewed'),'film rec shows rating');
-   location.hash='#/you';await W(150);
+   location.hash='#/you/all';await W(150);
    $('[data-id=blonde] [data-act=rec]').click();await W(40);
    ok(dlg.open&&$('#recf #r-msg'),'rec dialog opens');
    const l=recLink(it,'play this loud','Sam'),code=l.split('#/rec/')[1],r=readRec(code);
@@ -321,10 +331,10 @@ const submit=()=>$('#dr form').requestSubmit();
     S.items.shift();render();}
    location.hash='#/rec/'+code;await W(100);
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(100);ok($('#rec').hidden,'Esc closes rec');}
-  location.hash='#/you';await W(150);
+  location.hash='#/you/all';await W(150);
   $('[data-id=wanderer] [data-act=zoom]').click();await W(80);ok($('#focus .rs[data-id=wanderer] [data-f=rec]'),'send in viewer rail');closeFocus();await W(40);
-  location.hash='#/maya';await W(150);
-  location.hash='#/you';await W(150);
+  location.hash='#/maya/all';await W(150);
+  location.hash='#/you/all';await W(150);
   $('[data-id=wanderer] [data-act=zoom]').click();await W(80);ok(!$('#focus').hidden&&focusId=='wanderer'&&$('#focus .rs[data-id=wanderer] .body').firstChild,'viewer opens on the piece');
   ok($$('#focus .rs').length==$$('#view .w').length,'viewer holds every piece in view');
   const rl=$('#focus .rs[data-id=wanderer] .rail');ok(rl&&rl.querySelector('[data-f=like]')&&rl.querySelector('[data-f=talk]')&&rl.querySelector('[data-f=pins]')&&rl.querySelector('[data-f=owner]'),'viewer rail');

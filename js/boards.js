@@ -39,6 +39,8 @@ const boardById = id => S.boards.find(b => b.id == id);
 // What a viewer sees: everything on your own profile, only public on-profile boards on friends'.
 const boardsOf = who => S.boards.filter(b => b.by == who && ((who == 'you' && !V.preview) || (!b.private && b.onProfile)));
 const boardItems = b => b.items.map(id => S.items.find(i => i.id == id)).filter(Boolean);
+// The built-in board every profile has: everything they've put on their clipboard.
+const allBoard = who => ({id: '', all: true, by: who, name: 'All pieces', items: S.items.filter(i => ownerOf(i) == who).map(i => i.id)});
 const savedIn = it => S.boards.filter(b => b.by == 'you' && b.items.includes(it.id));
 
 function boardCover(b) {
@@ -53,17 +55,17 @@ const lockIco = ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M
 function profilePanel() {
   if (V.who == 'home') return '';
   const who = V.who, mine = who == 'you';
-  if (V.board) {
-    const b = boardById(V.board);
+  if (V.board || V.all) {
+    const b = V.board ? boardById(V.board) : allBoard(who);
     const n = boardItems(b).length;
     return `<div class="bhead">
       <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span></button>
       <h1>${esc(b.name)}</h1>${b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : ''}
-      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button>` : ''}${!mine ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
+      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile && !b.all ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview && V.board ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button>` : ''}${!mine && V.board ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
     </div>`;
   }
   const bs = boardsOf(who), n = S.items.filter(i => ownerOf(i) == who).length;
-  const card = (b, w = who) => `<a class="bcard" href="#/${esc(w)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
+  const card = (b, w = who) => b.all ? `<a class="bcard ball" href="#/${esc(w)}/all">${boardCover(b)}<b>All pieces</b><small>${boardItems(b).length}</small></a>` : `<a class="bcard" href="#/${esc(w)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
   const friends = ORDER.filter(w => w != 'you');
   const pl = (k, s) => `${k} ${s}${k == 1 ? '' : 's'}`;
   const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>`
@@ -76,8 +78,7 @@ function profilePanel() {
     }).join('') || '<p class="frnone">no friends yet</p>'}</div>`;
   }
   return head + `
-    ${bs.length || mine ? `<div class="bstrip">${bs.map(card).join('')}${mine && !V.preview ? `<button class="bcard bnew" data-act="boardnew" type="button"><div class="bcov">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</div><b>New board</b><small>&nbsp;</small></button>` : ''}</div>` : ''}
-    <h2 class="allh">All pieces</h2>`;
+    ${`<div class="bstrip bmain">${[allBoard(who), ...bs].map(b => card(b)).join('')}${mine && !V.preview ? `<button class="bcard bnew" data-act="boardnew" type="button"><div class="bcov">${ico('<path d="M12 5v14M5 12h14"/>', 2)}</div><b>New board</b><small>&nbsp;</small></button>` : ''}</div>`}`;
 }
 
 function openBoardDialog(b) {
