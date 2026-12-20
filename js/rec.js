@@ -24,7 +24,7 @@ const toSec = t => { const m = String(t || '').trim().match(/^(?:(\d+):)?(\d{1,2
 const stars = r => [1, 2, 3, 4, 5].map(i => `<i class="${r >= i ? 'f' : r >= i - .5 ? 'h' : ''}">★</i>`).join('');
 const fmtDate = d => { const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
 
-function recLink(it, msg, from, x) {
+function recObj(it, msg, from, x) {
   const o = {};
   const src = { ...it, img: pic(it), desc: (it.desc || '').slice(0, 280) };
   for (const [k, f] of Object.entries(REC_KEYS)) {
@@ -37,11 +37,38 @@ function recLink(it, msg, from, x) {
   if (x) { const c = {}; for (const k of X_KEYS) if (x[k]) c[k] = String(x[k]).slice(0, 120); if (Object.keys(c).length) o.x = c; }
   const h = ownerOf(it);
   if (h != 'you' && ORDER.includes(h)) o.h = h;
-  return location.origin + location.pathname + '#/rec/' + b64u(JSON.stringify(o));
+  return o;
+}
+// the long form carries everything in the URL; it's the fallback and the preview
+const recLink = (it, msg, from, x) => location.origin + location.pathname + '#/rec/' + b64u(JSON.stringify(recObj(it, msg, from, x)));
+
+// Short links: the rec is stored once in Firestore under a random id, and the link
+// is just that id. On the live site /r/<id> also unfurls with the cover in chats.
+const RECS = 'https://firestore.googleapis.com/v1/projects/clipboard-2a092/databases/(default)/documents/recs';
+const RKEY = 'AIzaSyAZ3LmJcdrIWIVQKuGrsNZ64lkn7EFX8n0';  // public web key, as in firebase-config.js
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(7)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+async function shortLink(o) {
+  const d = JSON.stringify(o);
+  for (let i = 0; i < 3; i++) {
+    const id = rid();
+    const r = await fetch(`${RECS}?documentId=${id}&key=${RKEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: { d: { stringValue: d } } }) });
+    if (r.ok) return /\.vercel\.app$/.test(location.hostname) ? `${location.origin}/r/${id}` : `${location.origin}${location.pathname}#/r/${id}`;
+    if (r.status != 409) break;
+  }
+  throw new Error('could not save rec');
+}
+async function fetchRec(id) {
+  if (!/^[a-z0-9]{6,12}$/.test(id)) return null;
+  const r = await fetch(`${RECS}/${id}?key=${RKEY}`);
+  if (!r.ok) return null;
+  try { return JSON.parse((await r.json()).fields.d.stringValue); } catch { return null; }
 }
 function readRec(code) {
+  try { return readRecObj(JSON.parse(unb64u(code))); } catch { return null; }
+}
+function readRecObj(o) {
   try {
-    const o = JSON.parse(unb64u(code)), it = {};
+    const it = {};
     for (const [k, f] of Object.entries(REC_KEYS)) if (typeof o[k] == 'string') it[f] = o[k];
     if (!KINDS[it.kind] || (it.url && !safe(it.url))) return null;
     const x = {};
@@ -66,13 +93,14 @@ function openRecDlg(it) {
   dlg.showModal();
   const msg = $('#r-msg');
   msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length);
-  const link = () => {
+  const build = () => {
     S.recFrom = $('#r-from').value.trim();
     const x = recExtras();
     if (ownerOf(it) == 'you' && !visitor()) { if (Object.keys(x).length) it.rv = { ...x, by: 'you' }; else delete it.rv; render(); }
     save();
-    return recLink(it, msg.value.trim(), S.recFrom, x);
+    return recObj(it, msg.value.trim(), S.recFrom, x);
   };
+  const longOf = o => location.origin + location.pathname + '#/rec/' + b64u(JSON.stringify(o));
   const st = $('#recf .rstars');
   if (st) st.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -83,12 +111,25 @@ function openRecDlg(it) {
   const lk = $('#r-lk');
   if (lk) lk.onclick = () => lk.classList.toggle('on');
   msg.addEventListener('keydown', e => { if (e.key == 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('#recf').requestSubmit(); } });
-  $('#r-view').onclick = () => window.open(link(), '_blank', 'noopener');
+  $('#r-view').onclick = () => window.open(longOf(build()), '_blank', 'noopener');
+  const share = !!navigator.share && matchMedia('(hover:none)').matches;
+  if (share) $('#recf [type=submit]').textContent = 'Share';
   $('#recf').onsubmit = async e => {
     e.preventDefault();
-    const l = link();
-    dlg.close();
-    try { await navigator.clipboard.writeText(l); toast('Link copied'); } catch { prompt('Send this link:', l); }
+    const o = build(), btn = $('#recf [type=submit]');
+    btn.disabled = true; btn.textContent = 'Making link…';
+    const made = shortLink(o).catch(() => longOf(o));
+    if (share) {
+      const url = await made; dlg.close();
+      try { await navigator.share({ url, title: o.t || 'A rec' }); } catch {}
+      return;
+    }
+    try {
+      // Safari only lets a page copy right after a click, so hand it the pending link
+      if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then(t => new Blob([t], { type: 'text/plain' })) })]);
+      else await navigator.clipboard.writeText(await made);
+      dlg.close(); toast('Link copied');
+    } catch { const url = await made; dlg.close(); prompt('Send this link:', url); }
   };
 }
 
@@ -188,9 +229,16 @@ function renderRec(playing) {
       </section>
     </main>`;
 }
-function openRec(code) {
-  const r = readRec(code);
-  if (!r) { toast('That link is broken'); location.replace('#/home'); return; }
+async function openShortRec(id) {
+  recEl.hidden = false; recEl.className = 'loading'; recEl.innerHTML = '';
+  document.body.classList.add('recopen');
+  const o = await fetchRec(id).catch(() => null);
+  if (!location.hash.startsWith('#/r/' + id)) return;   // moved on while loading
+  showRec(o && readRecObj(o));
+}
+function openRec(code) { showRec(readRec(code)); }
+function showRec(r) {
+  if (!r) { closeRec(); toast('That link is broken'); location.replace('#/home'); return; }
   recData = r;
   renderRec(false);
   recEl.hidden = false;

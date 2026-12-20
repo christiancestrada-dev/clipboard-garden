@@ -14,6 +14,7 @@ rules_version = '2';
 // highlights/{id}    highlighted quote on an item                     read: members
 // stickies/{id}      a sticky note on its owner's board              read: members
 // boards/{id}        a named collection of item ids                   read: members, private ones owner only
+// recs/{id}          a shared rec behind a short link                 get: anyone; create: anyone; no list
 //
 // Everything is writable only by its owner (uid == auth.uid), except likedBy,
 // which any member may change to add or remove only their own uid.
@@ -118,6 +119,15 @@ service cloud.firestore {
       allow create: if ownsNew() && request.resource.data.id == id && smallText('text', 1000);
       allow update: if owns() && keepsOwner() && smallText('text', 1000);
       allow delete: if owns();
+    }
+
+    // Short links for recs. Anyone can open one by its id or make one (signed out
+    // too); nobody can list, change or delete them. The payload is one capped string.
+    match /recs/{id} {
+      allow get: if true;
+      allow create: if id.matches('^[a-z0-9]{6,12}$')
+        && request.resource.data.keys().hasOnly(['d'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 4000;
     }
 
     match /boards/{id} {

@@ -5,6 +5,7 @@ $('#addbtn').onclick=openAdd;
 function go(who){location.hash='#/'+who}
 function route(){
   if(location.hash.startsWith('#/rec/')){openRec(location.hash.slice(6));return}
+  if(location.hash.startsWith('#/r/')){openShortRec(location.hash.slice(4));return}
   closeRec();
   const [h,seg,bid]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');
   const next=h=='home'||ORDER.includes(h)?h:'you';

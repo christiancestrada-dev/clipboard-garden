@@ -125,3 +125,6 @@ body.recopen{overflow:hidden}
 .rvby::before{content:"· "}
 .rvm{margin:0;font:400 13.5px/1.4 var(--ui)}
 .rvm b{font-weight:600}
+#rec.loading{display:grid;place-items:center}
+#rec.loading::after{content:"";width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:rspin .8s linear infinite}
+@keyframes rspin{to{transform:rotate(1turn)}}
