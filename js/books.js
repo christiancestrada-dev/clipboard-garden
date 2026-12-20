@@ -54,4 +54,9 @@ R.book = it => {
 };
 
 // covers set the color the book stands on; worked out once, after the first paint
-setTimeout(() => S.items.filter(i => i.kind == 'book' && !i.tint && pic(i)).forEach(async i => { i.tint = await tintOf(pic(i)); render(); }), 800);
+setTimeout(async () => {
+  const todo = S.items.filter(i => i.kind == 'book' && !i.tint && pic(i));
+  if (!todo.length) return;
+  await Promise.all(todo.map(async i => { i.tint = await tintOf(pic(i)); }));
+  render();
+}, 800);

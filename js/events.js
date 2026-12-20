@@ -249,4 +249,4 @@ applyTheme();
 route();
 document.fonts?.ready.then(layoutStickies);
 S.items.filter(i=>i.loading).forEach(fetchMeta);
-S.items.filter(i=>i.kind=='spotify'&&!i.tint&&pic(i)).forEach(async i=>{i.tint=await tintOf(pic(i));render()});
+{const todo=S.items.filter(i=>i.kind=='spotify'&&!i.tint&&pic(i));if(todo.length)Promise.all(todo.map(async i=>{i.tint=await tintOf(pic(i))})).then(render)}

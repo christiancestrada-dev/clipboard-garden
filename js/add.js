@@ -14,7 +14,7 @@ function tintOf(url){
       r/=n;g/=n;b/=n;const L=.2126*r+.7152*g+.0722*b,k=L>135?135/L:L<60?60/Math.max(L,1):1;
       res('#'+[r,g,b].map(v=>Math.min(255,Math.round(v*k)).toString(16).padStart(2,'0')).join(''));
     }catch{res('#535353')}};
-    im.onerror=()=>res('#535353');im.src=url;
+    im.onerror=()=>res('#535353');im.src=opt(url,256);  // a small same-origin copy on the live site
   });
 }
 function artistFrom(desc){
