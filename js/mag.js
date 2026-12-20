@@ -13,9 +13,9 @@ const parseTags = s => [...new Set(String(s || '').split(/[,#\n]/).map(cleanTag)
 const allTags = () => [...new Set(S.items.filter(i => ownerOf(i) == 'you').flatMap(tagsOf))].sort();
 
 function caption(it) {
-  const note = (it.note || '').trim(), tags = tagsOf(it), mine = ownerOf(it) == 'you' && !visitor() && !S.edit;
-  if (!note && !tags.length) return '';  // adding one lives in the action bar (pencil)
-  return `${note ? `<p class="capn"${mine ? ' data-act="note" title="Edit note"' : ''}>${esc(note)}</p>` : ''}`
+  const note = (it.note || '').trim(), tags = tagsOf(it), mine = ownerOf(it) == 'you' && !visitor() && !S.edit, rv = rvLine(it);
+  if (!note && !tags.length && !rv) return '';  // adding one lives in the action bar (pencil)
+  return rv + `${note ? `<p class="capn"${mine ? ' data-act="note" title="Edit note"' : ''}>${esc(note)}</p>` : ''}`
     + (tags.length ? `<div class="capt-tags">${tags.map(t => `<button data-tag="${esc(t)}" class="${V.tag == t ? 'on' : ''}" type="button">#${esc(t)}</button>`).join('')}</div>` : '');
 }
 

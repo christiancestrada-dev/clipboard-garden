@@ -298,7 +298,14 @@ const submit=()=>$('#dr form').requestSubmit();
    $('#rec .racts [data-r=play]').click();await W(40);ok($('#rec .rart.live iframe'),'rec plays in place');
    const n0=S.items.length;$('#rec [data-r=keep]').click();await W(150);
    ok(S.items.length==n0+1&&S.items[0].title=='Blonde'&&ownerOf(S.items[0])=='you'&&$('#rec').hidden&&V.who=='you','rec added to your clipboard');
-   S.items.shift();location.hash='#/rec/'+code;await W(100);
+   S.items.shift();
+   const fm2=S.items.find(i=>i.kind=='film'),fc2=recLink(fm2,'watch it alone','Jo',{r:'4',lk:'1'}).split('#/rec/')[1];
+   location.hash='#/rec/'+fc2;await W(150);$('#rec [data-r=keep]').click();await W(150);
+   {const k=S.items[0],el=$(`[data-id="${k.id}"]`);
+    ok(k.rv&&k.rv.r=='4'&&k.rv.by=='jo'&&k.c.some(c=>c.by=='jo'&&c.text=='watch it alone'),'kept rec keeps review and comment');
+    ok(el&&el.querySelector('.capt .rvl .rst')&&$$(`[data-id="${k.id}"] .capt .rst .f`).length==4,'review shows on the piece');
+    S.items.shift();render();}
+   location.hash='#/rec/'+code;await W(100);
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(100);ok($('#rec').hidden,'Esc closes rec');}
   location.hash='#/you';await W(150);
   $('[data-id=wanderer] [data-act=zoom]').click();await W(80);ok($('#focus .rs[data-id=wanderer] [data-f=rec]'),'send in viewer rail');closeFocus();await W(40);

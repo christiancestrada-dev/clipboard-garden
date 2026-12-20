@@ -66,7 +66,13 @@ function openRecDlg(it) {
   dlg.showModal();
   const msg = $('#r-msg');
   msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length);
-  const link = () => { S.recFrom = $('#r-from').value.trim(); save(); return recLink(it, msg.value.trim(), S.recFrom, recExtras()); };
+  const link = () => {
+    S.recFrom = $('#r-from').value.trim();
+    const x = recExtras();
+    if (ownerOf(it) == 'you' && !visitor()) { if (Object.keys(x).length) it.rv = { ...x, by: 'you' }; else delete it.rv; render(); }
+    save();
+    return recLink(it, msg.value.trim(), S.recFrom, x);
+  };
   const st = $('#recf .rstars');
   if (st) st.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -88,17 +94,18 @@ function openRecDlg(it) {
 
 const starBtns = r => [1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" class="${r >= i ? 'f' : r >= i - .5 ? 'h' : ''}" aria-label="${i} star${i > 1 ? 's' : ''}">★</button>`).join('');
 function recFields(it) {
-  const g = recGroup(it.kind), f = (id, label, ph, type = 'text', v = '') => `<label for="r-${id}">${label}</label><input id="r-${id}" type="${type}" maxlength="120" placeholder="${ph}" value="${esc(v)}">`;
+  const rv = ownerOf(it) == 'you' && it.rv ? it.rv : null, pv = k => rv?.[k] || '';
+  const g = recGroup(it.kind), f = (id, label, ph, type = 'text', v = pv(id)) => `<label for="r-${id}">${label}</label><input id="r-${id}" type="${type}" maxlength="120" placeholder="${ph}" value="${esc(v)}">`;
   const body = {
-    film: `<label>Rating</label><div class="rrate"><span class="rstars" data-r="0">${starBtns(0)}</span><button type="button" id="r-lk" class="rlk" aria-label="Liked">♥</button></div>
-      <div class="rtwo"><div>${f('w', 'Watched', '', 'date', new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}</div><label class="rchk"><input id="r-rw" type="checkbox"> Rewatch</label></div>`,
+    film: `<label>Rating</label><div class="rrate"><span class="rstars" data-r="${+pv('r') || 0}">${starBtns(+pv('r') || 0)}</span><button type="button" id="r-lk" class="rlk${pv('lk') ? ' on' : ''}" aria-label="Liked">♥</button></div>
+      <div class="rtwo"><div>${f('w', 'Watched', '', 'date', pv('w') || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))}</div><label class="rchk"><input id="r-rw" type="checkbox"${pv('rw') ? ' checked' : ''}> Rewatch</label></div>`,
     music: `<div class="rtwo"><div>${f('tr', 'Listen for', 'Self Control')}</div><div>${f('at', 'At', '2:41')}</div></div>`,
     video: f('at', 'Start at', '1:24'),
     photo: `<div class="rtwo"><div>${f('pl', 'Where', 'Kyoto')}</div><div>${f('dt', 'When', 'Summer 2025')}</div></div>`,
-    words: `<label for="r-q">A line from it</label><textarea id="r-q" rows="2" maxlength="120" placeholder="The sentence that got you"></textarea>`,
+    words: `<label for="r-q">A line from it</label><textarea id="r-q" rows="2" maxlength="120" placeholder="The sentence that got you">${esc(pv('q'))}</textarea>`,
   }[g];
   const sum = { film: 'Rating, date, rewatch', music: 'A track, a moment', video: 'Start time', photo: 'Where and when', words: 'A line from it' }[g];
-  return body ? `<details class="rmore"${g == 'film' ? ' open' : ''}><summary>${sum}</summary>${body}</details>` : '';
+  return body ? `<details class="rmore"${g == 'film' || rv ? ' open' : ''}><summary>${sum}</summary>${body}</details>` : '';
 }
 function recExtras() {
   const v = id => ($('#r-' + id)?.value || '').trim(), x = {};
@@ -118,6 +125,21 @@ function recExtraHTML(it, x) {
   if (g == 'photo' && (x.pl || x.dt)) out.push(`<p class="rwhere">${[x.pl, x.dt].filter(Boolean).map(esc).join(', ')}</p>`);
   if (g == 'words' && x.q) out.push(`<p class="rq"><mark>${esc(x.q)}</mark></p>`);
   return out.join('');
+}
+
+// a review saved on a piece, as one line in its caption tag
+function rvLine(it) {
+  const x = it.rv; if (!x) return '';
+  const g = recGroup(it.kind), who = x.by && x.by != 'you' ? `<span class="rvby">${esc(x.by)}</span>` : '';
+  let h = '';
+  if (g == 'film' && (x.r || x.lk || x.w)) h = `${x.r ? `<span class="rst">${stars(+x.r)}</span>` : ''}${x.lk ? '<span class="rhrt">♥</span>' : ''}${x.w ? `<span>${x.rw ? 'Rewatched' : 'Watched'} ${esc(fmtDate(x.w))}</span>` : ''}`;
+  else if (g == 'music' && (x.tr || x.at)) h = `<span>${x.tr ? `Listen for <b>${esc(x.tr)}</b>` : 'Listen'}${x.at ? ` at <b>${esc(x.at)}</b>` : ''}</span>`;
+  else if (g == 'video' && x.at) h = `<span>From <b>${esc(x.at)}</b></span>`;
+  else if (g == 'photo' && (x.pl || x.dt)) h = `<span>${[x.pl, x.dt].filter(Boolean).map(esc).join(', ')}</span>`;
+  else if (g == 'words' && x.q) h = `<span class="rq"><mark>${esc(x.q)}</mark></span>`;
+  // the sender's words stay on the piece even where their comment pin can't sync
+  const m = x.m && x.by != 'you' && !it.c.some(c => c.text == x.m) ? `<p class="rvm"><b>${esc(x.by)}</b> ${esc(x.m)}</p>` : '';
+  return (h ? `<p class="rvl">${h}${who}</p>` : '') + m;
 }
 
 // the sender's comment: a plain message card, extras along its foot
@@ -188,6 +210,14 @@ recEl.addEventListener('click', e => {
   else if (b.dataset.r == 'keep') {
     const k = recData.it.kind;
     const it = { ...blank(), id: uid(), ...recData.it, size: KINDS[k].size, style: KINDS[k].styles[0] };
+    const by = recData.h || (recData.from || 'friend').toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 20) || 'friend';
+    if (Object.keys(recData.x).length || recData.msg) it.rv = { ...recData.x, by, ...(recData.msg ? { m: recData.msg.slice(0, 400) } : {}) };
+    if (recData.msg) {
+      const c = { id: uid(), by, at: recData.ts || Date.now(), text: recData.msg };
+      const t = toSec(recData.x.at);
+      if (t && voc(it).timed) c.t = t; else { c.x = .3; c.y = .45; }
+      it.c.push(c);
+    }
     location.hash = '#/you';
     route();
     insert(it);

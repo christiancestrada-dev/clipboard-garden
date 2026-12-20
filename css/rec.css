@@ -112,3 +112,16 @@ body.recopen{overflow:hidden}
 .rwhere{margin:14px 0 0;font:italic 15px var(--serif);opacity:.8}
 .rq{margin:18px 0 0;font:400 18px/1.45 var(--serif)}
 .rq mark{background:linear-gradient(transparent 55%,rgba(255,214,80,.45) 55%);color:inherit;padding:0 2px}
+
+/* a saved review, in a piece's caption tag */
+.rvl{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;margin:0;font:500 12.5px/1.5 var(--ui);color:rgba(0,0,0,.6)}
+.rvl .rst{font-size:15px;letter-spacing:.5px;color:rgba(0,0,0,.13)}
+.rvl .rst i{font-style:normal}
+.rvl .rst .f{color:#00c030}
+.rvl .rst .h{background:linear-gradient(90deg,#00c030 50%,rgba(0,0,0,.13) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rvl .rhrt{font-size:13px}
+.rvl b{color:#1b1a19;font-weight:600}
+.rvby{color:rgba(0,0,0,.42)}
+.rvby::before{content:"· "}
+.rvm{margin:0;font:400 13.5px/1.4 var(--ui)}
+.rvm b{font-weight:600}
