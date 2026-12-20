@@ -45,6 +45,10 @@ function toggleFx(it,f){
   if(!had)next.push(f);
   if(next.length)it.fx=next.join(' ');else delete it.fx;
 }
+// A background behind a piece: shows as a mat around it, or recolors its frame
+// (polaroid, stamp, sticker). it.bg is a key here or a #hex from the color picker.
+const BGS=[['cream','Cream','#f6f1e7'],['white','White','#ffffff'],['ink','Ink','#1b1a19'],['kraft','Kraft','#c4a27a'],['blush','Blush','#f1c6bd'],['butter','Butter','#f3df9a'],['sage','Sage','#b7c6a8'],['sky','Sky','#b9d0e4'],['grid','Grid','#f7f4ec'],['dots','Dots','#efe9dc'],['lined','Lined','#fbf8f0']];
+const bgOf=it=>{const b=it.bg;if(!b)return null;if(/^#[0-9a-f]{6}$/i.test(b))return {key:'',color:b};const x=BGS.find(g=>g[0]==b);return x?{key:x[0],color:x[2]}:null};
 const FINISHES=[['','Plain'],['polaroid','Polaroid'],['stamp','Stamp'],['torn','Torn'],['taped','Taped'],['pinned','Pinned'],['sticker','Sticker'],['arch','Arch'],['cutout','Cutout'],['riso','Riso'],['grain','Grain'],['vintage','Vintage'],['mono','Mono']];
 const STYLE_NAMES={embed:'Embed',feed:'Feed',photo:'Photo',player:'Player',cover:'Cover',post:'Post',still:'Still',card:'Card',print:'Print',note:'Note',quote:'Quote'};
 const SP_TYPE={track:'Song',album:'Album',playlist:'Playlist',episode:'Episode',show:'Podcast',artist:'Artist'};

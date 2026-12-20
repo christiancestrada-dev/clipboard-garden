@@ -47,7 +47,8 @@ const fxpop=$('#fxpop');let fxFor=null;
 const FX_NAME=Object.fromEntries(FINISHES);
 function fxPopHTML(it){
   return FX_GROUPS.map(([g,l])=>`<div class="fxg"><b>${g}</b><div>${l.map(f=>`<button type="button" data-fx="${f}" class="${fxList(it).includes(f)?'on':''}">${FX_NAME[f]}</button>`).join('')}</div></div>`).join('')
-    +`<button type="button" class="fxclr" data-fx=""${fxList(it).length?'':' disabled'}>Clear all</button>`;
+    +`<div class="fxg"><b>Background</b><div class="bgs"><button type="button" data-bg="" class="none${it.bg?'':' on'}" aria-label="No background" title="None"></button>${BGS.map(([k,n,c])=>`<button type="button" data-bg="${k}" class="sw mat-${k}${it.bg==k?' on':''}" style="--mat:${c}" aria-label="${n}" title="${n}"></button>`).join('')}<label class="sw pick${/^#/.test(it.bg||'')?' on':''}" title="Pick a color" style="--mat:${/^#/.test(it.bg||'')?it.bg:'#ffffff'}"><input type="color" value="${/^#/.test(it.bg||'')?it.bg:'#e8d9c4'}" aria-label="Pick a color"></label></div></div>`
+    +`<button type="button" class="fxclr" data-fx=""${fxList(it).length||it.bg?'':' disabled'}>Clear all</button>`;
 }
 function openFxPop(it,b){
   const on=fxpop.classList.contains('on')&&fxFor==it.id;closePops();if(on)return;
@@ -58,10 +59,19 @@ function openFxPop(it,b){
 }
 fxpop.onclick=e=>{
   e.stopPropagation();
-  const b=e.target.closest('[data-fx]'),it=S.items.find(i=>i.id==fxFor);if(!b||!it)return;
-  if(b.dataset.fx)toggleFx(it,b.dataset.fx);else delete it.fx;
+  const it=S.items.find(i=>i.id==fxFor);if(!it)return;
+  const g=e.target.closest('[data-bg]');
+  if(g){if(g.dataset.bg)it.bg=g.dataset.bg;else delete it.bg;render();fxpop.innerHTML=fxPopHTML(it);return}
+  const b=e.target.closest('[data-fx]');if(!b)return;
+  if(b.dataset.fx)toggleFx(it,b.dataset.fx);else{delete it.fx;delete it.bg}
   render();fxpop.innerHTML=fxPopHTML(it);
 };
+fxpop.addEventListener('input',e=>{
+  if(e.target.type!='color')return;
+  const it=S.items.find(i=>i.id==fxFor);if(!it)return;
+  it.bg=e.target.value;e.target.parentElement.style.setProperty('--mat',it.bg);render();
+});
+fxpop.addEventListener('change',e=>{if(e.target.type=='color'){const it=S.items.find(i=>i.id==fxFor);if(it)fxpop.innerHTML=fxPopHTML(it)}});
 fpop.onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;S.filter=b.dataset.filter;openBub=null;closePops();render()};
 $('#showseg').onclick=e=>{const b=e.target.closest('[data-show]');if(!b)return;S.show=b.dataset.show;openBub=null;if(S.show=='none'){endEdit();selSticky=null;renderStickies()}render()};
 $('#stickybtn').onclick=e=>{e.stopPropagation();if(V.who!='you')return;if(S.show=='none'){S.show='all';render()}newSticky()};

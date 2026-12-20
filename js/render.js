@@ -153,6 +153,7 @@ function toggleLike(it,force){
   render();if(openId==it.id)renderDrawer();
 }
 
+const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
 function tools(it){
   const st=styles(it);
   return SIZES.map(([k,n,p])=>`<button data-act="size" data-v="${k}" class="${it.size==k?'on':''}" title="${n}" aria-label="${n}" type="button">${ico(p)}</button>`).join('')
@@ -215,6 +216,7 @@ function render(){
       {const c=caption(it);if(el.children[3]._h!==c){el.children[3].innerHTML=c;el.children[3]._h=c}}
       el.className=`w${el.children[3]._h?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${fxClass(it)}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}`;
       el.style.setProperty('--r',((hash(it.id)%25)-12)/10+'deg');
+      {const bg=bgOf(it);if(bg){el.style.setProperty('--mat',bg.color);el.classList.add('has-mat');if(bg.key)el.classList.add('mat-'+bg.key);if(bg.color=='#1b1a19'||(!bg.key&&lum(bg.color)<.45))el.classList.add('mat-dark')}else el.style.removeProperty('--mat')}
       el.draggable=!!S.edit;
       if(gr.children[i]!==el)gr.insertBefore(el,gr.children[i]||null);
     });

@@ -257,8 +257,14 @@ const submit=()=>$('#dr form').requestSubmit();
    fx('stamp');await W(30);ok(w.classList.contains('fx-stamp')&&!w.classList.contains('fx-polaroid'),'one frame at a time');
    fx('stamp');await W(30);ok(!w.classList.contains('fx-stamp')&&w.classList.contains('fx-taped'),'tap again removes one');
    ok($('#fxpop .fxg button.on'),'picker stays open and current');
+   $('#fxpop [data-bg=kraft]').click();await W(30);
+   ok(it.bg=='kraft'&&w.classList.contains('has-mat')&&w.classList.contains('mat-kraft')&&parseFloat(getComputedStyle(w.querySelector('.body')).top)>=8,'background makes a mat');
+   const cp=$('#fxpop .pick input');cp.value='#336699';cp.dispatchEvent(new Event('input',{bubbles:true}));await W(30);
+   ok(it.bg=='#336699'&&getComputedStyle(w).backgroundColor=='rgb(51, 102, 153)','custom background color');
+   $('#fxpop [data-bg=""]').click();await W(30);ok(!it.bg&&!w.classList.contains('has-mat'),'no background');
+   $('#fxpop [data-bg=sage]').click();await W(30);
    $('#fxpop .fxclr').click();await W(30);
-   ok(!w.className.includes('fx-')&&!('fx' in it),'clear all removes finishes');}
+   ok(!w.className.includes('fx-')&&!('fx' in it)&&!it.bg&&!w.classList.contains('has-mat'),'clear all removes finishes and background');}
   document.body.click();await W(20);
   $('#editbtn').click();await W(30);
   location.hash='#/leo';await W(120);ok(!$('[data-id=dsotm] [data-act=fxmenu]'),'no finish picker on friends');
