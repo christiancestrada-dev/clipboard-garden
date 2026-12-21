@@ -23,7 +23,8 @@ function focusList(){return [...els.keys()].filter(id=>els.get(id).isConnected)}
 function fitSize(it){
   const phone=innerWidth<=700,side=!phone&&sheetOn?380:0;
   const shrunk=phone&&sheetOn;
-  const vw=innerWidth-side-(shrunk?24:phone?76:220),vh=shrunk?innerHeight*.32-20:innerHeight-(phone?150:130);
+  // phone: the piece spans the screen; actions and caption sit under it as one centered block
+  const vw=innerWidth-side-(shrunk?24:phone?16:220),vh=shrunk?innerHeight*.32-20:innerHeight-(phone?260:130);
   const ar={s:1,w:16/9,t:.66,l:1,xl:16/9}[it.size]||1;
   const r=['substack','note','link'].includes(it.kind)?Math.max(ar,1.25):ar;
   const w=Math.min(vw,vh*r,r>=1?1080:700);

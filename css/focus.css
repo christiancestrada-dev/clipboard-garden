@@ -88,14 +88,18 @@
 
 /* phone: rail beside a full-width piece, sheet from the bottom, no step buttons */
 @media(max-width:700px){
-  .rs{padding:0 8px;gap:10px}
-  .rstage{gap:10px}
-  .rail{gap:10px}
+  /* each slide is one centered block: piece, a row of actions, the caption */
+  .rs{padding:0 8px;gap:12px}
+  .rstage{flex-direction:column;align-items:stretch;gap:12px}
+  .rail{flex-direction:row;justify-content:space-between;align-items:flex-start;gap:0;padding:0 2px}
+  .rail>button,.rail>a{flex:1;gap:3px}
+  .rail .rav{flex:none;margin-right:4px}
+  .rail small{font-size:11px;min-height:13px}
+  .rcap{text-align:left;align-self:stretch;padding:0 6px;max-width:none}
   .rail>button>svg,.rail>a>svg{padding:10px}
   .rail .rav .av{width:36px;height:36px}
   .rnav{display:none}
   .rtop{top:12px;left:12px}
-  .rcap{text-align:left;align-self:stretch;padding:0 4px}
   /* sheet open: the piece shrinks into the space above it */
   .sheet-on .reel{right:0;bottom:68vh;bottom:68dvh}
   .sheet-on .rs{height:32vh;height:32dvh}
