@@ -52,33 +52,75 @@ function boardCover(b) {
 const lockIco = ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 2);
 
 // A board's notes: free text the owner writes (what they know, why these belong
-// together); others read it. It sits inside the grid as a big tile, with the board's pieces around it.
-// One element, kept across renders, so typing is never interrupted.
+// together); others read it. Off until the owner adds it with "+ Notes". It sits inside
+// the grid as a tile with the board's pieces around it; the owner picks its look, font,
+// text size, tile size and place from the gear menu. One element, kept across renders,
+// so typing is never interrupted.
+const NOTE_OPTS = {
+  look: [['paper', 'Paper'], ['ink', 'Ink'], ['sticky', 'Sticky'], ['glass', 'Glass'], ['clear', 'Clear']],
+  font: [['serif', 'Serif'], ['sans', 'Sans'], ['mono', 'Mono'], ['hand', 'Hand']],
+  fs:   [['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL']],
+  size: [['s', 'Small'], ['wide', 'Wide'], ['tall', 'Tall'], ['big', 'Big'], ['full', 'Full row']],
+  at:   [['left', 'Left'], ['center', 'Center'], ['right', 'Right'], ['end', 'End']],
+};
+const NOTE_LABEL = { look: 'Look', font: 'Font', fs: 'Text', size: 'Size', at: 'Place' };
+const NOTE_DEF = { look: 'paper', font: 'serif', fs: 'm', size: 'big', at: 'center', title: '' };
+// Boards from before notes were optional show theirs if they have text.
+const noteOn = b => b.note ? !!b.note.on : !!b.notes;
+const noteCfg = b => ({ ...NOTE_DEF, ...(b.note || {}) });
 let ntEl = null;
 function notesTile() {
   const b = V.board && boardById(V.board);
-  if (!b || b.all || V.tag || S.filter != 'all') return null;
+  if (!b || b.all || V.tag || S.filter != 'all' || !noteOn(b)) return null;
   const edit = b.by == 'you' && !V.preview;
   if (!edit && !b.notes) return null;
-  const key = b.id + (edit ? ':e' : ':r');
+  const c = noteCfg(b), key = b.id + (edit ? ':e' : ':r');
   if (!ntEl || ntEl._k != key) {
-    ntEl = document.createElement('div'); ntEl.className = 'ntile'; ntEl._k = key;
+    ntEl = document.createElement('div'); ntEl._k = key;
     ntEl.innerHTML = edit
-      ? `<label for="bn-${esc(b.id)}">Notes</label><textarea id="bn-${esc(b.id)}" data-bn="${esc(b.id)}" maxlength="8000" placeholder="What you know about what’s on this board"></textarea>`
-      : `<span class="lbl">Notes</span><p></p>`;
+      ? `<div class="nhead"><input class="ntitle" data-bnt="${esc(b.id)}" maxlength="80" placeholder="Notes" aria-label="Notes title"><button class="nset" type="button" data-nt="menu" aria-label="Notes settings" title="Notes settings">${ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 1.8)}</button></div><div class="npop glass" hidden></div><textarea id="bn-${esc(b.id)}" data-bn="${esc(b.id)}" maxlength="8000" aria-label="Notes" placeholder="What you know about what’s on this board"></textarea>`
+      : `<span class="lbl"></span><p></p>`;
   }
+  ntEl.className = `ntile nl-${c.look} nf-${c.font} nfs-${c.fs} nsz-${c.size} nat-${c.at}${ntEl.querySelector('.npop:not([hidden])') ? ' popen' : ''}`;
+  ntEl._end = c.at == 'end';
   const ta = ntEl.querySelector('textarea');
-  if (ta) { if (document.activeElement !== ta && ta.value !== (b.notes || '')) ta.value = b.notes || ''; }
-  else { const p = ntEl.querySelector('p'); if (p.textContent !== b.notes) p.textContent = b.notes; }
+  if (ta) {
+    if (document.activeElement !== ta && ta.value !== (b.notes || '')) ta.value = b.notes || '';
+    const ti = ntEl.querySelector('.ntitle');
+    if (document.activeElement !== ti && ti.value !== c.title) ti.value = c.title;
+    ntEl.querySelector('.npop').innerHTML = Object.entries(NOTE_OPTS).map(([f, opts]) =>
+      `<div class="nrow"><span>${NOTE_LABEL[f]}</span><div>${opts.map(([v, n]) => `<button type="button" data-nt="set" data-f="${f}" data-v="${v}" class="${c[f] == v ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')
+      + `<button type="button" class="nrm" data-nt="remove">Remove notes</button>`;
+  } else {
+    const p = ntEl.querySelector('p'); if (p.textContent !== b.notes) p.textContent = b.notes;
+    ntEl.querySelector('.lbl').textContent = c.title || 'Notes';
+  }
   return ntEl;
 }
+function setNote(b, patch) { b.note = { ...noteCfg(b), on: true, ...patch }; }
+function closeNotePop() { const p = ntEl?.querySelector('.npop'); if (p && !p.hidden) { p.hidden = true; ntEl.classList.remove('popen'); } }
 let notesT = 0;
 document.addEventListener('input', e => {
-  const ta = e.target.closest?.('textarea[data-bn]'); if (!ta) return;
-  const b = boardById(ta.dataset.bn); if (!b || b.by != 'you') return;
-  b.notes = ta.value.slice(0, 8000);
+  const t = e.target.closest?.('textarea[data-bn],input[data-bnt]'); if (!t) return;
+  const b = boardById(t.dataset.bn || t.dataset.bnt); if (!b || b.by != 'you') return;
+  if (t.dataset.bn) b.notes = t.value.slice(0, 8000); else setNote(b, { title: t.value.slice(0, 80) });
   clearTimeout(notesT); notesT = setTimeout(save, 500);
 });
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('[data-nt]');
+  if (!a) { if (!e.target.closest?.('.npop')) closeNotePop(); return; }
+  const b = V.board && boardById(V.board); if (!b || b.by != 'you') return;
+  e.preventDefault();
+  const act = a.dataset.nt;
+  if (act == 'add') { setNote(b, { on: true }); render(); setTimeout(() => ntEl?.querySelector('textarea')?.focus(), 0); return; }
+  if (act == 'menu') { const p = ntEl.querySelector('.npop'); p.hidden = !p.hidden; ntEl.classList.toggle('popen', !p.hidden); return; }
+  if (act == 'set') { setNote(b, { [a.dataset.f]: a.dataset.v }); render(); return; }
+  if (act == 'remove') { setNote(b, { on: false }); closeNotePop(); render(); toast('Notes removed', () => { setNote(b, { on: true }); render(); }); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key == 'Escape' && ntEl?.classList.contains('popen')) { e.stopPropagation(); closeNotePop(); ntEl.querySelector('.nset')?.focus(); }
+  if (e.key == 'Enter' && e.target.matches?.('input[data-bnt]')) { e.preventDefault(); ntEl?.querySelector('textarea')?.focus(); }
+}, true);
 
 function profilePanel() {
   if (V.who == 'home') return '';
@@ -89,7 +131,7 @@ function profilePanel() {
     return `<div class="bhead">
       <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span>${demoTag(who)}</button>
       <h1>${esc(b.name)}</h1>${b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : ''}
-      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile && !b.all ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview && V.board ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button><button class="bedit" data-sec-act="add" type="button">+ Section</button>` : ''}${!mine && V.board ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
+      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile && !b.all ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview && V.board ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button><button class="bedit" data-sec-act="add" type="button">+ Section</button><button class="bedit" data-act="pickpieces" data-b="${esc(b.id)}" type="button">+ Pieces</button>${noteOn(b) ? '' : '<button class="bedit" data-nt="add" type="button">+ Notes</button>'}` : ''}${!mine && V.board ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
     </div>`;
   }
   const bs = boardsOf(who), n = S.items.filter(i => ownerOf(i) == who).length;
@@ -123,7 +165,7 @@ function openBoardDialog(b) {
   dlg.showModal(); $('#b-name').focus();
 }
 dlg.addEventListener('click', e => {
-  const p = e.target.closest('[data-priv]'); if (!p) return;
+  const p = e.target.closest('button[data-priv]'); if (!p) return;
   dlg.dataset.priv = p.dataset.priv;
   dlg.querySelectorAll('[data-priv]').forEach(x => x.classList.toggle('on', x === p));
   const cb = $('#b-prof'); cb.disabled = p.dataset.priv == '1'; if (cb.disabled) cb.checked = false; else cb.checked = true;
@@ -167,3 +209,45 @@ bpop.addEventListener('click', e => {
   b.classList.toggle('on', i < 0);
   render();
 });
+
+// Add pieces to a board from anywhere: everything you've posted, or any of your other
+// boards (which can hold friends' pieces you saved). Tapping a piece adds it to the end
+// of this board, or takes it off again.
+function openPiecePicker(b, src = 'all', q = '') {
+  const others = S.boards.filter(x => x.by == 'you' && x.id != b.id);
+  const pool = src == 'all' ? S.items.filter(i => ownerOf(i) == 'you') : boardItems(boardById(src) || {items: []});
+  const ql = q.trim().toLowerCase();
+  const list = ql ? pool.filter(i => [i.title, i.artist, i.author, i.sub, i.kind].join(' ').toLowerCase().includes(ql)) : pool;
+  const tab = (id, name) => `<button type="button" data-pk-src="${esc(id)}" class="${src == id ? 'on' : ''}">${esc(name)}</button>`;
+  const cell = it => { const p = pic(it), on = b.items.includes(it.id);
+    return `<button type="button" class="pk${on ? ' on' : ''}" data-pk="${esc(it.id)}" aria-pressed="${on}" title="${esc(it.title || it.kind)}">${p ? `<img src="${esc(opt(p, 320))}" alt="" loading="lazy" decoding="async" draggable="false">` : `<span>${esc(it.title || it.text || it.kind)}</span>`}<i>${ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6)}</i></button>`; };
+  dlg.className = 'pickd';
+  dlg.innerHTML = `<form method="dialog">
+    <div class="pkh"><b>Add to ${esc(b.name)}</b><button class="x" value="done" aria-label="Done">${ico('<path d="M6 6l12 12M18 6L6 18"/>', 2)}</button></div>
+    <input type="search" id="pkq" placeholder="Search" value="${esc(q)}" autocomplete="off">
+    <div class="pktabs">${tab('all', 'All your pieces')}${others.map(x => tab(x.id, x.name)).join('')}</div>
+    <div class="pkg">${list.map(cell).join('') || '<p class="pk0">Nothing here</p>'}</div>
+    <div class="pkf"><span>${boardItems(b).length} on this board</span><button value="done" class="pkdone">Done</button></div></form>`;
+  dlg._pk = {b: b.id, src};
+  if (!dlg.open) dlg.showModal();
+}
+dlg.addEventListener('click', e => {
+  if (!dlg._pk) return;
+  const b = boardById(dlg._pk.b); if (!b) return;
+  const s = e.target.closest('[data-pk-src]');
+  if (s) { e.preventDefault(); return openPiecePicker(b, s.dataset.pkSrc, $('#pkq').value); }
+  const c = e.target.closest('[data-pk]'); if (!c) return;
+  e.preventDefault();
+  const id = c.dataset.pk, i = b.items.indexOf(id);
+  if (i < 0) b.items.push(id); else b.items.splice(i, 1);
+  c.classList.toggle('on', i < 0); c.setAttribute('aria-pressed', i < 0);
+  dlg.querySelector('.pkf span').textContent = `${boardItems(b).length} on this board`;
+  render();
+});
+dlg.addEventListener('input', e => {
+  if (e.target.id != 'pkq' || !dlg._pk) return;
+  const pos = e.target.selectionStart;
+  openPiecePicker(boardById(dlg._pk.b), dlg._pk.src, e.target.value);
+  const q = $('#pkq'); q.focus(); q.setSelectionRange(pos, pos);
+});
+dlg.addEventListener('close', () => { dlg._pk = null; });

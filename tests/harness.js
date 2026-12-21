@@ -371,9 +371,31 @@ const submit=()=>$('#dr form').requestSubmit();
    ok(star(4),'unrated own piece shows stars');star(4).click();await W(40);ok(it.rating==4&&$$(`#view .w[data-id="${id}"] .rate i.f`).length==4,'rate 4 stars');
    star(4).click();await W(40);ok(it.rating==null&&star(4),'same star clears, stars stay');
    {const r=star(3).getBoundingClientRect();star(3).dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+1,clientY:r.top+r.height/2}));await W(40);ok(it.rating==2.5&&$$(`#view .w[data-id="${id}"] .rate i.h`).length==1,'left half of a star gives a half star '+it.rating);delete it.rating;render();await W(30)}
-   const ta=$('textarea[data-bn]');ok(ta&&ta.closest('.grid'),'notes tile in the grid');ta.value='hello notes';ta.dispatchEvent(new Event('input',{bubbles:true}));await W(20);ok(b.notes=='hello notes','notes saved to board');
+   ok(!$('.ntile')&&$('[data-nt=add]'),'notes off until added');$('[data-nt=add]').click();await W(60);
+   const ta=$('textarea[data-bn]');ok(ta&&ta.closest('.grid')&&!$('[data-nt=add]'),'notes tile in the grid');ta.value='hello notes';ta.dispatchEvent(new Event('input',{bubbles:true}));await W(20);ok(b.notes=='hello notes','notes saved to board');
    location.hash='#/you/all';await W(150);const im=S.items.find(x=>x.kind=='image'&&ownerOf(x)=='you'&&els.get(x.id)?.isConnected);if(im){await new Promise(r=>{const g=els.get(im.id).querySelector('.body img');if(!g||g.complete)r();else{g.onload=r;setTimeout(r,3000)}});im.c.push({id:'ancht',by:'you',at:Date.now(),text:'anchor',ix:.5,iy:.5});render();await W(60);ok(pinsFor(im).some(p=>p.c.id=='ancht'),'anchored pin placed');im.c=im.c.filter(c=>c.id!='ancht');render()}
-   delete b.notes;location.hash='#/you';await W(80)}
+   location.hash='#/you/b/'+b.id;await W(120);
+   $('.ntile [data-nt=menu]').click();await W(20);ok(!$('.ntile .npop').hidden,'notes menu opens');
+   for(const [f,v,cls] of [['look','ink','nl-ink'],['font','mono','nf-mono'],['fs','l','nfs-l'],['size','wide','nsz-wide'],['at','right','nat-right']]){$(`.ntile [data-nt=set][data-f=${f}][data-v=${v}]`).click();await W(30);ok($('.ntile').classList.contains(cls)&&b.note[f]==v,'notes '+f+' '+v)}
+   {const t=$('.ntile').getBoundingClientRect(),g=$('.ntile').parentNode.getBoundingClientRect();ok(Math.abs(t.right-g.right)<4,'notes placed right')}
+   $('.ntile [data-nt=set][data-f=at][data-v=end]').click();await W(40);ok($('.ntile')===$('.ntile').parentNode.lastElementChild,'notes at the end');
+   {const ti=$('.ntile .ntitle');ti.value='Artists';ti.dispatchEvent(new Event('input',{bubbles:true}));await W(20);ok(b.note.title=='Artists','notes title saved')}
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(20);
+   $('.ntile [data-nt=menu]').click();await W(20);$('.ntile [data-nt=remove]').click();await W(40);ok(!$('.ntile')&&$('[data-nt=add]')&&b.notes=='hello notes','hiding notes keeps text');
+   $('[data-nt=add]').click();await W(40);ok($('.ntile textarea').value=='hello notes','re-adding brings text back');
+   delete b.notes;delete b.note;render();await W(30);
+   // adding pieces from other boards
+   {const b2=S.boards.find(x=>x.by=='you'&&x.id!=b.id&&boardItems(x).some(i=>!b.items.includes(i.id)));
+    $('[data-act=pickpieces]').click();await W(60);ok(dlg.open&&dlg.className=='pickd'&&$$('.pk').length,'piece picker opens');
+    if(b2){$(`[data-pk-src="${b2.id}"]`).click();await W(40);ok($$('.pk').length==boardItems(b2).length,'picker shows another board');
+     const it=boardItems(b2).find(i=>!b.items.includes(i.id)),n=b.items.length;$(`.pk[data-pk="${it.id}"]`).click();await W(40);
+     ok(b.items.length==n+1&&b.items.at(-1)==it.id&&$(`.pk[data-pk="${it.id}"]`).classList.contains('on'),'tap adds to end');
+     ok(els.get(it.id)?.isConnected,'added piece shows on the board');
+     $(`.pk[data-pk="${it.id}"]`).click();await W(40);ok(b.items.length==n,'tap again takes it off')}
+    else ok(false,'no second board in seed');
+    const q=$('#pkq');q.value='zzzqqq';q.dispatchEvent(new Event('input',{bubbles:true}));await W(30);ok($('.pk0')&&document.activeElement.id=='pkq','search filters and keeps focus');
+    dlg.close();await W(20)}
+   location.hash='#/you';await W(80)}
   // arranging: click to select, arrow keys move, drag moves; boards keep their own order
   {location.hash='#/you/all';await W(150);$('#editbtn').click();await W(60);
    const ids=()=>[...$$('#view .w[data-id]')].map(w=>w.dataset.id);const o=ids(),key=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
@@ -410,7 +432,7 @@ const submit=()=>$('#dr form').requestSubmit();
    b.items.splice(b.items.indexOf('sec:yy'),1);delete b.secs.yy;render();await W(30);
    $(`[data-sec-act=del][data-sec-id="${sid}"]`).click();await W(60);ok(!b.items.some(isSec)&&!b.secs[sid]&&b.items.length==bo.length,'remove section keeps pieces');
    V.preview=true;b.items.splice(1,0,'sec:zz');b.secs.zz={title:'',look:'line'};render();await W(40);ok($('.day.bsec.bare')&&!$('.day.bsec [contenteditable]'),'visitor sees an untitled section as a plain divider');
-   {const order=[...$$('#view .w[data-id]')].map(w=>({id:w.dataset.id,r:w.getBoundingClientRect()}));const fl=focusList();ok(fl.length==order.length&&fl[0]==order.sort((x,y)=>Math.abs(x.r.top-y.r.top)>8?x.r.top-y.r.top:x.r.left-y.r.left)[0].id,'viewer follows reading order');
+   {const fl=focusList();const order=[...$$('#view .w[data-id]')].map(w=>({id:w.dataset.id,r:w.getBoundingClientRect()}));ok(fl.length==order.length&&fl[0]==order.sort((x,y)=>Math.abs(x.r.top-y.r.top)>8?x.r.top-y.r.top:x.r.left-y.r.left)[0].id,'viewer follows reading order');
     const last=fl[fl.length-1];ok($$('#view .day')[$$('#view .day').length-1].contains($(`#view .w[data-id="${last}"]`)),'viewer ends in the last section')}
    V.preview=false;b.items.splice(b.items.indexOf('sec:zz'),1);delete b.secs.zz;location.hash='#/you';await W(80)}
  }catch(e){log('THROW new',e.message,e.stack.split('\n')[1])}

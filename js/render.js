@@ -248,7 +248,7 @@ function render(){
       {const bg=bgOf(it);if(bg){el.style.setProperty('--mat',bg.color);el.classList.add('has-mat');if(bg.key)el.classList.add('mat-'+bg.key);if(bg.color=='#1b1a19'||(!bg.key&&lum(bg.color)<.45))el.classList.add('mat-dark')}else el.style.removeProperty('--mat')}
       if(gr.children[i]!==el)gr.insertBefore(el,gr.children[i]||null);
     });
-    const keepNt=nt&&gi==0;
+    const keepNt=nt&&gi==(nt._end?groups.length-1:0);
     [...gr.children].slice(g.items.length).forEach(c=>{if(!(keepNt&&c===nt))c.remove()});
     if(keepNt&&nt.parentNode!==gr)gr.append(nt);
   });

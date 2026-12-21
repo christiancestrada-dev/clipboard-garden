@@ -135,6 +135,7 @@ document.addEventListener('click',e=>{
     case 'rec':e.preventDefault();e.stopPropagation();if(it)openRecDlg(it);break;
     case 'save':e.preventDefault();e.stopPropagation();if(it)openSavePicker(it,a);break;
     case 'boardnew':e.preventDefault();pendingSave=null;openBoardDialog();break;
+    case 'pickpieces':e.preventDefault();openPiecePicker(boardById(a.dataset.b));break;
     case 'boardedit':e.preventDefault();openBoardDialog(boardById(a.dataset.b));break;
     case 'boarddel':e.preventDefault();deleteBoard(a.dataset.b);break;
   }
