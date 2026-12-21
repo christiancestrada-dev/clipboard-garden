@@ -91,3 +91,11 @@ html,body{overflow-x:clip;overscroll-behavior-x:none}
   .ownr{left:8px;top:8px}
   .sticky{scale:.7}
 }
+/* arranging */
+.edit .w{touch-action:auto;user-select:none;-webkit-user-select:none}
+.edit .w img,.edit .w a{-webkit-user-drag:none}
+.edit .w.sel{outline:2.5px solid #fff;outline-offset:5px;box-shadow:0 0 0 7px rgba(0,0,0,.18)}
+.w.lifted{z-index:60;pointer-events:none;scale:1.03;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transition:scale .15s,box-shadow .15s;cursor:grabbing}
+body.arranging,body.arranging *{cursor:grabbing!important}
+.tools .grip{cursor:grab;touch-action:none}
+@media(hover:hover){.tools .grip{display:none}}

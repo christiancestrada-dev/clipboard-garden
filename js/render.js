@@ -179,12 +179,14 @@ function tools(it){
   return SIZES.map(([k,n,p])=>`<button data-act="size" data-v="${k}" class="${it.size==k?'on':''}" title="${n}" aria-label="${n}" type="button">${ico(p)}</button>`).join('')
   +(st.length>1?`<select data-act="style" aria-label="Widget type">${st.map(s=>`<option value="${s}"${it.style==s?' selected':''}>${STYLE_NAMES[s]}</option>`).join('')}</select>`:'')
   +`<button data-act="fxmenu" class="fxb" type="button" aria-label="Finishes" title="Finishes">${ico('<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/>')}${fxList(it).length?`<small>${fxList(it).length}</small>`:''}</button>`
+  +`<button data-act="grip" class="grip" title="Drag to move · arrow keys" aria-label="Move" type="button">${ico('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',2.4)}</button>`
   +`<button data-act="edit" title="Edit" aria-label="Edit" type="button">${ico('<path d="M5 19l1.2-4.6L15.5 5l3.5 3.5-9.4 9.3z"/>')}</button>`
   +`<button data-act="del" title="Remove" aria-label="Remove" type="button">${ico(I.x)}</button>`;
 }
 
 const els=new Map();
 let placing=null; // see place.js
+let selId=null,dragPieceId=null; // see arrange.js
 let pv=null;
 const secs=new Map();
 // A profile opens on its boards; only the All pieces board (#/who/all) lists everything.
@@ -240,10 +242,9 @@ function render(){
       if(el._osig!==osig){const kb=[...el.children[1].querySelectorAll('.burst')];el.children[1].innerHTML=overlay(it);kb.forEach(b=>el.children[1].append(b));el._osig=osig}
       el.children[2].innerHTML=S.edit?tools(it):'';
       {const c=caption(it);if(el.children[3]._h!==c){el.children[3].innerHTML=c;el.children[3]._h=c}}
-      el.className=`w${el.children[3]._h?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${fxClass(it)}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}${placing?.ids.includes(it.id)?' placing':''}`;
+      el.className=`w${el.children[3]._h?' hascap':''} k-${it.kind} s-${it.size} st-${it.style}${fxClass(it)}${openId==it.id?' open':''}${openBub?.item==it.id?' bubo':''}${compose?.item==it.id?' composing':''}${placing?.ids.includes(it.id)?' placing':''}${S.edit&&selId==it.id?' sel':''}${dragPieceId==it.id?' lifted':''}`;
       el.style.setProperty('--r',((hash(it.id)%25)-12)/10+'deg');
       {const bg=bgOf(it);if(bg){el.style.setProperty('--mat',bg.color);el.classList.add('has-mat');if(bg.key)el.classList.add('mat-'+bg.key);if(bg.color=='#1b1a19'||(!bg.key&&lum(bg.color)<.45))el.classList.add('mat-dark')}else el.style.removeProperty('--mat')}
-      el.draggable=!!S.edit;
       if(gr.children[i]!==el)gr.insertBefore(el,gr.children[i]||null);
     });
     const keepNt=nt&&gi==0;

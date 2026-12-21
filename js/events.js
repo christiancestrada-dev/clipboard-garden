@@ -76,7 +76,7 @@ fxpop.addEventListener('change',e=>{if(e.target.type=='color'){const it=S.items.
 fpop.onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;S.filter=b.dataset.filter;openBub=null;closePops();render()};
 $('#showseg').onclick=e=>{const b=e.target.closest('[data-show]');if(!b)return;S.show=b.dataset.show;openBub=null;if(S.show=='none'){endEdit();selSticky=null;renderStickies()}render()};
 $('#stickybtn').onclick=e=>{e.stopPropagation();if(V.who!='you')return;if(S.show=='none'){S.show='all';render()}newSticky()};
-$('#editbtn').onclick=()=>{if(V.who!='you')return;stopPv();S.edit=!S.edit;if(S.edit&&openId)closeDrawer();render()};
+$('#editbtn').onclick=()=>{if(V.who!='you')return;stopPv();S.edit=!S.edit;selId=null;if(S.edit&&openId)closeDrawer();render()};
 const itemOf=el=>{const w=el.closest('.w');return w&&S.items.find(x=>x.id==w.dataset.id)};
 
 document.addEventListener('pointerdown',e=>{
@@ -200,27 +200,12 @@ document.addEventListener('paste',e=>{
 });
 
 /* reorder while arranging, drop-in from outside */
-let dragId=null;
-grid.addEventListener('dragstart',e=>{
-  const w=e.target.closest?.('.w');
-  if(!S.edit||!w)return;
-  dragId=w.dataset.id;w.classList.add('dragging');
-  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-garden',dragId);
-});
-grid.addEventListener('dragend',()=>{els.get(dragId)?.classList.remove('dragging');dragId=null;save()});
-document.addEventListener('dragover',e=>{
-  e.preventDefault();
-  if(dragId){
-    const w=e.target.closest?.('.w');if(!w||w.dataset.id==dragId)return;
-    const from=S.items.findIndex(x=>x.id==dragId),to=S.items.findIndex(x=>x.id==w.dataset.id);
-    if(from<0||to<0)return;
-    const [m]=S.items.splice(from,1);S.items.splice(to,0,m);render();
-  }else document.body.classList.add('dropping');
-});
+// pieces are moved with arrange.js; native drags inside the grid would fight it
+grid.addEventListener('dragstart',e=>{if(S.edit&&e.target.closest?.('.w'))e.preventDefault()});
+document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('dropping')});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dropping')});
 document.addEventListener('drop',e=>{
   e.preventDefault();document.body.classList.remove('dropping');
-  if(dragId)return;
   const w=e.target.closest?.('.w'),at=w?S.items.findIndex(x=>x.id==w.dataset.id):0;
   const files=[...e.dataTransfer.files];
   if(files.length)return addFiles(files,at);

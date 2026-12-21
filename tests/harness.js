@@ -374,6 +374,25 @@ const submit=()=>$('#dr form').requestSubmit();
    const ta=$('textarea[data-bn]');ok(ta&&ta.closest('.grid'),'notes tile in the grid');ta.value='hello notes';ta.dispatchEvent(new Event('input',{bubbles:true}));await W(20);ok(b.notes=='hello notes','notes saved to board');
    location.hash='#/you/all';await W(150);const im=S.items.find(x=>x.kind=='image'&&ownerOf(x)=='you'&&els.get(x.id)?.isConnected);if(im){await new Promise(r=>{const g=els.get(im.id).querySelector('.body img');if(!g||g.complete)r();else{g.onload=r;setTimeout(r,3000)}});im.c.push({id:'ancht',by:'you',at:Date.now(),text:'anchor',ix:.5,iy:.5});render();await W(60);ok(pinsFor(im).some(p=>p.c.id=='ancht'),'anchored pin placed');im.c=im.c.filter(c=>c.id!='ancht');render()}
    delete b.notes;location.hash='#/you';await W(80)}
+  // arranging: click to select, arrow keys move, drag moves; boards keep their own order
+  {location.hash='#/you/all';await W(150);$('#editbtn').click();await W(60);
+   const ids=()=>[...$$('#view .w[data-id]')].map(w=>w.dataset.id);const o=ids(),key=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
+   const w0=$(`#view .w[data-id="${o[0]}"]`),r=w0.getBoundingClientRect();
+   w0.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse',button:0,clientX:r.left+20,clientY:r.top+20}));dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));await W(40);
+   ok(selId==o[0]&&$(`#view .w[data-id="${o[0]}"]`).classList.contains('sel'),'click selects a piece');
+   key('ArrowRight');await W(60);ok(ids()[1]==o[0]&&ids()[0]==o[1],'→ moves one place');
+   key('ArrowLeft');await W(60);ok(ids()[0]==o[0],'← moves back');
+   key('ArrowDown');await W(60);ok(ids().indexOf(o[0])>1,'↓ moves down a row '+ids().indexOf(o[0]));
+   {const d=ids().indexOf(o[0]);key('ArrowUp');await W(60);ok(ids().indexOf(o[0])<d,'↑ moves up a row')}
+   key('Escape');await W(30);ok(!selId,'Esc deselects');
+   const b=S.boards.find(x=>x.by=='you'&&x.items.length>2),bo=[...b.items];location.hash='#/you/b/'+b.id;await W(150);scrollTo(0,0);await W(30);
+   const a0=$(`#view .w[data-id="${bo[0]}"]`),ra=a0.getBoundingClientRect(),a1=bo.slice(1).map(i=>$(`#view .w[data-id="${i}"]`)).find(x=>{const r=x.getBoundingClientRect();return r.top+r.height/2<innerHeight-120}),rb=a1.getBoundingClientRect(),tid=a1.dataset.id;
+   a0.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse',button:0,pointerId:1,clientX:ra.left+15,clientY:ra.top+15}));
+   dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'mouse',clientX:ra.left+40,clientY:ra.top+40}));await W(40);
+   dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'mouse',clientX:rb.left+rb.width/2,clientY:rb.top+rb.height/2}));await W(60);
+   dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));await W(60);
+   ok(b.items.indexOf(bo[0])==bo.indexOf(tid)&&b.items[0]!=bo[0],'drag reorders the board');ok(!$('.lifted'),'drop settles');
+   b.items.splice(0,b.items.length,...bo);$('#editbtn').click();location.hash='#/you';await W(80)}
  }catch(e){log('THROW new',e.message,e.stack.split('\n')[1])}
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
  log('DONE');
