@@ -370,6 +370,7 @@ const submit=()=>$('#dr form').requestSubmit();
    const star=n=>$(`#view .w[data-id="${id}"] [data-act=rate][data-n="${n}"]`);
    ok(star(4),'unrated own piece shows stars');star(4).click();await W(40);ok(it.rating==4&&$$(`#view .w[data-id="${id}"] .rate i.f`).length==4,'rate 4 stars');
    star(4).click();await W(40);ok(it.rating==null&&star(4),'same star clears, stars stay');
+   {const r=star(3).getBoundingClientRect();star(3).dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+1,clientY:r.top+r.height/2}));await W(40);ok(it.rating==2.5&&$$(`#view .w[data-id="${id}"] .rate i.h`).length==1,'left half of a star gives a half star '+it.rating);delete it.rating;render();await W(30)}
    const ta=$('textarea[data-bn]');ok(ta&&ta.closest('.grid'),'notes tile in the grid');ta.value='hello notes';ta.dispatchEvent(new Event('input',{bubbles:true}));await W(20);ok(b.notes=='hello notes','notes saved to board');
    location.hash='#/you/all';await W(150);const im=S.items.find(x=>x.kind=='image'&&ownerOf(x)=='you'&&els.get(x.id)?.isConnected);if(im){await new Promise(r=>{const g=els.get(im.id).querySelector('.body img');if(!g||g.complete)r();else{g.onload=r;setTimeout(r,3000)}});im.c.push({id:'ancht',by:'you',at:Date.now(),text:'anchor',ix:.5,iy:.5});render();await W(60);ok(pinsFor(im).some(p=>p.c.id=='ancht'),'anchored pin placed');im.c=im.c.filter(c=>c.id!='ancht');render()}
    delete b.notes;location.hash='#/you';await W(80)}

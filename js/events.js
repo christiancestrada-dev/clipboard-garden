@@ -104,7 +104,7 @@ document.addEventListener('click',e=>{
     case 'talk':e.preventDefault();e.stopPropagation();openBub=null;if(it)openId==it.id&&tab=='comments'?closeDrawer():openDrawer(it.id,'comments');break;
     case 'moment':e.preventDefault();e.stopPropagation();if(it)openDrawer(it.id,'moments');break;
     case 'like':e.preventDefault();e.stopPropagation();if(it)toggleLike(it);break;
-    case 'rate':{e.preventDefault();e.stopPropagation();if(!it||ownerOf(it)!='you')break;const n=+a.dataset.n;if(+it.rating==n)delete it.rating;else it.rating=n;render();break}
+    case 'rate':{e.preventDefault();e.stopPropagation();if(!it||ownerOf(it)!='you')break;const n=starAt(a,e);if(+it.rating==n)delete it.rating;else it.rating=n;render();break}
     case 'zoom':e.preventDefault();e.stopPropagation();if(it)openFocus(it.id);break;
     case 'seek':{e.preventDefault();e.stopPropagation();if(!it)break;const t=+a.dataset.t;
       if(it.kind=='youtube'||it.kind=='vimeo'){stopPv();it.start=t;playing.add(it.id);if(it.style=='photo')it.style='embed';render();els.get(it.id)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -258,3 +258,15 @@ route();
 document.fonts?.ready.then(layoutStickies);
 S.items.filter(i=>i.loading).forEach(fetchMeta);
 {const todo=S.items.filter(i=>i.kind=='spotify'&&!i.tint&&pic(i));if(todo.length)Promise.all(todo.map(async i=>{i.tint=await tintOf(pic(i))})).then(render)}
+
+/* stars: the left half of a star means half a star. Hovering previews the value. */
+function starAt(btn,e){const r=btn.getBoundingClientRect(),n=+btn.dataset.n;return e.clientX&&e.clientX<r.left+r.width/2?n-.5:n}
+function paintStars(rate,v){rate.querySelectorAll('i').forEach((i,k)=>{i.className=v>=k+1?'f':v>=k+.5?'h':''})}
+document.addEventListener('pointermove',e=>{
+  const b=e.target.closest?.('.rate button');if(!b)return;
+  const rate=b.parentNode;rate.classList.add('prev');paintStars(rate,starAt(b,e));
+});
+document.addEventListener('pointerout',e=>{
+  const rate=e.target.closest?.('.rate.prev');if(!rate||rate.contains(e.relatedTarget))return;
+  rate.classList.remove('prev');const it=S.items.find(x=>x.id==rate.closest('[data-id]')?.dataset.id);paintStars(rate,+it?.rating||0);
+});
