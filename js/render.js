@@ -160,7 +160,7 @@ function rateHTML(it){
   const r=+it.rating||0,mine=ownerOf(it)=='you'&&!V.preview;
   const st=n=>{const f=r>=n?1:r>=n-.5?.5:0;return `<i class="${f==1?'f':f?'h':''}">★</i>`};
   if(!mine)return `<div class="rate" aria-label="Rated ${r} of 5">${[1,2,3,4,5].map(st).join('')}</div>`;
-  return `<div class="rate${r?'':' empty'}" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rate" data-n="${n}" aria-label="${n} star${n>1?'s':''}">${st(n)}</button>`).join('')}</div>`;
+  return `<div class="rate${r?'':' unrated'}" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rate" data-n="${n}" aria-label="${n} star${n>1?'s':''}">${st(n)}</button>`).join('')}</div>`;
 }
 function burst(it){
   const el=els.get(it.id);if(!el)return;
