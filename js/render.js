@@ -113,7 +113,7 @@ function pinsFor(it,el=els.get(it.id)){
   // the action bar's corner: narrow tiles lose a band across the top, wide ones the top right
   const narrow=it.size=='s'||it.size=='t',under=(x,y)=>narrow?x>.1&&y<(it.size=='t'?.17:.33):x>.5&&y<.34;
   it.c.filter(c=>!c.re).forEach(c=>{
-    if(c.ix!=null){const f=imgFrac(it,el,c.ix,c.iy);if(f)out.push({c,k:'pin',x:f[0],y:f[1]})}
+    if(c.ix!=null){const f=imgFrac(it,el,c.ix,c.iy),k=v=>Math.min(.95,Math.max(.05,v));if(f)out.push({c,k:'pin',x:k(f[0]),y:k(f[1])})}
     else if(c.x!=null)out.push({c,k:'pin',x:c.x,y:c.y});
     else if(c.t!=null&&v.timed)out.push({c,k:'time'});
     else if(c.by!=ownerOf(it)){
@@ -202,7 +202,7 @@ function render(){
   renderSide();
   $('#who').innerHTML=`${V.who=='home'?'':avatar(V.who)}<span>${esc(possessive(V.who))}</span>${demoTag(V.who)}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}`;
   document.title=V.who=='home'?'Clipboard':possessive(V.who).replace(/^./,c=>c.toUpperCase());
-  {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}fillNotes()}
+  {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}}
   const scope=scopeItems();
   $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'All media':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>${V.tag?`<button class="tagx on" data-tag="${esc(V.tag)}" type="button" aria-label="Clear tag ${esc(V.tag)}">#${esc(V.tag)}${ico(I.x,2.2)}</button>`:''}`;
   const list=scope.filter(it=>(S.filter=='all'||it.kind==S.filter)&&(!V.tag||tagsOf(it).includes(V.tag)));
@@ -220,6 +220,8 @@ function render(){
   const keep=new Set(groups.map(g=>g.k));
   for(const [k,sec] of secs)if(!keep.has(k)){sec.remove();secs.delete(k)}
   grid.querySelector('.empty')?.remove();
+  const nt=notesTile();
+  if(!nt)document.querySelector('.ntile')?.remove();
   groups.forEach((g,gi)=>{
     let sec=secs.get(g.k);
     if(!sec){sec=document.createElement('section');sec.className='day';sec.innerHTML='<h2 class="dayh"></h2><div class="grid"></div>';secs.set(g.k,sec)}
@@ -244,7 +246,9 @@ function render(){
       el.draggable=!!S.edit;
       if(gr.children[i]!==el)gr.insertBefore(el,gr.children[i]||null);
     });
-    while(gr.children.length>g.items.length)gr.lastChild.remove();
+    const keepNt=nt&&gi==0;
+    [...gr.children].slice(g.items.length).forEach(c=>{if(!(keepNt&&c===nt))c.remove()});
+    if(keepNt&&nt.parentNode!==gr)gr.append(nt);
   });
   if(!list.length&&!profOnly())grid.insertAdjacentHTML('beforeend',`<p class="empty">${mine&&S.filter=='all'?'⌘V':'—'}</p>`);
   save();

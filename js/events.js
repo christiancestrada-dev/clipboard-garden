@@ -246,7 +246,7 @@ document.addEventListener('mouseover',e=>{
 const ro=new ResizeObserver(()=>{
   const w=grid.clientWidth;if(!w)return;
   const c=w>=1000?4:w>=620?3:w>=480?2:1,gap=w<480?22:18;  // phones get one centered column
-  grid.style.setProperty('--cols',c);
+  grid.style.setProperty('--cols',c);grid.dataset.cols=c;
   grid.style.setProperty('--cell',Math.floor((w-gap*(c-1))/c)+'px');
   requestAnimationFrame(layoutStickies);
   if(S.items.some(i=>i.c.some(c=>c.ix!=null)))rePin();
