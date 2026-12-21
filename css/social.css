@@ -115,3 +115,21 @@
 .soc .sv,.soc .zm,.soc .nb,.soc .snd{display:none}
 .w:hover .soc :is(.sv,.zm,.nb,.snd),.soc:focus-within :is(.sv,.zm,.nb,.snd){display:flex}
 @media(hover:none){.soc :is(.sv,.zm,.nb,.snd){display:flex}}
+
+/* your rating: stars on the tile. On a print they sit on the paper label, like a museum card. */
+.rate{position:absolute;z-index:5;left:10px;bottom:10px;display:flex;align-items:center;padding:3px 8px;border-radius:99px;background:rgba(20,20,22,.66);color:#ffd24a;font-size:15px;line-height:1;letter-spacing:1px;pointer-events:none}
+.rate i{font-style:normal;color:rgba(255,255,255,.28)}
+.rate i.f{color:#ffd24a}
+.rate i.h{background:linear-gradient(90deg,#ffd24a 50%,rgba(255,255,255,.28) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rate button{border:0;background:none;padding:0 1px;margin:0;font:inherit;color:inherit;cursor:pointer;pointer-events:auto;transition:transform .1s}
+.rate button:hover{transform:scale(1.25)}
+.rate:has(button:hover) i{color:rgba(255,255,255,.28);background:none}
+.rate:has(button:hover) button:has(~ button:hover) i,.rate button:hover i{color:#ffd24a}
+.rate.empty{opacity:0;transition:opacity .15s}
+.w:hover .rate.empty,.rate.empty:focus-within{opacity:1}
+.st-print .rate{left:auto;right:8px;bottom:6px;background:none;padding:2px 4px;color:#b8860b}
+.st-print .rate i{color:rgba(0,0,0,.16)}
+.st-print .rate i.f,.st-print .rate:has(button:hover) button:has(~ button:hover) i,.st-print .rate button:hover i{color:#d19b00}
+.st-print .rate i.h{background:linear-gradient(90deg,#d19b00 50%,rgba(0,0,0,.16) 50%);-webkit-background-clip:text;background-clip:text}
+.st-print:has(.rate:not(.empty)) .pr span,.st-print:hover .pr span{right:96px}
+@media(hover:none){.rate.empty{display:none}}

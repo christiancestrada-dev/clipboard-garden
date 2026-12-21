@@ -104,6 +104,7 @@ document.addEventListener('click',e=>{
     case 'talk':e.preventDefault();e.stopPropagation();openBub=null;if(it)openId==it.id&&tab=='comments'?closeDrawer():openDrawer(it.id,'comments');break;
     case 'moment':e.preventDefault();e.stopPropagation();if(it)openDrawer(it.id,'moments');break;
     case 'like':e.preventDefault();e.stopPropagation();if(it)toggleLike(it);break;
+    case 'rate':{e.preventDefault();e.stopPropagation();if(!it||ownerOf(it)!='you')break;const n=+a.dataset.n;if(+it.rating==n)delete it.rating;else it.rating=n;render();break}
     case 'zoom':e.preventDefault();e.stopPropagation();if(it)openFocus(it.id);break;
     case 'seek':{e.preventDefault();e.stopPropagation();if(!it)break;const t=+a.dataset.t;
       if(it.kind=='youtube'||it.kind=='vimeo'){stopPv();it.start=t;playing.add(it.id);if(it.style=='photo')it.style='embed';render();els.get(it.id)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -154,7 +155,12 @@ document.addEventListener('submit',async e=>{
     if(!it||!text)return e.target.querySelector('textarea').focus();
     const c={id:uid(),by:'you',at:Date.now(),text:text.slice(0,2000)};
     const t=parseClock(fd.get('t')||'');
-    if(t!=null&&voc(it).timed)c.t=t;else{c.x=+compose.x.toFixed(3);c.y=+compose.y.toFixed(3)}
+    if(t!=null&&voc(it).timed)c.t=t;else{
+      // on a picture, remember the spot in the picture itself so the pin stays on it at any tile size
+      const el=els.get(it.id),o=it.kind=='image'&&imgFrac(it,el,0,0),e1=o&&imgFrac(it,el,1,1);
+      if(o&&e1&&e1[0]>o[0]&&e1[1]>o[1]){c.ix=+Math.min(1,Math.max(0,(compose.x-o[0])/(e1[0]-o[0]))).toFixed(3);c.iy=+Math.min(1,Math.max(0,(compose.y-o[1])/(e1[1]-o[1]))).toFixed(3)}
+      else{c.x=+compose.x.toFixed(3);c.y=+compose.y.toFixed(3)}
+    }
     it.c.push(c);compose=null;openBub={item:it.id,c:c.id};render();if(openId==it.id)renderDrawer();return;
   }
   if(e.target.id=='boardf')return submitBoard(e.target);
@@ -167,6 +173,7 @@ document.addEventListener('submit',async e=>{
     const it=S.items.find(x=>x.id==e.target.dataset.id);if(!it)return dlg.close();
     it.edited=it.edited||{};
     for(const k of['title','sub','desc','cat','year']){const f=$('#e-'+k);if(f&&f.value!==String(it[k]??'')){it[k]=f.value.trim();it.edited[k]=1}}
+    if(it.kind!='book'){const v=parseFloat($('#e-rating')?.value);if(isNaN(v)||v<=0)delete it.rating;else it.rating=Math.min(5,Math.round(v*2)/2)}
     if(it.kind=='book'){
       const st=$('#e-status')?.value;if(st)it.status=st;else delete it.status;
       const num=(id,lo,hi,step)=>{const v=parseFloat($('#e-'+id)?.value);return isNaN(v)?null:Math.max(lo,Math.min(hi,Math.round(v/step)*step))};
@@ -242,6 +249,7 @@ const ro=new ResizeObserver(()=>{
   grid.style.setProperty('--cols',c);
   grid.style.setProperty('--cell',Math.floor((w-gap*(c-1))/c)+'px');
   requestAnimationFrame(layoutStickies);
+  if(S.items.some(i=>i.c.some(c=>c.ix!=null)))rePin();
 });
 ro.observe(grid);
 

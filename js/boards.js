@@ -52,6 +52,29 @@ function boardCover(b) {
 const lockIco = ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 2);
 
 // The panel above the grid on a profile or board.
+// A board's notes: free text the owner writes at the top (what they know, why
+// these belong together). Others read it. The owner's textarea is filled after
+// render (fillNotes) so typing never gets replaced mid-word.
+function notesHTML(b, edit) {
+  if (b.all) return '';
+  if (edit) return `<div class="bnotes"><label for="bn-${esc(b.id)}">Notes</label><textarea id="bn-${esc(b.id)}" data-bn="${esc(b.id)}" rows="3" maxlength="8000" placeholder="What you know about what’s on this board"></textarea></div>`;
+  return b.notes ? `<div class="bnotes"><span class="lbl">Notes</span><p>${esc(b.notes)}</p></div>` : '';
+}
+function fillNotes() {
+  const ta = $('#prof textarea[data-bn]'); if (!ta) return;
+  const b = boardById(ta.dataset.bn);
+  if (b && document.activeElement !== ta && ta.value !== (b.notes || '')) ta.value = b.notes || '';
+  ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px';
+}
+let notesT = 0;
+document.addEventListener('input', e => {
+  const ta = e.target.closest?.('textarea[data-bn]'); if (!ta) return;
+  const b = boardById(ta.dataset.bn); if (!b || b.by != 'you') return;
+  b.notes = ta.value.slice(0, 8000);
+  ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px';
+  clearTimeout(notesT); notesT = setTimeout(save, 500);
+});
+
 function profilePanel() {
   if (V.who == 'home') return '';
   const who = V.who, mine = who == 'you';
@@ -61,6 +84,7 @@ function profilePanel() {
     return `<div class="bhead">
       <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span>${demoTag(who)}</button>
       <h1>${esc(b.name)}</h1>${b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : ''}
+      ${notesHTML(b, mine && !V.preview && !!V.board)}
       <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile && !b.all ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview && V.board ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button>` : ''}${!mine && V.board ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
     </div>`;
   }

@@ -97,13 +97,24 @@ function zone(it){
   if(hl)r=[r[0],r[1],Math.max(r[2],.36),Math.max(r[3],.56)];
   return r;
 }
-function pinsFor(it){
+// Where a point of the picture (fractions of the image) sits on a tile right now,
+// as fractions of the tile. Follows object-fit, so it holds on any tile shape.
+function imgFrac(it,el,ix,iy){
+  const im=el&&el.querySelector('.body img');if(!im||!el.offsetWidth)return null;
+  const nw=im.naturalWidth||it.iw,nh=im.naturalHeight||it.ih;if(!nw||!nh)return null;
+  let x=0,y=0,n=im;while(n&&n!==el){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}
+  const bw=im.offsetWidth,bh=im.offsetHeight,s=(getComputedStyle(im).objectFit=='contain'?Math.min:Math.max)(bw/nw,bh/nh);
+  const rw=nw*s,rh=nh*s;
+  return [(x+(bw-rw)/2+ix*rw)/el.offsetWidth,(y+(bh-rh)/2+iy*rh)/el.offsetHeight];
+}
+function pinsFor(it,el=els.get(it.id)){
   const v=voc(it),out=[],taken=[];
   const Z=zone(it);
   // the action bar's corner: narrow tiles lose a band across the top, wide ones the top right
   const narrow=it.size=='s'||it.size=='t',under=(x,y)=>narrow?x>.1&&y<(it.size=='t'?.17:.33):x>.5&&y<.34;
   it.c.filter(c=>!c.re).forEach(c=>{
-    if(c.x!=null)out.push({c,k:'pin',x:c.x,y:c.y});
+    if(c.ix!=null){const f=imgFrac(it,el,c.ix,c.iy);if(f)out.push({c,k:'pin',x:f[0],y:f[1]})}
+    else if(c.x!=null)out.push({c,k:'pin',x:c.x,y:c.y});
     else if(c.t!=null&&v.timed)out.push({c,k:'time'});
     else if(c.by!=ownerOf(it)){
       const h=hash(it.id+c.id);let x,y,n=0;
@@ -129,6 +140,7 @@ function overlay(it){
   let h=(V.who=='home'||ownerOf(it)!=V.who?`<button class="ownr" data-go="${esc(ownerOf(it))}" type="button">${avatar(ownerOf(it))}${esc(ownerOf(it))}${demoTag(ownerOf(it))}</button>`:'')+`<div class="soc" style="--like:${LIKE_COLOR[v.th]}"><button class="${it.liked?'on':''}" data-act="like" type="button" aria-label="Like">${likeIcon(v,it.liked)}${n?num(n):''}</button><button data-act="talk" type="button" aria-label="Comments">${ico(I.bubble)}${c.length||''}</button><button class="sv${savedIn(it).length?' on':''}" data-act="save" type="button" aria-label="Save to a board">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>')}</button>${ownerOf(it)=='you'&&!visitor()?`<button class="nb" data-act="note" type="button" aria-label="${it.note?'Edit':'Add a'} note" title="${it.note?'Edit':'Add a'} note">${ico('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')}</button>`:''}<button class="snd" data-act="rec" type="button" aria-label="Send as a rec" title="Send as a rec">${ico(I.share)}</button><button class="zm" data-act="zoom" type="button" aria-label="Enlarge" title="Enlarge">${ico('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>')}</button>${openBtn(it)}${ownerOf(it)!='you'?`<button class="add" data-act="compose" type="button">${ico('<path d="M12 5v14M5 12h14"/>',2.4)}<span>Comment</span></button>`:''}</div>`;
   const lh=it.hl[it.hl.length-1];
   if(lh&&it.kind!='substack')h+=`<div class="hlr"><span class="clamp3"><mark class="hl" data-hl="${esc(lh.id)}" style="--hl:${HL[lh.color]}">${esc(lh.q)}</mark></span></div>`;
+  if(it.kind!='book'&&(+it.rating||ownerOf(it)=='you'))h+=rateHTML(it);
   const P=pinsFor(it),ts=P.filter(p=>p.k=='time'),D=ts.length?Math.max(...ts.map(p=>p.c.t))*1.15+5:1;
   const on=id=>openBub&&openBub.item==it.id&&openBub.c==id;
   if(ts.length)h+=`<div class="mstrip">${ts.map(p=>`<button class="md${on(p.c.id)?' on':''}${p.c.by=='you'?' me':''}${face(p.c.by).cls}" style="left:${p.c.t/D*100}%;${face(p.c.by).style}" data-act="bub" data-c="${esc(p.c.id)}" type="button" aria-label="${esc(p.c.by+' at '+clock(p.c.t))}">${face(p.c.by).txt}</button>`).join('')}</div>`;
@@ -142,6 +154,13 @@ function overlay(it){
     h+=`<span class="cpin tmp me${face('you').cls}" style="left:${x*100}%;top:${y*100}%;${face('you').style}">${face('you').txt}</span><form class="bub cmp" data-cmp style="${hz};${vt}"><textarea name="text" rows="2" placeholder="${esc(voc(it).ph)}"></textarea><div class="crow">${v.timed?`<input name="t" placeholder="0:00" inputmode="numeric" aria-label="Timestamp">`:''}<small>Click to move</small><button class="cx" type="button" data-act="uncompose" aria-label="Cancel">${ico(I.x)}</button><button class="post" type="submit">${esc(v.btn)}</button></div></form>`;
   }
   return h;
+}
+// Your rating, in stars. The owner can click a star to set it (click it again to clear).
+function rateHTML(it){
+  const r=+it.rating||0,mine=ownerOf(it)=='you'&&!V.preview;
+  const st=n=>{const f=r>=n?1:r>=n-.5?.5:0;return `<i class="${f==1?'f':f?'h':''}">★</i>`};
+  if(!mine)return `<div class="rate" aria-label="Rated ${r} of 5">${[1,2,3,4,5].map(st).join('')}</div>`;
+  return `<div class="rate${r?'':' empty'}" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rate" data-n="${n}" aria-label="${n} star${n>1?'s':''}">${st(n)}</button>`).join('')}</div>`;
 }
 function burst(it){
   const el=els.get(it.id);if(!el)return;
@@ -183,7 +202,7 @@ function render(){
   renderSide();
   $('#who').innerHTML=`${V.who=='home'?'':avatar(V.who)}<span>${esc(possessive(V.who))}</span>${demoTag(V.who)}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}`;
   document.title=V.who=='home'?'Clipboard':possessive(V.who).replace(/^./,c=>c.toUpperCase());
-  {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}}
+  {const ph=profilePanel(),pe=$('#prof');if(pe._h!==ph){pe.innerHTML=ph;pe._h=ph}fillNotes()}
   const scope=scopeItems();
   $('#filters').innerHTML=`<button id="fbtn" type="button" aria-haspopup="true">${S.filter=='all'?'All media':`<i class="fd" style="background:${FCOL[S.filter]}"></i>${esc(FLABEL[S.filter])}`}${ico('<path d="M6 9l6 6 6-6"/>',2.2)}</button>${V.tag?`<button class="tagx on" data-tag="${esc(V.tag)}" type="button" aria-label="Clear tag ${esc(V.tag)}">#${esc(V.tag)}${ico(I.x,2.2)}</button>`:''}`;
   const list=scope.filter(it=>(S.filter=='all'||it.kind==S.filter)&&(!V.tag||tagsOf(it).includes(V.tag)));
@@ -214,7 +233,8 @@ function render(){
       if(!el){el=document.createElement('div');el.dataset.id=it.id;el.innerHTML='<div class="body"></div><div class="ov"></div><div class="tools glass"></div><div class="capt"></div><i class="fxa"></i>';els.set(it.id,el)}
       const sig=JSON.stringify([it.style,it.size,it.title,it.sub,it.desc,it.cat,it.image,it.img,it.logo,it.url,it.tint,it.date,it.year,it.start,playing.has(it.id),it.kind=='substack'?[it.liked,it.c.length,it.hl]:0]);
       if(el._sig!==sig){if(pv&&pv.el===el)stopPv();el.children[0].innerHTML=inner(it);el._sig=sig}
-      const osig=JSON.stringify([S.pfp,it.c,it.hl,it.liked,it.fav,openBub?.item==it.id?openBub.c:0,V.who=='home'||ownerOf(it)!=V.who,savedIn(it).length>0,compose?.item==it.id?[compose.x,compose.y]:0]);
+      const anch=it.c.some(c=>c.ix!=null),im=anch&&el.querySelector('.body img');
+      const osig=JSON.stringify([S.pfp,it.c,it.hl,it.liked,it.fav,it.rating,V.preview,anch?[el.offsetWidth,el.offsetHeight,im?.naturalWidth]:0,openBub?.item==it.id?openBub.c:0,V.who=='home'||ownerOf(it)!=V.who,savedIn(it).length>0,compose?.item==it.id?[compose.x,compose.y]:0]);
       if(el._osig!==osig){const kb=[...el.children[1].querySelectorAll('.burst')];el.children[1].innerHTML=overlay(it);kb.forEach(b=>el.children[1].append(b));el._osig=osig}
       el.children[2].innerHTML=S.edit?tools(it):'';
       {const c=caption(it);if(el.children[3]._h!==c){el.children[3].innerHTML=c;el.children[3]._h=c}}
@@ -273,3 +293,8 @@ grid.addEventListener('dblclick',e=>{
   const it=itemOf(e.target);if(!it)return;
   e.preventDefault();getSelection()?.removeAllRanges();toggleLike(it,true);
 });
+
+/* pins anchored to a picture move with it: once it loads, and when tiles resize */
+let pinT=0;
+const rePin=()=>{clearTimeout(pinT);pinT=setTimeout(()=>{render();if(typeof focusId!='undefined'&&focusId)focusEl.querySelectorAll('.rs').forEach(s=>refresh(s.dataset.id,{rail:false,pins:true}))},60)};
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName!='IMG')return;const w=i.closest('.w');const it=w&&S.items.find(x=>x.id==w.dataset.id);if(it&&it.c.some(c=>c.ix!=null))rePin()},true);

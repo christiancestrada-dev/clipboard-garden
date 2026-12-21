@@ -50,7 +50,7 @@ function railHTML(it){
     ${src?`<a href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="Open in ${esc(src)}">${ico(OPEN_ICO)}<small>${esc(src)}</small></a>`:''}`;
 }
 function pinsHTML(it){
-  return pinsFor(it).filter(p=>p.k=='pin').map(p=>{
+  return pinsFor(it,slideOf(it.id)?.querySelector('.fw')).filter(p=>p.k=='pin').map(p=>{
     const f=face(p.c.by),on=rBub==p.c.id,left=p.x<.55;
     const bub=on?`<div class="rbub" style="${left?'left':'right'}:${(left?p.x:1-p.x)*100}%;top:calc(${p.y*100}% + 6px)"><b>${esc(nameOf(p.c.by,{}))}</b><p>${mention(p.c.text||'')}</p></div>`:'';
     return `<button class="cpin${on?' on':''}${f.cls}" style="left:${p.x*100}%;top:${p.y*100}%;${f.style}" data-f="pin" data-c="${esc(p.c.id)}" type="button" aria-label="${esc(p.c.by)}'s comment">${f.txt}</button>${bub}`;

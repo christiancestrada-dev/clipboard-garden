@@ -166,6 +166,7 @@ function openEdit(it,focus){
   ${it.kind=='film'||it.kind=='book'?f('year','Year',it.year):''}
   ${it.kind=='book'?`<label for="e-status">Status</label><select id="e-status"><option value="">None</option>${Object.entries(BOOK_STATUS).map(([k,n])=>`<option value="${k}"${it.status==k?' selected':''}>${n}</option>`).join('')}</select>
   <div class="rtwo"><div>${f('progress','Progress %',it.progress||'')}</div><div>${f('rating','Stars (0–5)',it.rating||'')}</div><div>${f('pages','Pages',it.pages||'')}</div></div>`:''}
+  ${it.kind=='book'?'':f('rating','Your rating (0–5)',it.rating||'')}
   ${note||photo||['spotify','youtube','book'].includes(it.kind)?'':f('desc','Description',it.desc,1)}
   ${note?'':f('image',it.kind=='spotify'||it.kind=='book'?'Cover image URL':'Image URL',it.img||'')+`<input id="e-file" type="file" accept="image/*" style="margin-top:6px">`}
   <label for="e-note">Why I love it</label><textarea id="e-note" rows="2" maxlength="240" placeholder="A line for whoever opens this">${esc(it.note||'')}</textarea>
