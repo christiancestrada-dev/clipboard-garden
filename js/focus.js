@@ -17,7 +17,14 @@ const FI={
 const reelItem=id=>S.items.find(x=>x.id==id);
 const slideOf=id=>focusEl.querySelector(`.rs[data-id="${CSS.escape(id)}"]`);
 const pinsShown=()=>S.reelPins!==false;
-function focusList(){return [...els.keys()].filter(id=>els.get(id).isConnected)}
+// The viewer follows the page as you read it: section by section, and within
+// each one row by row, left to right (the grid can fill gaps out of list order).
+function focusList(){
+  grid.querySelectorAll('.w[data-id]').forEach(w=>w.getAnimations().forEach(a=>a.finish()));  // where tiles land, not mid-glide
+  return [...grid.querySelectorAll('.day')].flatMap(sec=>[...sec.querySelectorAll('.w[data-id]')]
+    .map(w=>({id:w.dataset.id,r:w.getBoundingClientRect()})).filter(o=>o.r.width)
+    .sort((a,b)=>Math.abs(a.r.top-b.r.top)>8?a.r.top-b.r.top:a.r.left-b.r.left).map(o=>o.id));
+}
 
 /* sizes: fit each piece beside the rail (and the sheet, on wide screens) */
 function fitSize(it){

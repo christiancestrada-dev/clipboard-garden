@@ -410,6 +410,8 @@ const submit=()=>$('#dr form').requestSubmit();
    b.items.splice(b.items.indexOf('sec:yy'),1);delete b.secs.yy;render();await W(30);
    $(`[data-sec-act=del][data-sec-id="${sid}"]`).click();await W(60);ok(!b.items.some(isSec)&&!b.secs[sid]&&b.items.length==bo.length,'remove section keeps pieces');
    V.preview=true;b.items.splice(1,0,'sec:zz');b.secs.zz={title:'',look:'line'};render();await W(40);ok($('.day.bsec.bare')&&!$('.day.bsec [contenteditable]'),'visitor sees an untitled section as a plain divider');
+   {const order=[...$$('#view .w[data-id]')].map(w=>({id:w.dataset.id,r:w.getBoundingClientRect()}));const fl=focusList();ok(fl.length==order.length&&fl[0]==order.sort((x,y)=>Math.abs(x.r.top-y.r.top)>8?x.r.top-y.r.top:x.r.left-y.r.left)[0].id,'viewer follows reading order');
+    const last=fl[fl.length-1];ok($$('#view .day')[$$('#view .day').length-1].contains($(`#view .w[data-id="${last}"]`)),'viewer ends in the last section')}
    V.preview=false;b.items.splice(b.items.indexOf('sec:zz'),1);delete b.secs.zz;location.hash='#/you';await W(80)}
  }catch(e){log('THROW new',e.message,e.stack.split('\n')[1])}
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
