@@ -107,3 +107,29 @@ dialog .danger{color:#d23b3b!important}
 [data-cols="1"] .ntile textarea{min-height:240px}
 .ntile textarea::placeholder{color:#9a968e}
 .ntile:focus-within{box-shadow:0 0 0 2px #1b1a19,0 18px 40px -22px rgba(0,0,0,.55)}
+
+/* sections: titles written on the board's background, each starting a group */
+.day.bsec{margin-top:64px}
+.day.bsec .sech{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 22px 2px;padding-bottom:14px;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.sech .sec-t{font:600 clamp(28px,3.4vw,42px)/1.05 var(--serif);letter-spacing:-.015em;color:var(--ink);outline:none;min-width:2ch}
+.sech .sec-s{font:400 16.5px/1.45 var(--ui);color:var(--ink);opacity:.78;max-width:70ch;outline:none;min-width:2ch}
+.sech [contenteditable]:empty::before{content:attr(data-ph);opacity:.4}
+.sech [contenteditable]:focus{box-shadow:0 2px 0 var(--ink)}
+.day.bare .sech{padding:0;border-bottom-width:1.5px;margin:0 0 30px}
+.secb{position:absolute;right:0;bottom:10px;display:flex;align-items:center;gap:1px;padding:3px;border-radius:10px;background:#fff!important;color:#1b1a19;opacity:0;transition:opacity .15s;font:500 12.5px var(--ui)}
+.secb button{border:0;background:none;color:inherit;height:28px;min-width:28px;padding:0 8px;border-radius:7px;font:inherit;cursor:pointer;display:grid;place-items:center}
+.secb button:hover{background:rgba(0,0,0,.07)}
+.secb button.on{background:#1b1a19;color:#fff}
+.secb svg{width:15px;height:15px}
+.secb i{width:1px;height:18px;background:rgba(0,0,0,.12);margin:0 4px}
+.sech:hover .secb,.sech:focus-within .secb,body.edit .secb{opacity:1}
+@media(hover:none){.secb{opacity:1;position:static;margin-top:6px}}
+/* panel: a soft frame around the group */
+.day.look-panel{padding:26px 26px 30px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)}
+.day.look-panel .sech{border-bottom:0;padding-bottom:0}
+/* series: the group in one row, same height, in order */
+.day.look-series .grid{grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:auto;grid-auto-flow:row}
+.day.look-series .grid>.w{grid-column:auto!important;grid-row:auto!important;aspect-ratio:3/2;--r:0deg!important}
+.day.look-series .grid>.w.st-print{aspect-ratio:1.38}
+[data-cols="1"] .day.look-series .grid,[data-cols="2"] .day.look-series .grid{grid-template-columns:minmax(0,1fr)}
+.day.look-series .sech{border-bottom:0;padding-bottom:0}

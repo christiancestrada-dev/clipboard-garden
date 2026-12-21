@@ -128,7 +128,7 @@ document.addEventListener('click',e=>{
     case 'edit':if(it)openEdit(it);break;
     case 'note':e.preventDefault();e.stopPropagation();if(it)openEdit(it,'note');break;
     case 'preview':e.preventDefault();V.preview=!V.preview;S.edit=false;openBub=null;compose=null;render();scrollTo({top:0,behavior:'smooth'});break;
-    case 'boardcopy':{e.preventDefault();const b=boardById(a.dataset.b);if(!b)break;const nb={id:'b-'+uid(),by:'you',name:b.name,desc:b.desc||'',private:false,onProfile:true,items:[...b.items],from:b.by};S.boards.push(nb);render();toast(`Saved “${b.name}” to your boards`,()=>{S.boards.splice(S.boards.indexOf(nb),1);render()});break}
+    case 'boardcopy':{e.preventDefault();const b=boardById(a.dataset.b);if(!b)break;const nb={id:'b-'+uid(),by:'you',name:b.name,desc:b.desc||'',private:false,onProfile:true,items:[...b.items],secs:b.secs?structuredClone(b.secs):undefined,from:b.by};S.boards.push(nb);render();toast(`Saved “${b.name}” to your boards`,()=>{S.boards.splice(S.boards.indexOf(nb),1);render()});break}
     case 'del':if(it){const i=S.items.indexOf(it);S.items.splice(i,1);playing.delete(it.id);if(openId==it.id)closeDrawer();render();toast('Removed',()=>{S.items.splice(i,0,it);render()})}break;
     case 'close':dlg.close();break;
     case 'fxmenu':e.preventDefault();e.stopPropagation();if(it)openFxPop(it,a);break;

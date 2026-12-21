@@ -393,6 +393,24 @@ const submit=()=>$('#dr form').requestSubmit();
    dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));await W(60);
    ok(b.items.indexOf(bo[0])==bo.indexOf(tid)&&b.items[0]!=bo[0],'drag reorders the board');ok(!$('.lifted'),'drop settles');
    b.items.splice(0,b.items.length,...bo);$('#editbtn').click();location.hash='#/you';await W(80)}
+  // sections: titles on the background that start groups
+  {const b=S.boards.find(x=>x.by=='you'&&x.items.length>2),bo=[...b.items],n0=boardItems(b).length;location.hash='#/you/b/'+b.id;await W(150);
+   $('[data-sec-act=add]').click();await W(80);const mk=b.items.find(isSec),sid=mk.slice(4);
+   ok(mk&&b.items[b.items.length-1]==mk&&$$('.day.bsec').length==1,'+ Section adds a section at the end');
+   const tt=$(`[data-sec="${sid}"][data-f=title]`);ok(document.activeElement==tt,'new section title is focused');
+   tt.textContent='Act two';tt.dispatchEvent(new Event('input',{bubbles:true}));tt.blur();await W(60);ok(b.secs[sid].title=='Act two','section title saved');
+   ok(boardItems(b).length==n0&&$('.bmeta span').textContent.startsWith(n0+' '),'sections are not counted as pieces');
+   b.items.splice(b.items.indexOf(mk),1);b.items.splice(1,0,mk);render();await W(60);
+   const days=$$('#view .day');ok(days.length==2&&days[1].querySelectorAll('.w').length==bo.length-1,'pieces after a section group under it');
+   $(`[data-sec-act=look][data-v=series][data-sec-id="${sid}"]`).click();await W(40);ok($('.day.look-series')&&b.secs[sid].look=='series','series look');
+   $(`[data-sec-act=up][data-sec-id="${sid}"]`).click();await W(60);ok(b.items.indexOf(mk)==1,'the untitled top group stays on top');
+   b.items.splice(3,0,'sec:yy');b.secs.yy={title:'Act three'};render();await W(40);
+   $(`[data-sec-act=down][data-sec-id="${sid}"]`).click();await W(60);ok(b.items[1]=='sec:yy'&&b.items.indexOf(mk)>b.items.indexOf('sec:yy'),'move section down past the next one');
+   $(`[data-sec-act=up][data-sec-id="${sid}"]`).click();await W(60);ok(b.items[1]==mk,'move section up');
+   b.items.splice(b.items.indexOf('sec:yy'),1);delete b.secs.yy;render();await W(30);
+   $(`[data-sec-act=del][data-sec-id="${sid}"]`).click();await W(60);ok(!b.items.some(isSec)&&!b.secs[sid]&&b.items.length==bo.length,'remove section keeps pieces');
+   V.preview=true;b.items.splice(1,0,'sec:zz');b.secs.zz={title:'',look:'line'};render();await W(40);ok($('.day.bsec.bare')&&!$('.day.bsec [contenteditable]'),'visitor sees an untitled section as a plain divider');
+   V.preview=false;b.items.splice(b.items.indexOf('sec:zz'),1);delete b.secs.zz;location.hash='#/you';await W(80)}
  }catch(e){log('THROW new',e.message,e.stack.split('\n')[1])}
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
  log('DONE');

@@ -74,8 +74,18 @@ grid.addEventListener('pointerdown', e => {
   const follow = () => { w.style.translate = ''; const b = w.getBoundingClientRect(); w.style.translate = `${pt.x - gx - b.left}px ${pt.y - gy - b.top}px` };
   const step = () => {
     raf = 0; follow();
-    const under = document.elementsFromPoint(pt.x, pt.y).find(x => x.matches?.('.w[data-id]') && x !== w);
-    if (!under) { last = null; return }
+    const hit = document.elementsFromPoint(pt.x, pt.y);
+    const under = hit.find(x => x.matches?.('.w[data-id]') && x !== w);
+    if (!under) {
+      // over a section's heading, or an empty section: go to the start of that section
+      const sec = hit.find(x => x.matches?.('.day.bsec'))?.querySelector('.grid[data-sec]');
+      const mark = sec?.dataset.sec, b = V.board && boardById(V.board);
+      if (mark && b && b.by == 'you' && last != mark && (hit.some(x => x.matches?.('.sech')) || ![...sec.children].some(c => c !== w && c.matches('.w')))) {
+        last = mark;
+        if (glide(() => { const i = b.items.indexOf(id); if (i < 0) return false; b.items.splice(i, 1); b.items.splice(b.items.indexOf(mark) + 1, 0, id) })) follow();
+      } else if (!mark) last = null;
+      return;
+    }
     if (under.dataset.id == last) return;
     last = under.dataset.id;
     if (glide(() => moveTo(id, last))) follow();

@@ -216,7 +216,7 @@ function render(){
     const m=new Map();
     [...list].sort((a,b)=>b.at-a.at).forEach(it=>{const k=dayKey(it.at);if(!m.has(k))m.set(k,{k,t:it.at,items:[]});m.get(k).items.push(it)});
     groups=[...m.values()];
-  }else groups=[{k:'all',items:list}];
+  }else{const bb=V.board&&boardById(V.board);groups=bb&&!bb.all?boardGroups(bb,list):[{k:'all',items:list}]}
   const shown=new Set(list.map(i=>i.id));
   for(const [id,el] of els)if(!shown.has(id)&&el.isConnected){if(pv&&pv.el===el)stopPv();el.remove()}
   const keep=new Set(groups.map(g=>g.k));
@@ -229,7 +229,8 @@ function render(){
     if(!sec){sec=document.createElement('section');sec.className='day';sec.innerHTML='<h2 class="dayh"></h2><div class="grid"></div>';secs.set(g.k,sec)}
     if(grid.children[gi]!==sec)grid.insertBefore(sec,grid.children[gi]||null);
     const h2=sec.firstChild,gr=sec.lastChild;
-    if(V.who=='home'&&dayLabel(g.t)!='Today'){const who=[...new Set(g.items.map(ownerOf))];h2.hidden=false;h2.innerHTML=`${esc(dayLabel(g.t))}<span class="faces">${who.slice(0,8).map(p=>avatar(p)).join('')}</span>`}
+    if(g.sec||V.board)paintSec(sec,h2,gr,boardById(V.board),g);
+    else if(V.who=='home'&&dayLabel(g.t)!='Today'){const who=[...new Set(g.items.map(ownerOf))];h2.hidden=false;h2.innerHTML=`${esc(dayLabel(g.t))}<span class="faces">${who.slice(0,8).map(p=>avatar(p)).join('')}</span>`}
     else h2.hidden=true;
     g.items.forEach((it,i)=>{
       const st=styles(it);if(!st.includes(it.style))it.style=st[0];
