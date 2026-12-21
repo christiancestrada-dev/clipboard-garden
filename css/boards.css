@@ -133,3 +133,6 @@ dialog .danger{color:#d23b3b!important}
 .day.look-series .grid>.w.st-print{aspect-ratio:1.38}
 [data-cols="1"] .day.look-series .grid,[data-cols="2"] .day.look-series .grid{grid-template-columns:minmax(0,1fr)}
 .day.look-series .sech{border-bottom:0;padding-bottom:0}
+.day.look-series .w .soc{opacity:0;transition:opacity .15s}
+.day.look-series .w:hover .soc,.day.look-series .w:focus-within .soc{opacity:1}
+@media(hover:none){.day.look-series .w .soc{opacity:1}}
