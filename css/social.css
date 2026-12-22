@@ -115,7 +115,7 @@
    left end so like and comments don't slide out from under the pointer. */
 .soc .sv,.soc .zm,.soc .nb,.soc .snd{display:none;order:-1}
 .w:hover .soc :is(.sv,.zm,.nb,.snd),.soc:focus-within :is(.sv,.zm,.nb,.snd){display:flex}
-@media(hover:none){.soc :is(.sv,.zm,.nb,.snd){display:flex}}
+@media(hover:none){.soc :is(.sv,.nb,.snd){display:flex}.soc .zm{display:none!important}}   /* tapping the picture enlarges; a tap also counts as hover, so .zm must stay hidden or the bar shifts under the finger */
 
 /* your rating: stars on the tile. On a print they sit on the paper label, like a museum card. */
 .rate{position:absolute;z-index:5;left:10px;top:10px;display:flex;align-items:center;padding:3px 8px;border-radius:99px;background:rgba(20,20,22,.66);color:#ffd24a;font-size:15px;line-height:1;letter-spacing:1px;pointer-events:none}

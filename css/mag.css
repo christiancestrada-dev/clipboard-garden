@@ -45,3 +45,10 @@ body.previewing #pvexit{display:flex}
 #bpop{z-index:65}
 
 .edit .capt{display:none}
+/* share: icon + word on wide screens, icon only on phones */
+.sharebtn,.bmeta [data-act=sharepage]{display:inline-flex;align-items:center;gap:6px}
+.sharebtn svg,.bmeta [data-act=sharepage] svg{width:14px;height:14px}
+.phead .sharebtn+.pvbtn{margin-left:8px}
+@media(max-width:600px){.phead .sharebtn{padding:8px 10px}.phead .sharebtn span{display:none}}
+.linkf{display:grid;gap:10px;min-width:min(420px,80vw)}
+.linkf input{font:500 14px var(--ui)}

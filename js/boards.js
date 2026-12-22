@@ -127,18 +127,19 @@ function profilePanel() {
   const who = V.who, mine = who == 'you';
   if (V.board || V.all) {
     const b = V.board ? boardById(V.board) : allBoard(who);
+    const sh = !b.private ? pageShareBtn(who, V.board ? b.id : 'all', 'bedit') : '';
     const n = boardItems(b).length;
     return `<div class="bhead">
       <button class="bback" data-go="${esc(who)}" type="button">${ico('<path d="M15 18l-6-6 6-6"/>', 2.2)}${avatar(who)}<span>${esc(possessive(who))}</span>${demoTag(who)}</button>
       <h1>${esc(b.name)}</h1>${b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : ''}
-      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile && !b.all ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview && V.board ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button><button class="bedit" data-sec-act="add" type="button">+ Section</button><button class="bedit" data-act="pickpieces" data-b="${esc(b.id)}" type="button">+ Pieces</button>${noteOn(b) ? '' : '<button class="bedit" data-nt="add" type="button">+ Notes</button>'}` : ''}${!mine && V.board ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
+      <div class="bmeta"><span>${n} piece${n == 1 ? '' : 's'}</span>${b.private ? `<span class="lk">${lockIco}private</span>` : !b.onProfile && !b.all ? '<span class="lk">Hidden from profile</span>' : ''}${mine && !V.preview && V.board ? `<button class="bedit" data-act="boardedit" data-b="${esc(b.id)}" type="button">Edit</button><button class="bedit" data-sec-act="add" type="button">+ Section</button><button class="bedit" data-act="pickpieces" data-b="${esc(b.id)}" type="button">+ Pieces</button>${noteOn(b) ? '' : '<button class="bedit" data-nt="add" type="button">+ Notes</button>'}` : ''}${!mine && V.board ? `<button class="bedit" data-act="boardcopy" data-b="${esc(b.id)}" type="button">${ico('<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', 2)}Save board</button>` : ''}${sh}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>
     </div>`;
   }
   const bs = boardsOf(who), n = S.items.filter(i => ownerOf(i) == who).length;
   const card = (b, w = who) => b.all ? `<a class="bcard ball" href="#/${esc(w)}/all">${boardCover(b)}<b>All pieces</b><small>${boardItems(b).length}</small></a>` : `<a class="bcard" href="#/${esc(w)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
   const friends = ORDER.filter(w => w != 'you');
   const pl = (k, s) => `${k} ${s}${k == 1 ? '' : 's'}`;
-  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}${demoTag(who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}${!mine ? friendBtn(who) : ''}</div>`
+  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}${demoTag(who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${pageShareBtn(who, '', 'pvbtn sharebtn')}${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}${!mine ? friendBtn(who) : ''}</div>`
     + (mine && !V.preview ? `<nav class="ptabs"><a href="#/you" class="${V.tab ? '' : 'on'}">Boards</a><a href="#/you/friends" class="${V.tab == 'friends' ? 'on' : ''}">Friends</a></nav>` : '');
   if (mine && !V.preview && V.tab == 'friends') {
     return head + findPeople() + `<div class="frl">${friends.map(w => {
@@ -292,3 +293,15 @@ document.addEventListener('click', e => {
   if (!on) toast(`Removed ${name}`, () => { window.cloudFriends.set(h, true); });
   else toast(`Added ${name}`);
 }, true);
+
+// A profile or board link that works for someone else: your own pages need your
+// handle (you're signed in), demo pages work for anyone.
+function pageUrl(who, board) {
+  const h = who == 'you' ? (document.body.classList.contains('signed-in') && HANDLES.you != 'you' ? HANDLES.you : '') : who;
+  if (!h) return '';
+  return location.origin + location.pathname + '#/' + encodeURIComponent(h) + (board == 'all' ? '/all' : board ? '/b/' + encodeURIComponent(board) : '');
+}
+function pageShareBtn(who, board, cls) {
+  if (V.preview || !pageUrl(who, board)) return '';
+  return `<button class="${cls}" data-act="sharepage" data-who="${esc(who)}" data-b="${esc(board)}" type="button" aria-label="Share" title="Share">${ico(I.share, 2)}<span>Share</span></button>`;
+}

@@ -50,13 +50,15 @@ const recLink = (it, msg, from, x) => location.origin + location.pathname + '#/r
 const RECS = 'https://firestore.googleapis.com/v1/projects/clipboard-2a092/databases/(default)/documents/recs';
 const RKEY = 'AIzaSyAZ3LmJcdrIWIVQKuGrsNZ64lkn7EFX8n0';  // public web key, as in firebase-config.js
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(7)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const recUrl = id => /\.vercel\.app$/.test(location.hostname) ? `${location.origin}/r/${id}` : `${location.origin}${location.pathname}#/r/${id}`;
+async function saveRec(id, o) {
+  const r = await fetch(`${RECS}?documentId=${id}&key=${RKEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: { d: { stringValue: JSON.stringify(o) } } }), signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error('rec ' + r.status);
+}
 async function shortLink(o) {
-  const d = JSON.stringify(o);
   for (let i = 0; i < 3; i++) {
     const id = rid();
-    const r = await fetch(`${RECS}?documentId=${id}&key=${RKEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: { d: { stringValue: d } } }), signal: AbortSignal.timeout(6000) });
-    if (r.ok) return /\.vercel\.app$/.test(location.hostname) ? `${location.origin}/r/${id}` : `${location.origin}${location.pathname}#/r/${id}`;
-    if (r.status != 409) break;
+    try { await saveRec(id, o); return recUrl(id); } catch (e) { if (e.message != 'rec 409') break; }
   }
   throw new Error('could not save rec');
 }
@@ -96,7 +98,9 @@ function openRecDlg(it) {
     <div class="row"><button type="button" data-act="close">Cancel</button><button type="button" id="r-view">Preview</button><button type="submit">Copy link</button></div></form>`;
   dlg.showModal();
   const msg = $('#r-msg');
-  msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length);
+  // on a phone the keyboard would cover half the sheet before you decide to type
+  if (!TOUCH()) { msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length); }
+  else document.activeElement?.blur();   // showModal focuses the first box itself
   const build = () => {
     S.recFrom = $('#r-from').value.trim();
     const x = recExtras();
@@ -116,18 +120,23 @@ function openRecDlg(it) {
   if (lk) lk.onclick = () => lk.classList.toggle('on');
   msg.addEventListener('keydown', e => { if (e.key == 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('#recf').requestSubmit(); } });
   $('#r-view').onclick = () => window.open(longOf(build()), '_blank', 'noopener');
-  const share = !!navigator.share && matchMedia('(hover:none)').matches;
+  const share = canShare();
   if (share) $('#recf [type=submit]').textContent = 'Share';
   $('#recf').onsubmit = async e => {
     e.preventDefault();
     const o = build(), btn = $('#recf [type=submit]');
-    btn.disabled = true; btn.textContent = 'Making link…';
-    const made = shortLink(o).catch(() => longOf(o));
     if (share) {
-      const url = await made; dlg.close();
-      try { await navigator.share({ url, title: o.t || 'A rec' }); } catch {}
+      // The share sheet only opens straight after a tap, so pick the link's id now
+      // and save it alongside instead of waiting for the save first.
+      const id = rid(), url = recUrl(id), saved = saveRec(id, o);
+      dlg.close();
+      try { await navigator.share({ url, title: o.t || 'A rec' }); }
+      catch (e) { if (e.name != 'AbortError') showLink(await saved.then(() => url, () => longOf(o))); return; }
+      saved.catch(() => toast("That link didn't save. Send it again."));
       return;
     }
+    btn.disabled = true; btn.textContent = 'Making link…';
+    const made = shortLink(o).catch(() => longOf(o));
     try {
       // Safari only lets a page copy right after a click, so hand it the pending link
       if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then(t => new Blob([t], { type: 'text/plain' })) })]);
@@ -135,11 +144,7 @@ function openRecDlg(it) {
       dlg.close(); toast('Link copied');
     } catch {
       // No clipboard access: show the link, selected, so it can be copied by hand.
-      const url = await made;
-      btn.disabled = false; btn.textContent = 'Copy link';
-      let box = $('#r-link');
-      if (!box) { box = document.createElement('input'); box.id = 'r-link'; box.readOnly = true; box.setAttribute('aria-label', 'Link'); $('#recf .row').before(box); }
-      box.value = url; box.focus(); box.select();
+      showLink(await made);
     }
   };
 }

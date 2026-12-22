@@ -37,3 +37,19 @@ function opt(src,w){
   return `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
 }
 let imgW=960;
+
+/* ---------- sharing ---------- */
+const TOUCH=()=>matchMedia('(hover:none)').matches;
+const canShare=()=>!!navigator.share&&TOUCH();
+// Phones get the share sheet; elsewhere the link is copied. If neither works the
+// link is shown, selected, so it can be copied by hand. Call straight from a tap.
+async function shareUrl(url,title){
+  if(canShare()){try{await navigator.share({url,title})}catch(e){if(e.name!='AbortError')showLink(url)}return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{showLink(url)}
+}
+function showLink(url){
+  if(dlg.open)dlg.close();
+  dlg.className='linkd';
+  dlg.innerHTML=`<div class="linkf"><label for="l-url">Link</label><input id="l-url" readonly value="${esc(url)}"><div class="row"><button type="button" data-act="close">Done</button></div></div>`;
+  dlg.showModal();const i=$('#l-url');i.focus();i.select();
+}

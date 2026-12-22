@@ -108,8 +108,13 @@ document.addEventListener('click',e=>{
       const t=w.querySelector('[data-cmp] textarea')?.value||'';render();const ta=w.querySelector('[data-cmp] textarea');if(ta){ta.value=t;ta.focus()}return}
     if(!e.target.closest('[data-cmp],[data-act=compose]')){const ta=document.querySelector('[data-cmp] textarea');if(!ta||!ta.value.trim()){compose=null;render()}}
   }
+  const hadBub=!!openBub;
   if(openBub&&!e.target.closest('.bub,[data-act=bub]')){openBub=null;render()}
-  const a=e.target.closest('[data-act]');if(!a)return;
+  const a=e.target.closest('[data-act]');
+  // Phones have no hover to show the tools, so tapping the picture opens the piece full screen.
+  // A card's own link to its source counts as the picture; the viewer has an open button.
+  if(!a&&TOUCH()&&!S.edit&&!compose&&!hadBub){const w=e.target.closest('#view .w[data-id]'),ln=e.target.closest('a');if(w&&(!ln||ln.closest('.body'))&&!e.target.closest('button,input,textarea,select,iframe,.sticky,.bub,.soc,.capt,[contenteditable]')){e.preventDefault();openFocus(w.dataset.id);return}}
+  if(!a)return;
   if(e.target.closest('a')&&a.dataset.act=='play')return;
   const cur=()=>S.items.find(x=>x.id==openId);
   const it=itemOf(a)||(a.closest('#dr')?cur():null);
@@ -149,6 +154,7 @@ document.addEventListener('click',e=>{
     case 'rec':e.preventDefault();e.stopPropagation();if(it)openRecDlg(it);break;
     case 'save':e.preventDefault();e.stopPropagation();if(it)openSavePicker(it,a);break;
     case 'boardnew':e.preventDefault();pendingSave=null;openBoardDialog();break;
+    case 'sharepage':{const w=a.dataset.who,b=a.dataset.b,bb=b&&b!='all'&&boardById(b);shareUrl(pageUrl(w,b),bb?bb.name:b=='all'?'All pieces':possessive(w));break}
     case 'pickpieces':e.preventDefault();openPiecePicker(boardById(a.dataset.b));break;
     case 'boardedit':e.preventDefault();openBoardDialog(boardById(a.dataset.b));break;
     case 'boarddel':e.preventDefault();deleteBoard(a.dataset.b);break;
