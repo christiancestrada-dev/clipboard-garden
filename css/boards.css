@@ -170,7 +170,7 @@ dialog .danger{color:#d23b3b!important}
 .day.look-series .w:hover .soc,.day.look-series .w:focus-within .soc{opacity:1}
 @media(hover:none){.day.look-series .w .soc{opacity:1}}
 dialog.pickd{width:min(720px,calc(100% - 24px));max-height:min(780px,calc(100vh - 40px));padding:0;overflow:hidden}
-.pickd form{display:flex;flex-direction:column;max-height:inherit}
+.pickd .pkform{display:flex;flex-direction:column;max-height:inherit}
 .pickd .pkh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;font:600 16px var(--ui)}
 .pickd .x{border:0;background:none;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;cursor:pointer;color:inherit}
 .pickd .x:hover{background:rgba(0,0,0,.06)}.pickd .x svg{width:17px;height:17px}

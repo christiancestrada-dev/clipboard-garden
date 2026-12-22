@@ -183,7 +183,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     firstLoad = false;
     lastWant = new Set(desired().keys());
     if (!loaded) { loaded = true; pending = false; clearTimeout(syncTimer); }
-    render(); if (openId) renderDrawer();
+    render(); routeIfStale(); if (openId) renderDrawer();
     ready();
   }
 

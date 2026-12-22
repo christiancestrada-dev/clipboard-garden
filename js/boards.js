@@ -222,17 +222,18 @@ function openPiecePicker(b, src = 'all', q = '') {
   const cell = it => { const p = pic(it), on = b.items.includes(it.id);
     return `<button type="button" class="pk${on ? ' on' : ''}" data-pk="${esc(it.id)}" aria-pressed="${on}" title="${esc(it.title || it.kind)}">${p ? `<img src="${esc(opt(p, 320))}" alt="" loading="lazy" decoding="async" draggable="false">` : `<span>${esc(it.title || it.text || it.kind)}</span>`}<i>${ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6)}</i></button>`; };
   dlg.className = 'pickd';
-  dlg.innerHTML = `<form method="dialog">
-    <div class="pkh"><b>Add to ${esc(b.name)}</b><button class="x" value="done" aria-label="Done">${ico('<path d="M6 6l12 12M18 6L6 18"/>', 2)}</button></div>
+  dlg.innerHTML = `<div class="pkform">
+    <div class="pkh"><b>Add to ${esc(b.name)}</b><button class="x" type="button" data-pk-done aria-label="Done">${ico('<path d="M6 6l12 12M18 6L6 18"/>', 2)}</button></div>
     <input type="search" id="pkq" placeholder="Search" value="${esc(q)}" autocomplete="off">
     <div class="pktabs">${tab('all', 'All your pieces')}${others.map(x => tab(x.id, x.name)).join('')}</div>
     <div class="pkg">${list.map(cell).join('') || '<p class="pk0">Nothing here</p>'}</div>
-    <div class="pkf"><span>${boardItems(b).length} on this board</span><button value="done" class="pkdone">Done</button></div></form>`;
+    <div class="pkf"><span>${boardItems(b).length} on this board</span><button type="button" data-pk-done class="pkdone">Done</button></div></div>`;
   dlg._pk = {b: b.id, src};
   if (!dlg.open) dlg.showModal();
 }
 dlg.addEventListener('click', e => {
   if (!dlg._pk) return;
+  if (e.target.closest('[data-pk-done]')) { e.preventDefault(); return dlg.close(); }
   const b = boardById(dlg._pk.b); if (!b) return;
   const s = e.target.closest('[data-pk-src]');
   if (s) { e.preventDefault(); return openPiecePicker(b, s.dataset.pkSrc, $('#pkq').value); }

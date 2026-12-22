@@ -394,7 +394,8 @@ const submit=()=>$('#dr form').requestSubmit();
      $(`.pk[data-pk="${it.id}"]`).click();await W(40);ok(b.items.length==n,'tap again takes it off')}
     else ok(false,'no second board in seed');
     const q=$('#pkq');q.value='zzzqqq';q.dispatchEvent(new Event('input',{bubbles:true}));await W(30);ok($('.pk0')&&document.activeElement.id=='pkq','search filters and keeps focus');
-    dlg.close();await W(20)}
+    $('.pkdone').click();await W(30);ok(!dlg.open,'Done closes the picker');
+    $('[data-act=pickpieces]').click();await W(40);$('.pickd .x').click();await W(30);ok(!dlg.open,'× closes the picker')}
    location.hash='#/you';await W(80)}
   // friends (with a stand-in for the signed-in friend list)
   {const calls=[];let zf=false;PEOPLE.zed='#777';NAMES.zed='Zed Q';

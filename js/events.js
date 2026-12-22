@@ -17,6 +17,19 @@ function route(){
   closePops();applyTheme();render();
 }
 addEventListener('hashchange',route);
+// Signed in, boards and people arrive a moment after the page opens. If the address
+// named one that wasn't there yet, open it once it is.
+function routeIfStale(){
+  if(/^#\/r(ec)?\//.test(location.hash))return;
+  const [h,seg,bid]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');
+  const wantBoard=seg=='b'&&bid&&boardById(bid);
+  if((wantBoard&&V.board!==bid)||(h&&h!='home'&&h!=V.who&&(ORDER.includes(h)||h in PEOPLE)))route();
+}
+// A link to where the address already points still goes there (no hashchange fires).
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#/"]');
+  if(a&&!e.defaultPrevented&&!S.edit&&a.getAttribute('href')==location.hash)setTimeout(route);
+});
 {const bg=document.createElement('div');bg.id='drbg';document.body.append(bg);bg.addEventListener('click',()=>closeDrawer())}
 $('#homebtn').onclick=()=>go('home');
 $('#authbtn').onclick=()=>window.cloudAuth?.open('signin');
