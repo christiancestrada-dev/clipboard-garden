@@ -254,6 +254,7 @@ async function openShortRec(id) {
   document.body.classList.add('recopen');
   const o = await fetchRec(id).catch(() => null);
   if (!location.hash.startsWith('#/r/' + id)) return;   // moved on while loading
+  if (o && typeof o.p == 'string' && /^\/[a-z0-9_]{2,20}(\/all|\/b\/[\w-]{1,60})?$/.test(o.p)) { closeRec(); location.replace('#' + o.p); return; }
   showRec(o && readRecObj(o));
 }
 function openRec(code) { showRec(readRec(code)); }

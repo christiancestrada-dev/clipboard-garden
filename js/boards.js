@@ -305,3 +305,20 @@ function pageShareBtn(who, board, cls) {
   if (V.preview || !pageUrl(who, board)) return '';
   return `<button class="${cls}" data-act="sharepage" data-who="${esc(who)}" data-b="${esc(board)}" type="button" aria-label="Share" title="Share">${ico(I.share, 2)}<span>Share</span></button>`;
 }
+
+// Board and profile links go out as short /r/ links so chats show a preview (name,
+// cover, who sent it); the link opens the page itself. Like rec links, the id is
+// picked first so the share sheet opens straight from the tap.
+function sharePage(who, board) {
+  const url = pageUrl(who, board); if (!url) return;
+  const bb = board && board != 'all' && boardById(board);
+  const items = bb ? boardItems(bb) : S.items.filter(i => ownerOf(i) == who);
+  const cover = items.map(pic).find(p => /^https:\/\//.test(p || '')) || (PFP[who] && /^https:\/\//.test(PFP[who][0]) ? PFP[who][0] : '');
+  const name = NAMES[who] && NAMES[who] != 'you' ? NAMES[who] : HANDLES[who] || who;
+  const o = { p: url.slice(url.indexOf('#') + 1), t: bb ? bb.name : board == 'all' ? `${possessive(who).replace(/^Your/, name + '’s')} · all pieces` : possessive(who).replace(/^Your clipboard$/, name + '’s clipboard'), ts: Date.now() };
+  if (cover) o.i = cover;
+  if (NAMES.you && NAMES.you != 'you') o.f = NAMES.you;
+  const id = rid();
+  saveRec(id, o).catch(() => toast("That link didn't save. Share it again."));
+  shareUrl(recUrl(id), o.t);
+}

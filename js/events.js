@@ -166,7 +166,7 @@ document.addEventListener('click',e=>{
     case 'rec':e.preventDefault();e.stopPropagation();if(it)openRecDlg(it);break;
     case 'save':e.preventDefault();e.stopPropagation();if(it)openSavePicker(it,a);break;
     case 'boardnew':e.preventDefault();pendingSave=null;openBoardDialog();break;
-    case 'sharepage':{const w=a.dataset.who,b=a.dataset.b,bb=b&&b!='all'&&boardById(b);shareUrl(pageUrl(w,b),bb?bb.name:b=='all'?'All pieces':possessive(w));break}
+    case 'sharepage':sharePage(a.dataset.who,a.dataset.b);break;
     case 'pickpieces':e.preventDefault();openPiecePicker(boardById(a.dataset.b));break;
     case 'boardedit':e.preventDefault();openBoardDialog(boardById(a.dataset.b));break;
     case 'boarddel':e.preventDefault();deleteBoard(a.dataset.b);break;
