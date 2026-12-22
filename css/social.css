@@ -111,8 +111,9 @@
 .stools button.t:hover:not(.on){background:rgba(127,127,127,.2)}
 .stools svg{width:15px;height:15px}
 
-/* save and enlarge appear on hover; touch screens always show them */
-.soc .sv,.soc .zm,.soc .nb,.soc .snd{display:none}
+/* save and enlarge appear on hover; touch screens always show them. They sit at the
+   left end so like and comments don't slide out from under the pointer. */
+.soc .sv,.soc .zm,.soc .nb,.soc .snd{display:none;order:-1}
 .w:hover .soc :is(.sv,.zm,.nb,.snd),.soc:focus-within :is(.sv,.zm,.nb,.snd){display:flex}
 @media(hover:none){.soc :is(.sv,.zm,.nb,.snd){display:flex}}
 

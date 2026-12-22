@@ -16,11 +16,12 @@ function route(){
   if(next!==V.who||board!==V.board||tab!==V.tab||all!==V.all){V.all=all;if(next!='you')V.preview=false;V.tag=null;V.tab=tab;stopPv();playing.clear();openBub=null;compose=null;selSticky=null;if(openId)closeDrawer();V.who=next;V.board=board;S.filter='all';scrollTo(0,0)}
   closePops();applyTheme();render();
 }
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{if(dlg.open)dlg.close();route()});
 // Signed in, boards and people arrive a moment after the page opens. If the address
 // named one that wasn't there yet, open it once it is.
 function routeIfStale(){
   if(/^#\/r(ec)?\//.test(location.hash))return;
+  if(V.board&&!boardById(V.board)){location.replace('#/'+(V.who||'you'));return}   // deleted elsewhere
   const [h,seg,bid]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');
   const wantBoard=seg=='b'&&bid&&boardById(bid);
   if((wantBoard&&V.board!==bid)||(h&&h!='home'&&h!=V.who&&(ORDER.includes(h)||h in PEOPLE)))route();
@@ -179,6 +180,7 @@ document.addEventListener('submit',async e=>{
   }
   if(e.target.id=='boardf')return submitBoard(e.target);
   if(e.target.id=='addf'){
+    if(!dlg.open)return;   // a second submit of the same form
     const lines=addLines(),files=addSel.slice();addBoard=$('#addto')?.value||null;dlg.close();
     await placeAfter(async()=>{lines.reverse().forEach(s=>addText(s));if(files.length)await addFiles(files)});
     addBoard=undefined;

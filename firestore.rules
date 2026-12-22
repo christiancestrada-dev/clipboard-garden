@@ -43,6 +43,15 @@ service cloud.firestore {
         && before.difference(after).hasOnly([me()]);
     }
     function smallText(f, n) { return !(f in request.resource.data) || (request.resource.data[f] is string && request.resource.data[f].size() <= n); }
+    // Profile look: a short color, an https photo link or none, a small theme map, a capped friend list.
+    function profileShape() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() <= 40
+        && smallText('color', 40)
+        && (!('photo' in d) || d.photo == null || (d.photo is string && d.photo.size() <= 2000 && d.photo.matches('^https://.*')))
+        && (!('theme' in d) || d.theme == null || (d.theme is map && d.theme.size() <= 12))
+        && (!('friends' in d) || (d.friends is list && d.friends.size() <= 500));
+    }
 
     match /users/{uid} {
       allow get: if signedIn() && (uid == me() || member());
@@ -52,13 +61,12 @@ service cloud.firestore {
         && request.resource.data.handle is string
         && request.resource.data.handle.matches('^[a-z0-9_]{2,20}$')
         && !(request.resource.data.handle in ['you', 'home', 'admin', 'maya', 'jules', 'theo', 'ana', 'sam', 'priya', 'leo'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && profileShape()
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.handle)).data.uid == uid;
       allow update: if signedIn() && uid == me()
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.handle == resource.data.handle
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && (!('friends' in request.resource.data) || (request.resource.data.friends is list && request.resource.data.friends.size() <= 500));
+        && profileShape();
       allow delete: if false;
     }
 
@@ -93,7 +101,7 @@ service cloud.firestore {
     match /highlights/{id} {
       allow read: if member();
       allow create: if ownsNew() && request.resource.data.id == id && smallText('q', 600) && smallText('note', 300);
-      allow update: if owns() && keepsOwner();
+      allow update: if owns() && keepsOwner() && smallText('q', 600) && smallText('note', 300);
       allow delete: if owns();
     }
 
@@ -118,7 +126,8 @@ service cloud.firestore {
       allow create: if ownsNew() && request.resource.data.id == id
         && request.resource.data.private is bool && request.resource.data.items is list
         && smallText('name', 60) && smallText('desc', 200);
-      allow update: if owns() && keepsOwner() && request.resource.data.private is bool;
+      allow update: if owns() && keepsOwner() && request.resource.data.private is bool
+        && request.resource.data.items is list && smallText('name', 60) && smallText('desc', 200);
       allow delete: if owns();
     }
   }

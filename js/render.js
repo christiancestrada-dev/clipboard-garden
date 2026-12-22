@@ -153,7 +153,7 @@ function overlay(it){
     const {x,y}=compose;
     const hz=x<.55?`left:calc(${x*100}% + 14px)`:`right:calc(${(1-x)*100}% + 14px)`;
     const vt=y<.5?`top:calc(${y*100}% - 18px)`:`bottom:calc(${(1-y)*100}% + 4px)`;
-    h+=`<span class="cpin tmp me${face('you').cls}" style="left:${x*100}%;top:${y*100}%;${face('you').style}">${face('you').txt}</span><form class="bub cmp" data-cmp style="${hz};${vt}"><textarea name="text" rows="2" placeholder="${esc(voc(it).ph)}"></textarea><div class="crow">${v.timed?`<input name="t" placeholder="0:00" inputmode="numeric" aria-label="Timestamp">`:''}<small>Click to move</small><button class="cx" type="button" data-act="uncompose" aria-label="Cancel">${ico(I.x)}</button><button class="post" type="submit">${esc(v.btn)}</button></div></form>`;
+    h+=`<span class="cpin tmp me${face('you').cls}" style="left:${x*100}%;top:${y*100}%;${face('you').style}">${face('you').txt}</span><form class="bub cmp" data-cmp style="${hz};${vt}"><textarea name="text" rows="2" maxlength="2000" placeholder="${esc(voc(it).ph)}"></textarea><div class="crow">${v.timed?`<input name="t" placeholder="0:00" inputmode="numeric" aria-label="Timestamp">`:''}<small>Click to move</small><button class="cx" type="button" data-act="uncompose" aria-label="Cancel">${ico(I.x)}</button><button class="post" type="submit">${esc(v.btn)}</button></div></form>`;
   }
   return h;
 }

@@ -61,18 +61,22 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
   }
   const J = o => JSON.stringify(o);
 
+  // The database refuses text past these lengths (firestore.rules), and a refused
+  // write is rolled back, so a long title would vanish. Trim to fit instead.
+  const LIMITS = { items: { title: 500, desc: 2000 }, comments: { text: 2000 }, highlights: { q: 600, note: 300 }, stickies: { text: 1000 }, boards: { name: 60, desc: 200 } };
+  const fit = (col, o) => { for (const [k, n] of Object.entries(LIMITS[col])) if (typeof o[k] == 'string' && o[k].length > n) o[k] = o[k].slice(0, n); return o; };
   // Desired state of every doc we own, built from S.
   function desired() {
     const d = new Map();
     let ord = 0;
     S.items.forEach(it => {
       if (isDemo(it)) return;
-      if (ownerOf(it) == 'you') d.set('items/' + it.id, { ...clean(it), ord: ord++ });
-      it.c.forEach(c => { if (c.by == 'you') d.set('comments/' + c.id, { ...clean(c), item: it.id }); });
-      it.hl.forEach(h => { if (h.by == 'you') d.set('highlights/' + h.id, { ...clean(h), item: it.id }); });
+      if (ownerOf(it) == 'you') d.set('items/' + it.id, fit('items', { ...clean(it), ord: ord++ }));
+      it.c.forEach(c => { if (c.by == 'you') d.set('comments/' + c.id, fit('comments', { ...clean(c), item: it.id })); });
+      it.hl.forEach(h => { if (h.by == 'you') d.set('highlights/' + h.id, fit('highlights', { ...clean(h), item: it.id })); });
     });
-    S.stickies.forEach(s => { if ((s.by || 'you') == 'you') d.set('stickies/' + s.id, clean(s)); });
-    S.boards.forEach(b => { if (b.by == 'you') d.set('boards/' + b.id, { ...clean(b), private: !!b.private, onProfile: b.onProfile !== false, items: b.items || [] }); });
+    S.stickies.forEach(s => { if ((s.by || 'you') == 'you') d.set('stickies/' + s.id, fit('stickies', clean(s))); });
+    S.boards.forEach(b => { if (b.by == 'you') d.set('boards/' + b.id, fit('boards', { ...clean(b), private: !!b.private, onProfile: b.onProfile !== false, items: b.items || [] })); });
     return d;
   }
   // My likes per the UI.
@@ -120,7 +124,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
       if (prefsDirty()) ops.push(updateDoc(doc(db, 'users', me.uid), { theme: S.theme }));
       const res = await Promise.allSettled(ops);
       const bad = res.find(r => r.status == 'rejected');
-      if (bad) { console.warn('sync', bad.reason); toast("Couldn't save a change. Check your connection."); }
+      if (bad) { console.warn('sync', bad.reason); toast(bad.reason?.code == 'permission-denied' ? "Couldn't save that change." : "Couldn't save a change. Check your connection."); }
     } finally { writing = false; }
   }
   // A full overwrite (so fields removed locally go away) that keeps the server's likedBy.
@@ -166,10 +170,10 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     const items = [...raw.items.values()].map(d => {
       const old = prev.get(d.id) || {};
       const lb = likers(d);
-      const it = { ...clean(d), by: handleOf(d.uid), at: d.at || Date.now(),
+      const it = { ...tidyItem(clean(d)), by: handleOf(d.uid), at: d.at || Date.now(),
         liked: lb.includes(me.uid), fav: lb.filter(u => u != me.uid).length, favBy: lb.filter(u => u != me.uid).map(handleOf),
-        c: (cs.get(d.id) || []).sort((a, b) => a.at - b.at).map(c => ({ ...clean(c), by: handleOf(c.uid), l: likers(c).includes(me.uid), likes: likers(c).filter(u => u != me.uid).length })),
-        hl: (hs.get(d.id) || []).sort((a, b) => a.at - b.at).map(h => ({ ...clean(h), by: handleOf(h.uid) })) };
+        c: (cs.get(d.id) || []).sort((a, b) => a.at - b.at).map(c => ({ ...tidy(clean(c)), by: handleOf(c.uid), l: likers(c).includes(me.uid), likes: likers(c).filter(u => u != me.uid).length })),
+        hl: (hs.get(d.id) || []).sort((a, b) => a.at - b.at).map(h => ({ ...tidy(clean(h)), by: handleOf(h.uid) })) };
       delete it.ord;
       for (const k of ['tint', 'start', 'loading']) if (old[k] != null && it[k] == null) it[k] = old[k];
       it._ord = d.ord ?? 0;
@@ -178,8 +182,8 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     items.forEach(i => delete i._ord);
     const live = x => DEMO.has(x.by);
     S.items = [...items, ...demo.items.filter(live)];
-    S.stickies = [...raw.stickies.values()].map(d => ({ ...clean(d), by: handleOf(d.uid) })).concat(demo.stickies.filter(live));
-    S.boards = [...new Map([...raw.boardsPub, ...raw.boardsMine]).values()].map(d => ({ ...clean(d), by: handleOf(d.uid), private: !!d.private, onProfile: d.onProfile !== false, items: d.items || [] })).concat(demo.boards.filter(live));
+    S.stickies = [...raw.stickies.values()].map(d => ({ ...tidy(clean(d)), by: handleOf(d.uid) })).concat(demo.stickies.filter(live));
+    S.boards = [...new Map([...raw.boardsPub, ...raw.boardsMine]).values()].map(d => ({ ...tidy(clean(d)), by: handleOf(d.uid), private: !!d.private, onProfile: d.onProfile !== false, items: tidy(Array.isArray(d.items) ? d.items : []) })).concat(demo.boards.filter(live));
     firstLoad = false;
     lastWant = new Set(desired().keys());
     if (!loaded) { loaded = true; pending = false; clearTimeout(syncTimer); }
@@ -236,7 +240,7 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     S.items = []; S.stickies = []; S.boards = [];
     demo = demoState();
     unsubs.push(onSnapshot(collection(db, 'users'), snap => {
-      snap.forEach(d => users.set(d.id, d.data()));
+      users.clear(); snap.forEach(d => users.set(d.id, tidyUser(d.data())));
       if (users.has(me.uid)) me = { ...me, ...users.get(me.uid) };
       // Accounts from before friend lists start friends with everyone who was here.
       if (!Array.isArray(me.friends) && !snap.metadata.fromCache) {

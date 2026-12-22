@@ -5,7 +5,7 @@
    tone    .body filter and .body::after                (riso vintage mono)
    texture .body::before                                (grain)
    Pins, the like pill and stickies stay unclipped. */
-.fxa{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
+.fxa{position:absolute;inset:0;pointer-events:none;z-index:3;display:none}  /* under the owner tag and pins (.ov) */
 .fx-taped>.fxa,.fx-pinned>.fxa{display:block}
 
 /* Polaroid: white frame, deep bottom margin */

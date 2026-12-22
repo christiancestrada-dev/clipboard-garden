@@ -1,7 +1,7 @@
 // Link metadata lookup, adding items, dialogs
 
 /* ---------- metadata ---------- */
-async function getJSON(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+async function getJSON(u){const r=await fetch(u,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;return r.json()}
 const microlink=(u,extra='')=>getJSON('https://api.microlink.io/?url='+encodeURIComponent(u)+extra).then(j=>j.status=='success'?j.data:null).catch(()=>null);
 function tintOf(url){
   return new Promise(res=>{
@@ -182,3 +182,6 @@ function toast(msg,undo){
   t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),undo?6000:2600);
   if(undo)$('#undo').onclick=()=>{undo();t.classList.remove('on')};
 }
+
+// A refresh in the middle of a lookup saved the piece as still loading; finish it now.
+S.items.filter(i=>i.loading&&ownerOf(i)=='you').forEach(i=>fetchMeta(i));

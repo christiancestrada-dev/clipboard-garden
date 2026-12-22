@@ -452,6 +452,29 @@ const submit=()=>$('#dr form').requestSubmit();
     const last=fl[fl.length-1];ok($$('#view .day')[$$('#view .day').length-1].contains($(`#view .w[data-id="${last}"]`)),'viewer ends in the last section')}
    V.preview=false;b.items.splice(b.items.indexOf('sec:zz'),1);delete b.secs.zz;location.hash='#/you';await W(80)}
  }catch(e){log('THROW new',e.message,e.stack.split('\n')[1])}
+ // ---- other people's data is cleaned before it is drawn
+ try{
+   const P='x"\'><img src=x onerror="window.__pwn=1">';
+   const it=tidyItem({id:'ev'+P,kind:'nope'+P,style:P,size:P,title:P,img:'https://e.co/a.jpg'+P,url:'javascript:alert(1)',c:'no',tint:P,start:NaN});
+   ok(it.kind=='link'&&!it.style&&!it.size,'unknown kind, look and size are dropped');
+   ok(it.title==P,'free text is kept as written (escaped when drawn)');
+   ok(!/["'<>]/.test(it.id+it.tint)&&!/["'()<> ]/.test(it.img)&&!('url' in it)&&!('start' in it)&&Array.isArray(it.c),'ids, colors and links lose quotes and brackets; bad links and numbers go');
+   const u=tidyUser({handle:'bad handle',color:'red;"><b>',photo:"https://e.co/p.jpg');x:url(",theme:{dots:'no'}});
+   ok(u.handle=='someone'&&!u.color&&!u.theme&&!/['()]/.test(u.photo),'profile color, photo and theme are checked');
+   S.items.unshift({...it,id:'evx',by:'maya'});PEOPLE.zz=u.color||'#555';location.hash='#/home';await W(120);
+   ok(!window.__pwn&&$('#view .w[data-id=evx]'),'a hostile piece draws without running anything');
+   S.items.splice(S.items.findIndex(i=>i.id=='evx'),1);delete PEOPLE.zz;render();
+   ok(readRec(btoa(JSON.stringify({k:'spotify',u:'https://open.spotify.com/x',p:'a"b',n:'#fff" onclick="x'})))?.it.stype=='ab','rec links are cleaned too');
+ }catch(e){log('THROW tidy',e.message,e.stack.split('\n')[1])}
+ // ---- popups close on navigation; a form can't be sent twice
+ try{
+   location.hash='#/you';await W(60);openAdd();await W(40);location.hash='#/home';await W(80);
+   ok(!dlg.open,'going somewhere else closes an open popup');
+   location.hash='#/you';await W(60);openAdd();await W(40);const n0=S.items.length;
+   $('#addurl').value='https://www.youtube.com/watch?v=bbbbbbbbbbb';const f=$('#addf');f.requestSubmit();f.requestSubmit();await W(200);
+   ok(S.items.length==n0+1,'pressing add twice adds once');
+   S.items.splice(S.items.findIndex(i=>i.eid=='bbbbbbbbbbb'),1);render();
+ }catch(e){log('THROW nav',e.message,e.stack.split('\n')[1])}
 }catch(e){log('THROW',e.message,e.stack.split('\n')[1])}
  log('DONE');
 })();

@@ -43,11 +43,11 @@ function listFor(it,v){
 }
 function composer(it,v){
   const send=label=>`<button class="send" type="submit">${esc(label||v.btn)}</button>`;
-  if(tab=='moments'&&it.kind=='image')return `<textarea name="text" rows="2" placeholder="${pendingPin?esc(v.ph):'Click the image to drop a pin'}"></textarea><div class="frow">${send()}</div>`;
-  if(tab=='moments')return `<div class="frow"><input class="tin" type="text" name="t" placeholder="0:00" inputmode="numeric" aria-label="Timestamp">${send()}</div><textarea name="text" rows="2" placeholder="${esc(v.ph)}"></textarea>`;
-  if(tab=='highlights')return `<textarea name="q" rows="2" placeholder="Paste a line to highlight"></textarea><div class="frow"><div class="hlsw">${Object.entries(HL).map(([k,c],i)=>`<input type="radio" name="color" value="${k}" id="hl-${k}"${i==0?' checked':''}><label for="hl-${k}" style="background:${c}" title="${k}"></label>`).join('')}</div>${send('Highlight')}</div><input type="text" name="note" placeholder="Note (optional)">`;
+  if(tab=='moments'&&it.kind=='image')return `<textarea name="text" rows="2" maxlength="2000" placeholder="${pendingPin?esc(v.ph):'Click the image to drop a pin'}"></textarea><div class="frow">${send()}</div>`;
+  if(tab=='moments')return `<div class="frow"><input class="tin" type="text" name="t" placeholder="0:00" inputmode="numeric" aria-label="Timestamp">${send()}</div><textarea name="text" rows="2" maxlength="2000" placeholder="${esc(v.ph)}"></textarea>`;
+  if(tab=='highlights')return `<textarea name="q" rows="2" maxlength="600" placeholder="Paste a line to highlight"></textarea><div class="frow"><div class="hlsw">${Object.entries(HL).map(([k,c],i)=>`<input type="radio" name="color" value="${k}" id="hl-${k}"${i==0?' checked':''}><label for="hl-${k}" style="background:${c}" title="${k}"></label>`).join('')}</div>${send('Highlight')}</div><input type="text" name="note" placeholder="Note (optional)">`;
   const r=replyTo&&it.c.find(x=>x.id==replyTo);
-  return `${r?`<div class="rto">Replying to <b>${esc(nameOf(r.by,v))}</b><button type="button" data-act="unreply" aria-label="Cancel reply">${ico(I.x)}</button></div>`:''}<textarea name="text" rows="2" placeholder="${esc(v.ph)}"></textarea><div class="frow">${send()}</div>`;
+  return `${r?`<div class="rto">Replying to <b>${esc(nameOf(r.by,v))}</b><button type="button" data-act="unreply" aria-label="Cancel reply">${ico(I.x)}</button></div>`:''}<textarea name="text" rows="2" maxlength="2000" placeholder="${esc(v.ph)}"></textarea><div class="frow">${send()}</div>`;
 }
 function renderDrawer(focus){
   const it=S.items.find(x=>x.id==openId);

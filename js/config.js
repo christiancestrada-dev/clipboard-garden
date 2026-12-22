@@ -107,10 +107,10 @@ function embedSrc(it,mini,play=playing.has(it.id)){
   switch(it.kind){
     case 'youtube':return `https://www.youtube-nocookie.com/embed/${id}?autoplay=${auto}&rel=0&playsinline=1${it.start?`&start=${it.start|0}`:''}`;
     case 'vimeo':return `https://player.vimeo.com/video/${id}?autoplay=${auto}${it.start?`#t=${it.start|0}s`:''}`;
-    case 'spotify':return `https://open.spotify.com/embed/${it.stype}/${id}${mini?'?theme=0':''}`;
-    case 'applemusic':return it.url.replace('://music.apple.com','://embed.music.apple.com');
-    case 'soundcloud':return `https://w.soundcloud.com/player/?url=${encodeURIComponent(it.url)}&visual=true&hide_related=true&show_comments=false`;
-    case 'instagram':return `https://www.instagram.com/${it.stype}/${id}/embed/`;
+    case 'spotify':return `https://open.spotify.com/embed/${encodeURIComponent(it.stype||'track')}/${id}${mini?'?theme=0':''}`;
+    case 'applemusic':return /^https:\/\/music\.apple\.com\//.test(it.url||'')?it.url.replace('://music.apple.com','://embed.music.apple.com'):'about:blank';
+    case 'soundcloud':return `https://w.soundcloud.com/player/?url=${encodeURIComponent(it.url||'')}&visual=true&hide_related=true&show_comments=false`;
+    case 'instagram':return `https://www.instagram.com/${encodeURIComponent(it.stype||'p')}/${id}/embed/`;
     case 'x':return `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true`;
     case 'tiktok':return `https://www.tiktok.com/embed/v2/${id}`;
   }
@@ -158,4 +158,50 @@ function applyTheme(){
   let m=document.querySelector('meta[name=theme-color]');
   if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}
   m.content=hsl(t.dots[0],t.l);
+}
+
+/* ---------- other people's data ---------- */
+// Anything from the database or a shared link was written by someone else, so it
+// is cleaned once on the way in. Free text keeps every character (it is escaped when
+// drawn). Links must be http(s) or an inline image, with quotes and brackets encoded
+// so they can sit inside url(''). Every other string is a key, id or color and keeps
+// only characters that can't close an attribute or start a new style rule.
+const FREE_TEXT=new Set(['title','sub','desc','note','notes','text','name','q','cat','tags','status','pages','year','date','m','f','msg','from']);
+const LINK_KEYS=new Set(['url','img','image','logo','photo']);
+function tidy(v,k=''){
+  if(Array.isArray(v))return v.slice(0,2000).map(x=>tidy(x,k)).filter(x=>x!==undefined);
+  if(v&&typeof v=='object'){
+    if(typeof v.toDate=='function')return v.toMillis?.()??undefined;
+    const o={};
+    for(const [kk,x] of Object.entries(v)){if(!/^[\w-]{1,60}$/.test(kk)||kk=='__proto__')continue;const t=tidy(x,kk);if(t!==undefined)o[kk]=t}
+    return o;
+  }
+  if(typeof v=='number')return Number.isFinite(v)?v:undefined;
+  if(typeof v=='boolean'||v===null)return v;
+  if(typeof v!='string')return undefined;
+  if(FREE_TEXT.has(k))return v.slice(0,20000);
+  if(LINK_KEYS.has(k))return safe(v)?v.replace(/["'()\\<>\s`]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')):undefined;
+  return v.replace(/[^\w#.,%\/:+ -]/g,'').slice(0,300);
+}
+// A piece must also name a kind, look and size the app knows, or drawing it throws.
+function tidyItem(d){
+  const it=tidy(d);
+  if(!KINDS[it.kind])it.kind='link';
+  if(it.style&&!KINDS[it.kind].styles.includes(it.style))delete it.style;
+  if(it.size&&!SIZES.some(s=>s[0]==it.size))delete it.size;
+  for(const k of ['c','hl'])if(!Array.isArray(it[k]))it[k]=[];
+  return it;
+}
+function tidyTheme(t){
+  t=tidy(t);
+  if(!t||!Array.isArray(t.dots)||!t.dots.length)return null;
+  const n=(x,lo,hi,d)=>Number.isFinite(+x)?Math.min(hi,Math.max(lo,+x)):d;
+  return {...t,dots:t.dots.slice(0,4).map(d=>({h:n(d&&d.h,0,360,0),s:n(d&&d.s,0,1,.4)})),l:n(t.l,.04,.97,.5)};
+}
+function tidyUser(u){
+  const x=tidy(u);
+  if(x.color&&!/^(#[0-9a-f]{3,8}|hsl\([\d.]+,? [\d.]+%,? [\d.]+%\))$/i.test(x.color))delete x.color;
+  if(x.theme){const t=tidyTheme(x.theme);if(t)x.theme=t;else delete x.theme}
+  if(typeof x.handle!='string'||!/^[a-z0-9_]{2,20}$/.test(x.handle))x.handle='someone';
+  return x;
 }

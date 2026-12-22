@@ -54,7 +54,7 @@ async function shortLink(o) {
   const d = JSON.stringify(o);
   for (let i = 0; i < 3; i++) {
     const id = rid();
-    const r = await fetch(`${RECS}?documentId=${id}&key=${RKEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: { d: { stringValue: d } } }) });
+    const r = await fetch(`${RECS}?documentId=${id}&key=${RKEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: { d: { stringValue: d } } }), signal: AbortSignal.timeout(6000) });
     if (r.ok) return /\.vercel\.app$/.test(location.hostname) ? `${location.origin}/r/${id}` : `${location.origin}${location.pathname}#/r/${id}`;
     if (r.status != 409) break;
   }
@@ -62,7 +62,7 @@ async function shortLink(o) {
 }
 async function fetchRec(id) {
   if (!/^[a-z0-9]{6,12}$/.test(id)) return null;
-  const r = await fetch(`${RECS}/${id}?key=${RKEY}`);
+  const r = await fetch(`${RECS}/${id}?key=${RKEY}`, { signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null;
   try { return JSON.parse((await r.json()).fields.d.stringValue); } catch { return null; }
 }
@@ -74,6 +74,7 @@ function readRecObj(o) {
     const it = {};
     for (const [k, f] of Object.entries(REC_KEYS)) if (typeof o[k] == 'string') it[f] = o[k];
     if (!KINDS[it.kind] || (it.url && !safe(it.url))) return null;
+    Object.assign(it, tidyItem(it));
     const x = {};
     if (o.x && typeof o.x == 'object') for (const k of X_KEYS) if (typeof o.x[k] == 'string') x[k] = o.x[k];
     if (x.r) x.r = String(Math.max(0, Math.min(5, Math.round(+x.r * 2) / 2)) || '');
@@ -132,7 +133,14 @@ function openRecDlg(it) {
       if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': made.then(t => new Blob([t], { type: 'text/plain' })) })]);
       else await navigator.clipboard.writeText(await made);
       dlg.close(); toast('Link copied');
-    } catch { const url = await made; dlg.close(); prompt('Send this link:', url); }
+    } catch {
+      // No clipboard access: show the link, selected, so it can be copied by hand.
+      const url = await made;
+      btn.disabled = false; btn.textContent = 'Copy link';
+      let box = $('#r-link');
+      if (!box) { box = document.createElement('input'); box.id = 'r-link'; box.readOnly = true; box.setAttribute('aria-label', 'Link'); $('#recf .row').before(box); }
+      box.value = url; box.focus(); box.select();
+    }
   };
 }
 
