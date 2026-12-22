@@ -396,6 +396,21 @@ const submit=()=>$('#dr form').requestSubmit();
     const q=$('#pkq');q.value='zzzqqq';q.dispatchEvent(new Event('input',{bubbles:true}));await W(30);ok($('.pk0')&&document.activeElement.id=='pkq','search filters and keeps focus');
     dlg.close();await W(20)}
    location.hash='#/you';await W(80)}
+  // friends (with a stand-in for the signed-in friend list)
+  {const calls=[];let zf=false;PEOPLE.zed='#777';NAMES.zed='Zed Q';
+   window.cloudFriends={people:()=>[{h:'zed',name:'Zed Q',friend:zf,addedMe:true}],set:(h,on)=>{calls.push(h+on);zf=on;if(on)ORDER.push(h);else ORDER.splice(ORDER.indexOf(h),1);render()}};
+   location.hash='#/you/friends';await W(120);ok($('#frq'),'find people box');
+   ok($('#frres').textContent.includes('Added you')&&$('#frres [data-fr=on][data-h=zed]').textContent=='Add back','added-you shows Add back');
+   const q=$('#frq');q.value='@ze';q.dispatchEvent(new Event('input',{bubbles:true}));await W(20);ok($$('#frres .frrow').length==1,'search by handle');
+   q.value='nobody';q.dispatchEvent(new Event('input',{bubbles:true}));await W(20);ok($('#frres .frnone'),'no match message');
+   q.value='zed';q.dispatchEvent(new Event('input',{bubbles:true}));await W(20);
+   $('#frres [data-fr=on]').click();await W(60);ok(calls[0]=='zedtrue'&&ORDER.includes('zed'),'add friend');
+   ok($('.frl [data-fr=off][data-h=zed]'),'new friend listed with Friends button');
+   location.hash='#/zed';await W(120);ok(V.who=='zed'&&$('.phead [data-fr=off]'),'friend profile shows Friends');
+   $('.phead [data-fr=off]').click();await W(60);ok(calls[1]=='zedfalse'&&!ORDER.includes('zed')&&$('.phead [data-fr=on]'),'remove friend, can add again');
+   ok(V.who=='zed','non-friend profile still opens');
+   location.hash='#/home';await W(80);
+   delete window.cloudFriends;delete PEOPLE.zed;delete NAMES.zed;location.hash='#/you';await W(80)}
   // arranging: click to select, arrow keys move, drag moves; boards keep their own order
   {location.hash='#/you/all';await W(150);$('#editbtn').click();await W(60);
    const ids=()=>[...$$('#view .w[data-id]')].map(w=>w.dataset.id);const o=ids(),key=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));

@@ -194,12 +194,15 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     for (const k of Object.keys(FRIEND_THEMES)) delete FRIEND_THEMES[k];
     for (const k of Object.keys(NAMES)) delete NAMES[k];
     ORDER.length = 0; ORDER.push('you');
+    // Everyone's name and face are known (their comments show anywhere), but only
+    // the people you've added are your friends: the switcher, your Friends tab, home.
+    const fr = new Set(me.friends || []);
     [...users.values()].sort((a, b) => a.handle.localeCompare(b.handle)).forEach(u => {
       const h = handleOf(u.uid);
       PEOPLE[h] = u.color || '#555';
       NAMES[h] = u.name || u.handle;
       if (u.photo) PFP[h] = [u.photo, '50% 50%', 'cover'];
-      if (h != 'you') { ORDER.push(h); if (u.theme) FRIEND_THEMES[h] = u.theme; }
+      if (h != 'you') { if (fr.has(u.uid)) ORDER.push(h); if (u.theme) FRIEND_THEMES[h] = u.theme; }
     });
     // every account is friends with the demos, unless a real person holds that handle
     for (const h of Object.keys(DEMO_LOOK)) {
@@ -235,8 +238,25 @@ if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) {
     unsubs.push(onSnapshot(collection(db, 'users'), snap => {
       snap.forEach(d => users.set(d.id, d.data()));
       if (users.has(me.uid)) me = { ...me, ...users.get(me.uid) };
+      // Accounts from before friend lists start friends with everyone who was here.
+      if (!Array.isArray(me.friends) && !snap.metadata.fromCache) {
+        me.friends = [...users.keys()].filter(u => u != me.uid);
+        updateDoc(doc(db, 'users', me.uid), { friends: me.friends }).catch(e => console.warn('friends', e));
+      }
       applyPeople(); rebuildSoon();
     }));
+    window.cloudFriends = {
+      people: () => [...users.values()].filter(u => u.uid != me.uid && u.handle).map(u => ({
+        h: u.handle, name: u.name || u.handle,
+        friend: (me.friends || []).includes(u.uid), addedMe: (u.friends || []).includes(me.uid) })),
+      set: (h, on) => {
+        const uid = uidOfHandle(h); if (!uid || uid == me.uid) return;
+        const f = new Set(me.friends || []); on ? f.add(uid) : f.delete(uid);
+        me.friends = [...f]; applyPeople(); render();
+        updateDoc(doc(db, 'users', me.uid), { friends: on ? arrayUnion(uid) : arrayRemove(uid) })
+          .catch(() => { toast("Couldn't save that. Try again."); });
+      },
+    };
     listen('items', collection(db, 'items'));
     listen('comments', collection(db, 'comments'));
     listen('highlights', collection(db, 'highlights'));

@@ -138,12 +138,12 @@ function profilePanel() {
   const card = (b, w = who) => b.all ? `<a class="bcard ball" href="#/${esc(w)}/all">${boardCover(b)}<b>All pieces</b><small>${boardItems(b).length}</small></a>` : `<a class="bcard" href="#/${esc(w)}/b/${esc(b.id)}">${boardCover(b)}<b>${b.private ? lockIco : ''}${esc(b.name)}</b><small>${boardItems(b).length}</small></a>`;
   const friends = ORDER.filter(w => w != 'you');
   const pl = (k, s) => `${k} ${s}${k == 1 ? '' : 's'}`;
-  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}${demoTag(who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}</div>`
+  const head = `<div class="phead">${avatar(who)}<div><h1>${esc(NAMES[who] || who)}${demoTag(who)}</h1><p>${NAMES[who] ? `@${esc(HANDLES[who] || who)} · ` : ''}${pl(n, 'piece')} · ${pl(bs.length, 'board')}${mine && !V.preview ? ` · <a class="flink" href="#/you/friends">${pl(friends.length, 'friend')}</a>` : ''}</p></div>${mine ? `<button class="pvbtn" data-act="preview" type="button">${V.preview ? 'Exit visitor view' : 'View as visitor'}</button>` : ''}${!mine ? friendBtn(who) : ''}</div>`
     + (mine && !V.preview ? `<nav class="ptabs"><a href="#/you" class="${V.tab ? '' : 'on'}">Boards</a><a href="#/you/friends" class="${V.tab == 'friends' ? 'on' : ''}">Friends</a></nav>` : '');
   if (mine && !V.preview && V.tab == 'friends') {
-    return head + `<div class="frl">${friends.map(w => {
+    return head + findPeople() + `<div class="frl">${friends.map(w => {
       const fb = boardsOf(w), fn = S.items.filter(i => ownerOf(i) == w).length;
-      return `<section class="frr"><a class="frh" href="#/${esc(w)}">${avatar(w)}<div><b>${esc(NAMES[w] || w)}${demoTag(w)}</b><small>${pl(fn, 'piece')} · ${pl(fb.length, 'board')}</small></div></a>
+      return `<section class="frr"><div class="frrow"><a class="frh" href="#/${esc(w)}">${avatar(w)}<div><b>${esc(NAMES[w] || w)}${demoTag(w)}</b><small>${pl(fn, 'piece')} · ${pl(fb.length, 'board')}</small></div></a>${friendBtn(w)}</div>
         ${fb.length ? `<div class="bstrip sm">${fb.map(b => card(b, w)).join('')}</div>` : '<p class="frnone">no boards yet</p>'}</section>`;
     }).join('') || '<p class="frnone">no friends yet</p>'}</div>`;
   }
@@ -251,3 +251,43 @@ dlg.addEventListener('input', e => {
   const q = $('#pkq'); q.focus(); q.setSelectionRange(pos, pos);
 });
 dlg.addEventListener('close', () => { dlg._pk = null; });
+
+// Friends. Signed in, you add people by name or @handle; anyone you add shows in your
+// switcher, your Friends tab and home. It's one-way, like following: they see that you
+// added them ("Added you") and can add you back. Signed out, the demo friends are fixed.
+function friendBtn(w) {
+  const F = window.cloudFriends; if (!F || DEMO.has(w) || w == 'you') return '';
+  const p = F.people().find(x => x.h == w); if (!p) return '';
+  return p.friend
+    ? `<button class="frbtn on" type="button" data-fr="off" data-h="${esc(w)}" aria-label="Remove ${esc(p.name)} from friends"><span>Friends</span></button>`
+    : `<button class="frbtn" type="button" data-fr="on" data-h="${esc(w)}">${p.addedMe ? 'Add back' : 'Add friend'}</button>`;
+}
+function findPeople() {
+  if (!window.cloudFriends) return window.cloudAuth
+    ? `<div class="frfind"><button class="frbtn" data-cloud="open" type="button">Sign in to add friends</button></div>` : '';
+  return `<div class="frfind"><input id="frq" type="search" placeholder="Find people by name or @handle" autocomplete="off" aria-label="Find people"><div id="frres">${frResults('')}</div></div>`;
+}
+function frResults(q) {
+  const ql = q.trim().toLowerCase().replace(/^@/, '');
+  const ps = window.cloudFriends.people().filter(p => !p.friend);
+  const row = p => `<div class="frrow sm"><a class="frh" href="#/${esc(p.h)}">${avatar(p.h)}<div><b>${esc(p.name)}</b><small>@${esc(p.h)}${p.addedMe ? ' · added you' : ''}</small></div></a>${friendBtn(p.h)}</div>`;
+  if (ql) {
+    const m = ps.filter(p => p.h.includes(ql) || p.name.toLowerCase().includes(ql));
+    return m.length ? m.map(row).join('') : `<p class="frnone">No one called “${esc(q.trim())}” yet</p>`;
+  }
+  const back = ps.filter(p => p.addedMe), rest = ps.filter(p => !p.addedMe);
+  return (back.length ? `<h3>Added you</h3>${back.map(row).join('')}` : '')
+    + (rest.length ? `<h3>People on Clipboard</h3>${rest.map(row).join('')}` : '');
+}
+document.addEventListener('input', e => {
+  if (e.target.id == 'frq') $('#frres').innerHTML = frResults(e.target.value);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fr]'); if (!b || !window.cloudFriends) return;
+  e.preventDefault(); e.stopPropagation();
+  const h = b.dataset.h, on = b.dataset.fr == 'on', q = $('#frq')?.value || '', name = NAMES[h] || h;
+  window.cloudFriends.set(h, on);
+  const fq = $('#frq'); if (fq) { fq.value = q; $('#frres').innerHTML = frResults(q); }
+  if (!on) toast(`Removed ${name}`, () => { window.cloudFriends.set(h, true); });
+  else toast(`Added ${name}`);
+}, true);

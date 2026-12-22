@@ -22,7 +22,9 @@ const img=(src,cls='cover',extra='')=>src?`<img class="${cls}" src="${esc(opt(sr
 const ytImg=(it,cls='cover')=>it.img?img(safe(it.img),cls):img(ytThumb(it.eid),cls,`data-fb="${esc(ytFallback(it.eid))}"`);
 const ytAv=n=>`<span class="av" style="background:hsl(${hash(n)%360} 45% 42%)">${esc((String(n||'?')[0]||'?').toUpperCase())}</span>`;
 const ytPlayBtn=`<svg class="ytplay" viewBox="0 0 68 48" aria-hidden="true"><path class="bg" d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z"/><path d="M45 24 27 14v20" fill="#fff"/></svg>`;
-const frame=(it,cls='fill',mini)=>`<iframe class="${cls}" src="${esc(embedSrc(it,mini))}" title="${esc(it.title||KINDS[it.kind].label)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+// Players may autoplay only after you press play: once you've clicked anywhere, the
+// browser would otherwise let any embed that loads next start on its own.
+const frame=(it,cls='fill',mini)=>`<iframe class="${cls}" src="${esc(embedSrc(it,mini))}" title="${esc(it.title||KINDS[it.kind].label)}" loading="lazy" allow="${playing.has(it.id)?'autoplay; ':''}clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
 
 const R={
   youtube(it){
@@ -191,7 +193,7 @@ let pv=null;
 const secs=new Map();
 // A profile opens on its boards; only the All pieces board (#/who/all) lists everything.
 const profOnly=()=>V.who!='home'&&!V.board&&!V.all;
-function scopeItems(){if(V.board){const b=boardById(V.board);if(b)return boardItems(b)}if(profOnly())return [];return S.items.filter(it=>V.who=='home'||ownerOf(it)==V.who)}
+function scopeItems(){if(V.board){const b=boardById(V.board);if(b)return boardItems(b)}if(profOnly())return [];return S.items.filter(it=>V.who=='home'?ORDER.includes(ownerOf(it)):ownerOf(it)==V.who)}
 function render(){
   const mine=V.who=='you';
   if(!mine)S.edit=false;

@@ -192,3 +192,20 @@ dialog.pickd{width:min(720px,calc(100% - 24px));max-height:min(780px,calc(100vh 
 .pickd .pkf{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid rgba(0,0,0,.08);font:500 13px var(--ui);color:var(--muted)}
 .pickd .pkdone{border:0;height:36px;padding:0 18px;border-radius:9px;background:#1b1a19;color:#fff;font:600 14px var(--ui);cursor:pointer}
 .bmeta>*{white-space:nowrap}
+.frbtn{flex:none;height:32px;padding:0 14px;border:0;border-radius:99px;background:var(--ink);color:var(--inkop);font:600 13px var(--ui);cursor:pointer;white-space:nowrap}
+.frbtn:hover{opacity:.88}
+.frbtn.on{background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink)}
+.frbtn.on:hover span{display:none}.frbtn.on:hover::after{content:'Remove'}
+.phead .frbtn{align-self:center;margin-left:auto}
+.frrow{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.frrow .frh{margin-bottom:0}
+.frr>.frrow{margin-bottom:10px}
+.frfind{margin:0 2px 30px;max-width:560px}
+.frfind #frq{width:100%;height:42px;padding:0 16px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);font:500 15px var(--ui);outline:none}
+.frfind #frq::placeholder{color:var(--ink);opacity:.55}
+.frfind #frq:focus{box-shadow:0 0 0 2px var(--ink)}
+.frfind h3{margin:18px 2px 8px;font:600 12.5px var(--ui);color:var(--ink);opacity:.62}
+#frres{display:flex;flex-direction:column;gap:6px}
+#frres .frnone{margin-top:12px}
+.frrow.sm .frh .av{width:38px;height:38px;font-size:14px}
+.frrow.sm .frh b{font-size:16.5px}

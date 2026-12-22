@@ -207,6 +207,7 @@ const MUSIC = ['spotify', 'applemusic', 'soundcloud'];
 function recArt(it, playing) {
   const p = safe(it.img), src = embedSrc(it);
   if (playing && src) {
+    const src = embedSrc(it, false, true);  // you pressed Play here
     const tall = it.kind == 'spotify' ? 352 : it.kind == 'applemusic' ? 450 : 0;
     return `<div class="rart live${tall ? '' : ' wide'}"${tall ? ` style="--h:${tall}px"` : ''}><iframe src="${esc(src)}" title="${esc(it.title || '')}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
   }

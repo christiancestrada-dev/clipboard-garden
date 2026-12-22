@@ -122,7 +122,8 @@ function openFocus(id){
   const it=reelItem(id);if(!it)return;
   stopPv();closePops();
   let ids=focusList();if(!ids.includes(id))ids=[id];
-  focusId=id;rBub=null;rReply=null;playing.delete(id);
+  focusId=id;rBub=null;rReply=null;
+  if(playing.size){playing.clear();render()}  // nothing keeps playing behind the viewer
   focusEl.className=(pinsShown()?'':'nopins')+(sheetOn?' sheet-on':'');
   focusEl.innerHTML=`<div class="reel">${ids.map(x=>slideHTML(reelItem(x))).join('')}</div>
     <div class="rtop"><button type="button" data-f="close" aria-label="Close">${ico(I.x)}</button></div>

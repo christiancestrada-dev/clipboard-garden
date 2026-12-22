@@ -4,7 +4,8 @@ rules_version = '2';
 //
 // Members are signed-in people with a profile in /users. Anyone can sign up.
 //
-// users/{uid}        profile: handle, name, photo, color, theme      read: members
+// users/{uid}        profile: handle, name, photo, color, theme,      read: members
+//                    friends (uids this person added, one-way)
 // usernames/{handle} handle -> uid, keeps handles unique             get: signed in
 // items/{id}         a clipboard piece; likedBy = uids who liked it   read: members
 // comments/{id}      comment on an item (pins, moments, replies)      read: members
@@ -56,7 +57,8 @@ service cloud.firestore {
       allow update: if signedIn() && uid == me()
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.handle == resource.data.handle
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && (!('friends' in request.resource.data) || (request.resource.data.friends is list && request.resource.data.friends.size() <= 500));
       allow delete: if false;
     }
 

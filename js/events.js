@@ -8,7 +8,7 @@ function route(){
   if(location.hash.startsWith('#/r/')){openShortRec(location.hash.slice(4));return}
   closeRec();
   const [h,seg,bid]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');
-  const next=h=='home'||ORDER.includes(h)?h:'you';
+  const next=h=='home'||ORDER.includes(h)||(h in PEOPLE&&h!='you')?h:'you';
   const b=seg=='b'&&next!='home'?boardById(bid):null;
   const board=b&&b.by==next&&(next=='you'||!b.private)?b.id:null;
   const tab=seg=='friends'&&next=='you'?'friends':null;

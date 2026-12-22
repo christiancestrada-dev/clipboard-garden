@@ -102,11 +102,11 @@ function parse(raw){
 
 const ytThumb=id=>`https://i.ytimg.com/vi/${encodeURIComponent(id)}/maxresdefault.jpg`;
 const ytFallback=id=>`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
-function embedSrc(it,mini){
-  const id=encodeURIComponent(it.eid||'');
+function embedSrc(it,mini,play=playing.has(it.id)){
+  const id=encodeURIComponent(it.eid||''),auto=play?1:0;
   switch(it.kind){
-    case 'youtube':return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1${it.start?`&start=${it.start|0}`:''}`;
-    case 'vimeo':return `https://player.vimeo.com/video/${id}?autoplay=1${it.start?`#t=${it.start|0}s`:''}`;
+    case 'youtube':return `https://www.youtube-nocookie.com/embed/${id}?autoplay=${auto}&rel=0&playsinline=1${it.start?`&start=${it.start|0}`:''}`;
+    case 'vimeo':return `https://player.vimeo.com/video/${id}?autoplay=${auto}${it.start?`#t=${it.start|0}s`:''}`;
     case 'spotify':return `https://open.spotify.com/embed/${it.stype}/${id}${mini?'?theme=0':''}`;
     case 'applemusic':return it.url.replace('://music.apple.com','://embed.music.apple.com');
     case 'soundcloud':return `https://w.soundcloud.com/player/?url=${encodeURIComponent(it.url)}&visual=true&hide_related=true&show_comments=false`;
