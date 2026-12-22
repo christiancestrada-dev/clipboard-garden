@@ -52,3 +52,4 @@ body.previewing #pvexit{display:flex}
 @media(max-width:600px){.phead .sharebtn{padding:8px 10px}.phead .sharebtn span{display:none}}
 .linkf{display:grid;gap:10px;min-width:min(420px,80vw)}
 .linkf input{font:500 14px var(--ui)}
+.authwhy{margin:-4px 0 12px;font:500 14px/1.4 var(--ui);color:var(--muted,#666)}

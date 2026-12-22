@@ -3,12 +3,24 @@
 /* ---------- events ---------- */
 $('#addbtn').onclick=openAdd;
 function go(who){location.hash='#/'+who}
+// Someone opened a shared profile or board link without an account: say why they
+// can't see it and offer sign-in. The link stays, so it opens once they're in.
+let askedFor='';
+function askSignIn(h){
+  if(askedFor==location.hash)return;askedFor=location.hash;
+  const open=(n=0)=>{
+    if(!window.cloudAuth){if(n<50)setTimeout(()=>open(n+1),100);return}
+    window.cloudAuth.open();   // may load the sign-in code first, so wait for the form
+    const why=(n=0)=>{const t=dlg.open&&dlg.querySelector('#authf h2');if(t){if(!dlg.querySelector('.authwhy'))t.insertAdjacentHTML('afterend',`<p class="authwhy">Sign in to see @${esc(h)}’s clipboard.</p>`)}else if(n<60)setTimeout(()=>why(n+1),100)};why();
+  };open();
+}
 function route(){
   if(location.hash.startsWith('#/rec/')){openRec(location.hash.slice(6));return}
   if(location.hash.startsWith('#/r/')){openShortRec(location.hash.slice(4));return}
   closeRec();
   const [h,seg,bid]=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');
   const next=h=='home'||ORDER.includes(h)||(h in PEOPLE&&h!='you')?h:'you';
+  if(next=='you'&&h&&h!='you'&&/^[a-z0-9_]{2,20}$/.test(h)&&localStorage.getItem('clip-signed-in')!='1')askSignIn(h);
   const b=seg=='b'&&next!='home'?boardById(bid):null;
   const board=b&&b.by==next&&(next=='you'||!b.private)?b.id:null;
   const tab=seg=='friends'&&next=='you'?'friends':null;
